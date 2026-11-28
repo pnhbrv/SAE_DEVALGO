@@ -1,0 +1,37 @@
+{% extends "admin_base.html" %}
+
+{# un champ du formulaire avec ses erreurs de validation, comme dans le TP 5 #}
+{% macro champ(unChamp) %}
+<div {% if unChamp.errors %}class="form-group has-error mb-3"{% else %}class="form-group mb-3"{% endif %}>
+    {{ unChamp.label }}
+    {{ unChamp(class_="form-control") }}
+</div>
+{% if unChamp.errors %}
+<ul class="list-group mb-3">
+    {% for e in unChamp.errors %}
+    <li class="list-group-item list-group-item-danger">{{ e }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Ajouter un groupe</h1>
+    <form role="form" method="POST" action="{{ url_for('admin.insertGroupe') }}">
+        {{ createForm.hidden_tag() }}
+        {{ champ(createForm.nom_groupe) }}
+        {{ champ(createForm.style) }}
+        {{ champ(createForm.description) }}
+        {{ champ(createForm.liens_photos) }}
+        {{ champ(createForm.liens_reseaux_sociaux) }}
+        {{ champ(createForm.liens_videos) }}
+        <div class="row">
+            <div class="col-md-6">{{ champ(createForm.date_heure_arrivee) }}</div>
+            <div class="col-md-6">{{ champ(createForm.date_heure_depart) }}</div>
+        </div>
+        <input class="btn btn-success" type="submit" value="Ajouter">
+        <a href="{{ url_for('admin.getGroupes') }}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
+{% endblock %}

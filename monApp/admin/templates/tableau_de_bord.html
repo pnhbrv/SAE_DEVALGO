@@ -22,5 +22,11 @@
             </tr>
         </tbody>
     </table>
+
+    <h2 class="h5 titre-festiuto">Actions rapides</h2>
+    <ul>
+        <li><a href="{{ url_for('admin.getGroupes') }}">Liste des artistes</a></li>
+        <li><a href="{{ url_for('admin.createGroupe') }}">Ajouter un groupe</a></li>
+    </ul>
 </div>
 {% endblock %}

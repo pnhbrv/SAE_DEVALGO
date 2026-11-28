@@ -1,0 +1,19 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Suppression du groupe {{ selectedGroupe.nom_groupe }}. Êtes-vous sûr ?</h1>
+    <p>
+        Le groupe sera retiré des événements où il joue ({{ selectedGroupe.participations.count() }}),
+        des favoris des spectateurs et de ses hébergements. Les événements eux-mêmes sont conservés.
+    </p>
+    <form role="form" method="POST" action="{{ url_for('admin.eraseGroupe') }}">
+        {{ deleteForm.hidden_tag() }}
+        <div class="form-group mb-3">
+            {{ deleteForm.nom_groupe.label }}
+            {{ deleteForm.nom_groupe(size=50, disabled=True, class_="form-control") }}
+        </div>
+        <input class="btn btn-danger" type="submit" value="Confirmer">
+        <a href="{{ url_for('admin.getGroupes') }}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
+{% endblock %}
