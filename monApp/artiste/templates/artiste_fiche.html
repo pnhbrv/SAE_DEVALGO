@@ -97,9 +97,11 @@
 
         <div class="tab-pane fade" id="onglet-reseaux" role="tabpanel" aria-labelledby="bouton-onglet-reseaux">
             {% if groupe.liens_reseaux_sociaux %}
-            <a href="{{ groupe.liens_reseaux_sociaux }}" target="_blank" rel="noopener">
-                <i class="bi bi-link-45deg"></i> {{ groupe.liens_reseaux_sociaux }}
-            </a>
+            {% for lien in groupe.liens_reseaux_sociaux.split() %}
+            <p class="mb-1"><a href="{{ lien }}" target="_blank" rel="noopener">
+                <i class="bi bi-link-45deg"></i> {{ lien }}
+            </a></p>
+            {% endfor %}
             {% else %}
             <p>Aucun réseau social.</p>
             {% endif %}
