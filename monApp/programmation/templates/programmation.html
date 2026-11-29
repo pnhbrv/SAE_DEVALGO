@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{# Maquette « Programmation » : onglets, sélecteur, liste horaire des concerts [Source : TP 4 — boucles Jinja] #}
+{% block main %}
+<h1 class="titre-festiuto titre-artistes">Programmation</h1>
+<p>Concerts au programme</p>
+
+<div class="mb-3">
+    {% for code, libelle in [('jour', 'Par jour'), ('lieu', 'Par lieu'), ('artiste', 'Par artiste'), ('style', 'Par style')] %}
+    <a href="{{ url_for('programmation.getProgrammation', vue=code) }}"
+       {% if vue == code %} class="btn btn-festiuto" {% else %} class="btn btn-secondary" {% endif %}>{{ libelle }}</a>
+    {% endfor %}
+</div>
+
+<form method="GET" action="{{ url_for('programmation.getProgrammation') }}" class="mb-4">
+    <input type="hidden" name="vue" value="{{ vue }}">
+    <select name="choix" class="form-select d-inline-block w-auto">
+        {% for valeur, libelle in options %}
+        <option value="{{ valeur }}" {% if valeur == choix %}selected{% endif %}>{{ libelle }}</option>
+        {% endfor %}
+    </select>
+    <input class="btn btn-festiuto" type="submit" value="Afficher">
+</form>
+
+{% if evenements|length == 0 %}
+<p>Aucun événement programmé.</p>
+{% endif %}
+
+<ul class="programme">
+    {% for unEvenement in evenements %}
+    <li class="programme-ligne">
+        <span class="programme-heure">
+            {% if vue != 'jour' %}{{ date_en_francais(unEvenement.date_jour) }}<br>{% endif %}
+            {{ unEvenement.date_heure_debut.strftime('%H:%M') }}
+        </span>
+        {% for uneParticipation in unEvenement.participations.all() %}
+        <img src="{{ uneParticipation.groupe.liens_photos }}" alt="{{ uneParticipation.groupe.nom_groupe }}" class="programme-photo">
+        {% endfor %}
+        <div class="programme-infos">
+            <strong>{% for uneParticipation in unEvenement.participations.all() %}<a href="{{ url_for('artiste.getArtiste', id_groupe=uneParticipation.groupe.id_groupe) }}">{{ uneParticipation.groupe.nom_groupe }}</a> {% endfor %}:</strong>
+            <ul>
+                <li>{{ unEvenement.type_evenement }}{% if unEvenement.est_gratuit %} — Gratuit{% endif %}</li>
+                <li>{{ unEvenement.lieu.nom_lieu }}</li>
+                <li>
+                    {% for uneParticipation in unEvenement.participations.all() %}
+                    {% for unLien in uneParticipation.groupe.styles.all() %}{{ unLien.style.libelle_style }}{% if not loop.last %}, {% endif %}{% endfor %}
+                    {% endfor %}
+                </li>
+            </ul>
+        </div>
+        <form method="POST" action="{{ url_for('programmation.insertInscription') }}">
+            {{ inscriptionForm.csrf_token }}
+            <input type="hidden" name="id_evenement" value="{{ unEvenement.id_evenement }}">
+            <input class="btn btn-festiuto" type="submit" value="S'inscrire">
+        </form>
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}
