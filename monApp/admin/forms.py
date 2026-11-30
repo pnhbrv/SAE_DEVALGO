@@ -1,12 +1,20 @@
 from flask_wtf import FlaskForm
-from wtforms import DateTimeLocalField, HiddenField, IntegerField, StringField, TextAreaField
+from wtforms import DateTimeLocalField, HiddenField, IntegerField, SelectField, StringField, TextAreaField
 from wtforms.validators import DataRequired, NumberRange, Optional
 from wtforms_sqlalchemy.fields import QuerySelectField
-from monApp.models import StyleMusical
+from monApp.models import Groupe, Lieu, StyleMusical
 
 
 def tous_les_styles():
     return StyleMusical.query.order_by(StyleMusical.libelle_style).all()
+
+
+def tous_les_groupes():
+    return Groupe.query.order_by(Groupe.nom_groupe).all()
+
+
+def tous_les_lieux():
+    return Lieu.query.order_by(Lieu.nom_lieu).all()
 
 
 class FormGroupe(FlaskForm):
@@ -22,6 +30,23 @@ class FormGroupe(FlaskForm):
                                             validators=[Optional()])
     date_heure_depart = DateTimeLocalField('Date et heure de départ', format='%Y-%m-%dT%H:%M',
                                            validators=[Optional()])
+
+
+class FormEvenement(FlaskForm):
+    id_evenement = HiddenField('id_evenement')
+    groupe = QuerySelectField('Nom Groupe :', query_factory=tous_les_groupes, get_label='nom_groupe',
+                              allow_blank=True, blank_text='-- Choisir un groupe --')
+    titre = StringField('Titre :', validators=[DataRequired()])
+    type_evenement = StringField('Type :', validators=[DataRequired()])
+    date_heure_debut = DateTimeLocalField('Heure de commencement :', format='%Y-%m-%dT%H:%M',
+                                          validators=[DataRequired()])
+    duree = IntegerField('Durée (min) :', default=60, validators=[DataRequired(), NumberRange(min=1)])
+    lieu = QuerySelectField('Lieu :', query_factory=tous_les_lieux, get_label='nom_lieu',
+                            validators=[DataRequired()])
+    est_gratuit = SelectField('Gratuit :', choices=[('0', 'NON'), ('1', 'OUI')], default='0')
+    est_public = SelectField('PUBLIC :', choices=[('1', 'OUI'), ('0', 'NON')], default='1')
+    temps_montage = IntegerField('Temps montage :', validators=[Optional(), NumberRange(min=0)])
+    temps_demontage = IntegerField('Temps Démontage :', validators=[Optional(), NumberRange(min=0)])
 
 
 class FormHebergement(FlaskForm):

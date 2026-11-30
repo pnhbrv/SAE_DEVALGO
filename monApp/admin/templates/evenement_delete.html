@@ -1,0 +1,19 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Suppression de l'événement {{ selectedEvenement.titre }}. Êtes-vous sûr ?</h1>
+    <p>
+        L'événement sera définitivement supprimé ainsi que les participations des groupes ({{ selectedEvenement.participations.count() }})
+        et les pré-inscriptions associées.
+    </p>
+    <form role="form" method="POST" action="{{ url_for('admin.eraseEvenement') }}">
+        {{ deleteForm.hidden_tag() }}
+        <div class="form-group mb-3">
+            {{ deleteForm.titre.label }}
+            {{ deleteForm.titre(size=50, disabled=True, class_="form-control") }}
+        </div>
+        <input class="btn btn-danger" type="submit" value="Confirmer">
+        <a href="{{ url_for('admin.getEvenements') }}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
+{% endblock %}
