@@ -1,0 +1,28 @@
+{% extends "admin_base.html" %}
+{# Suppression d'un hébergement dans l'espace administrateur [Source : maquette suppression hébergement] #}
+
+{% block main %}
+<section class="admin-hebergement-page">
+    <h1 class="admin-hebergement-titre mb-4">Supprimer un hébergement :</h1>
+
+    <p class="mb-4">
+        L'hébergement <strong>{{ selectedHebergement.nom_hebergement }}</strong> sera définitivement supprimé
+        ainsi que les affectations de logement associées ({{ selectedHebergement.logements.count() }}).
+    </p>
+
+    <form role="form" method="POST" action="{{ url_for('admin.eraseHebergement') }}" class="admin-hebergement-form">
+        {{ deleteForm.hidden_tag() }}
+
+        <div class="admin-hebergement-pilule">
+            <label for="id-hebergement-affiche" class="admin-hebergement-label">ID Hebergement :</label>
+            <input id="id-hebergement-affiche" type="text" class="admin-hebergement-input"
+                   value="{{ selectedHebergement.id_hebergement }} — {{ selectedHebergement.nom_hebergement }}" disabled>
+        </div>
+
+        <div class="d-flex justify-content-between align-items-center mt-4">
+            <a href="{{ url_for('admin.getHebergements') }}" class="btn btn-secondary rounded-pill px-4">Retour</a>
+            <input class="btn btn-admin-action btn-admin-supprimer" type="submit" value="Supprimer">
+        </div>
+    </form>
+</section>
+{% endblock %}

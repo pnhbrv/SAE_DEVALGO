@@ -1,10 +1,10 @@
 from flask import abort, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 from . import admin_bp
-from monApp.admin.forms import FormGroupe
+from monApp.admin.forms import FormGroupe, FormHebergement
 from monApp.app import db
-from monApp.models import (Acheter, AvoirStyle, Composer, EstSimilaire, Evenement, Groupe, Loger, MettreEnFavori,
-                           Participer, Spectateur)
+from monApp.models import (Acheter, AvoirStyle, Composer, EstSimilaire, Evenement, Groupe, Hebergement, Loger,
+                           MettreEnFavori, Participer, Spectateur)
 
 
 def verifier_admin():
@@ -103,3 +103,66 @@ def eraseGroupe():
     db.session.commit()
     flash("Le groupe " + deletedGroupe.nom_groupe + " a été supprimé.", "succes")
     return redirect(url_for('admin.getGroupes'))
+
+
+@admin_bp.route('/admin/hebergements/')
+@login_required
+def getHebergements():
+    verifier_admin()
+    lesHebergements = Hebergement.query.order_by(Hebergement.nom_hebergement).all()
+    return render_template("hebergements_list.html", title="Liste des hébergements", hebergements=lesHebergements)
+
+
+@admin_bp.route('/admin/hebergement/')
+@login_required
+def createHebergement():
+    verifier_admin()
+    unForm = FormHebergement()
+    return render_template("hebergement_create.html", title="Ajouter un hébergement", createForm=unForm)
+
+
+@admin_bp.route('/admin/hebergement/insert/', methods=("POST",))
+@login_required
+def insertHebergement():
+    verifier_admin()
+    unForm = FormHebergement()
+    if unForm.validate_on_submit():
+        insertedHebergement = Hebergement(
+            nom_hebergement=unForm.nom_hebergement.data,
+            adresse=unForm.adresse.data,
+            capacite_places_par_jour=unForm.capacite_places_par_jour.data,
+        )
+        db.session.add(insertedHebergement)
+        db.session.commit()
+        flash("L'hébergement " + insertedHebergement.nom_hebergement + " a été ajouté.", "succes")
+        return redirect(url_for('admin.getHebergements'))
+    return render_template("hebergement_create.html", title="Ajouter un hébergement", createForm=unForm)
+
+
+@admin_bp.route('/admin/hebergements/<int:idH>/delete/')
+@login_required
+def deleteHebergement(idH):
+    verifier_admin()
+    unHebergement = db.session.get(Hebergement, idH)
+    if unHebergement is None:
+        abort(404)
+    unForm = FormHebergement(id_hebergement=unHebergement.id_hebergement,
+                             nom_hebergement=unHebergement.nom_hebergement)
+    return render_template("hebergement_delete.html", title="Supprimer un hébergement",
+                           selectedHebergement=unHebergement, deleteForm=unForm)
+
+
+@admin_bp.route('/admin/hebergement/erase/', methods=("POST",))
+@login_required
+def eraseHebergement():
+    verifier_admin()
+    unForm = FormHebergement()
+    idH = int(unForm.id_hebergement.data)
+    deletedHebergement = db.session.get(Hebergement, idH)
+    if deletedHebergement is None:
+        abort(404)
+    Loger.query.filter_by(id_hebergement=idH).delete()
+    db.session.delete(deletedHebergement)
+    db.session.commit()
+    flash("L'hébergement " + deletedHebergement.nom_hebergement + " a été supprimé.", "succes")
+    return redirect(url_for('admin.getHebergements'))

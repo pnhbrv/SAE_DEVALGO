@@ -1,0 +1,39 @@
+{% extends "admin_base.html" %}
+{# Ajout d'un hébergement dans l'espace administrateur [Source : maquette admin hébergement] #}
+
+{% macro champ_pilule(unChamp, placeholder="") %}
+<div class="admin-hebergement-pilule {% if unChamp.errors %}border border-danger{% endif %}">
+    <label for="{{ unChamp.id }}" class="admin-hebergement-label">{{ unChamp.label.text }}</label>
+    {{ unChamp(class_="admin-hebergement-input", placeholder=placeholder) }}
+</div>
+{% if unChamp.errors %}
+<ul class="list-group mb-2">
+    {% for e in unChamp.errors %}
+    <li class="list-group-item list-group-item-danger py-1">{{ e }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% block main %}
+<section class="admin-hebergement-page position-relative overflow-hidden">
+    <i class="bi bi-house-door-fill admin-hebergement-maison" aria-hidden="true"></i>
+
+    <div class="position-relative">
+        <h1 class="admin-hebergement-titre mb-4">Ajouter un hébergement :</h1>
+
+        <form role="form" method="POST" action="{{ url_for('admin.insertHebergement') }}" class="admin-hebergement-form">
+            {{ createForm.hidden_tag() }}
+
+            {{ champ_pilule(createForm.nom_hebergement, "Nom de l'hébergement") }}
+            {{ champ_pilule(createForm.adresse, "Adresse complète") }}
+            {{ champ_pilule(createForm.capacite_places_par_jour, "Nombre de places par jour") }}
+
+            <div class="d-flex justify-content-between align-items-center mt-4">
+                <a href="{{ url_for('admin.getHebergements') }}" class="btn btn-secondary rounded-pill px-4">Retour</a>
+                <input class="btn btn-admin-action" type="submit" value="Ajouter">
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

@@ -586,3 +586,78 @@ body {
     font-size: 0.9em;
 }
 
+/* Espace Administrateur — Hébergements [Source : maquette admin hébergement] */
+.admin-hebergement-page {
+    background-color: white;
+    border: 2px solid #198754;
+    border-radius: 0.5em;
+    padding: 2em 2.5em;
+    margin: 2em auto;
+    max-width: 60rem;
+}
+
+.admin-hebergement-titre {
+    color: #198754;
+    font-weight: bold;
+    font-size: 1.7em;
+}
+
+.admin-hebergement-maison {
+    position: absolute;
+    right: 1.5rem;
+    top: 0.5rem;
+    font-size: 19rem;
+    color: rgba(25, 135, 84, 0.12);
+    pointer-events: none;
+    line-height: 1;
+}
+
+.admin-hebergement-form {
+    max-width: 44rem;
+}
+
+.admin-hebergement-pilule {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: #cbd3da;
+    border-radius: 999px;
+    padding: 0.55rem 1.25rem;
+    margin-bottom: 1.25rem;
+}
+
+.admin-hebergement-label {
+    font-weight: bold;
+    color: #111111;
+    white-space: nowrap;
+    margin-bottom: 0;
+}
+
+.admin-hebergement-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: #111111;
+    outline: none;
+}
+
+.btn-admin-action {
+    background-color: #cbd3da;
+    color: #111111;
+    font-weight: bold;
+    border: none;
+    border-radius: 999px;
+    padding: 0.55rem 2.5rem;
+}
+
+.btn-admin-action:hover {
+    background-color: #198754;
+    color: white;
+}
+
+.btn-admin-supprimer:hover {
+    background-color: #dc3545;
+    color: white;
+}
+
