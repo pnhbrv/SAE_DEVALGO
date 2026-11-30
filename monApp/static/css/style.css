@@ -586,3 +586,73 @@ body {
     font-size: 0.9em;
 }
 
+/* Espace Administrateur — Ajouter un événement [Source : maquette admin événement] */
+.admin-evenement-page {
+    background-color: white;
+    border: 2px solid #198754;
+    border-radius: 0.5em;
+    padding: 2em 2.5em;
+    margin: 2em auto;
+    max-width: 60rem;
+}
+
+.admin-evenement-titre {
+    color: #198754;
+    font-weight: bold;
+    font-size: 1.7em;
+}
+
+.admin-evenement-calendrier {
+    position: absolute;
+    right: 1.5rem;
+    top: 2rem;
+    font-size: 18rem;
+    color: rgba(25, 135, 84, 0.08);
+    pointer-events: none;
+    line-height: 1;
+}
+
+.admin-evenement-form {
+    max-width: 44rem;
+}
+
+.admin-evenement-pilule {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    background-color: #cbd3da;
+    border-radius: 999px;
+    padding: 0.45rem 1.25rem;
+    margin-bottom: 0.9rem;
+}
+
+.admin-evenement-label {
+    font-weight: bold;
+    color: #111111;
+    white-space: nowrap;
+    margin-bottom: 0;
+}
+
+.admin-evenement-input {
+    flex: 1;
+    min-width: 0;
+    border: none;
+    background: transparent;
+    color: #111111;
+    outline: none;
+}
+
+.btn-admin-ajouter {
+    background-color: #cbd3da;
+    color: #111111;
+    font-weight: bold;
+    border: none;
+    border-radius: 999px;
+    padding: 0.55rem 2.5rem;
+}
+
+.btn-admin-ajouter:hover {
+    background-color: #198754;
+    color: white;
+}
+
