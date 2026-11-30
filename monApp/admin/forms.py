@@ -33,6 +33,7 @@ class FormGroupe(FlaskForm):
 
 
 class FormEvenement(FlaskForm):
+    id_evenement = HiddenField('id_evenement')
     groupe = QuerySelectField('Nom Groupe :', query_factory=tous_les_groupes, get_label='nom_groupe',
                               allow_blank=True, blank_text='-- Choisir un groupe --')
     titre = StringField('Titre :', validators=[DataRequired()])

@@ -5,7 +5,7 @@ from . import admin_bp
 from monApp.admin.forms import FormEvenement, FormGroupe
 from monApp.app import db
 from monApp.models import (Acheter, AvoirStyle, Composer, EstSimilaire, Evenement, Groupe, Journee, Loger,
-                           MettreEnFavori, Participer, Spectateur)
+                           MettreEnFavori, Participer, PreInscrire, Spectateur)
 
 
 def verifier_admin():
@@ -106,6 +106,14 @@ def eraseGroupe():
     return redirect(url_for('admin.getGroupes'))
 
 
+@admin_bp.route('/admin/evenements/')
+@login_required
+def getEvenements():
+    verifier_admin()
+    lesEvenements = Evenement.query.order_by(Evenement.date_heure_debut).all()
+    return render_template("admin_evenements_list.html", title="Liste des événements", evenements=lesEvenements)
+
+
 @admin_bp.route('/admin/evenement/')
 @login_required
 def createEvenement():
@@ -150,5 +158,34 @@ def insertEvenement():
             db.session.commit()
 
         flash("L'événement " + insertedEvenement.titre + " a été ajouté.", "succes")
-        return redirect(url_for('admin.tableauDeBord'))
+        return redirect(url_for('admin.getEvenements'))
     return render_template("evenement_create.html", title="Ajouter un événement", createForm=unForm)
+
+
+@admin_bp.route('/admin/evenements/<int:idE>/delete/')
+@login_required
+def deleteEvenement(idE):
+    verifier_admin()
+    unEvenement = db.session.get(Evenement, idE)
+    if unEvenement is None:
+        abort(404)
+    unForm = FormEvenement(id_evenement=unEvenement.id_evenement, titre=unEvenement.titre)
+    return render_template("evenement_delete.html", title="Supprimer un événement",
+                           selectedEvenement=unEvenement, deleteForm=unForm)
+
+
+@admin_bp.route('/admin/evenement/erase/', methods=("POST",))
+@login_required
+def eraseEvenement():
+    verifier_admin()
+    unForm = FormEvenement()
+    idE = int(unForm.id_evenement.data)
+    deletedEvenement = db.session.get(Evenement, idE)
+    if deletedEvenement is None:
+        abort(404)
+    for uneTable in [Participer, PreInscrire]:
+        uneTable.query.filter_by(id_evenement=idE).delete()
+    db.session.delete(deletedEvenement)
+    db.session.commit()
+    flash("L'événement " + deletedEvenement.titre + " a été supprimé.", "succes")
+    return redirect(url_for('admin.getEvenements'))
