@@ -52,28 +52,28 @@ def getEvenements():
         or_(Evenement.est_public.is_(True), Evenement.est_public.is_(None))
     )
 
-    if recherche:
-        motif = f"%{recherche}%"
+    if recherche or style:
         requete = (
             requete.outerjoin(Participer, Participer.id_evenement == Evenement.id_evenement)
             .outerjoin(Groupe, Groupe.id_groupe == Participer.id_groupe)
             .outerjoin(AvoirStyle, AvoirStyle.id_groupe == Groupe.id_groupe)
             .outerjoin(StyleMusical, StyleMusical.id_style == AvoirStyle.id_style)
-            .filter(
-                or_(
-                    Evenement.titre.ilike(motif),
-                    Evenement.type_evenement.ilike(motif),
-                    Groupe.nom_groupe.ilike(motif),
-                    StyleMusical.libelle_style.ilike(motif),
-                )
+        )
+
+    if recherche:
+        motif = f"%{recherche}%"
+        requete = requete.filter(
+            or_(
+                Evenement.titre.ilike(motif),
+                Evenement.type_evenement.ilike(motif),
+                Groupe.nom_groupe.ilike(motif),
+                StyleMusical.libelle_style.ilike(motif),
             )
         )
 
     if style:
-        requete = (
-            requete.join(Participer, Participer.id_evenement == Evenement.id_evenement)
-            .join(AvoirStyle, AvoirStyle.id_groupe == Participer.id_groupe)
-            .filter(AvoirStyle.id_style.in_(styles_avec_sous_genres(style)))
+        requete = requete.filter(
+            AvoirStyle.id_style.in_(styles_avec_sous_genres(style))
         )
 
     if prix in ('gratuit', 'payant'):
@@ -102,11 +102,11 @@ def getEvenements():
 
         index_jours[date_j]["evenements"].append(preparer_evenement(un_evenement))
 
-    # recommandations de l'Algo : seulement sur la liste complète, pour un spectateur connecté
+    # recommandations de l'Algo : aperçu limité (4 concerts) sur la liste complète pour un spectateur connecté
     evenements_conseilles = []
     if current_user.is_authenticated and not (recherche or style or prix or jour or lieu):
         conseilles, _ = concerts_conseilles(current_user.id_spectateur)
-        evenements_conseilles = [preparer_evenement(e) for e in conseilles if e is not None]
+        evenements_conseilles = [preparer_evenement(e) for e in conseilles if e is not None][:4]
 
     return render_template(
         'evenements_list.html',

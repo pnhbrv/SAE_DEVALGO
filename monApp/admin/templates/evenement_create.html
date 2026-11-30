@@ -1,0 +1,42 @@
+{% extends "admin_base.html" %}
+
+{% macro champ(unChamp) %}
+<div {% if unChamp.errors %}class="form-group has-error mb-3"{% else %}class="form-group mb-3"{% endif %}>
+    {{ unChamp.label }}
+    {{ unChamp(class_="form-control") }}
+</div>
+{% if unChamp.errors %}
+<ul class="list-group mb-3">
+    {% for e in unChamp.errors %}
+    <li class="list-group-item list-group-item-danger">{{ e }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Ajouter un événement</h1>
+    <form role="form" method="POST" action="{{ url_for('admin.insertEvenement') }}">
+        {{ createForm.hidden_tag() }}
+        {{ champ(createForm.groupe) }}
+        {{ champ(createForm.titre) }}
+        {{ champ(createForm.type_evenement) }}
+        {{ champ(createForm.date_heure_debut) }}
+        <div class="row">
+            <div class="col-md-6">{{ champ(createForm.lieu) }}</div>
+            <div class="col-md-6">{{ champ(createForm.duree) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">{{ champ(createForm.est_gratuit) }}</div>
+            <div class="col-md-6">{{ champ(createForm.est_public) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">{{ champ(createForm.temps_montage) }}</div>
+            <div class="col-md-6">{{ champ(createForm.temps_demontage) }}</div>
+        </div>
+        <input class="btn btn-success" type="submit" value="Ajouter">
+        <a href="{{ url_for('admin.getEvenements') }}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
+{% endblock %}
