@@ -32,6 +32,13 @@ class FormGroupe(FlaskForm):
                                            validators=[Optional()])
 
 
+class FormHebergement(FlaskForm):
+    id_hebergement = HiddenField('id_hebergement')
+    nom_hebergement = StringField('Nom Hebergement :', validators=[DataRequired()])
+    adresse = StringField('Adresse :', validators=[DataRequired()])
+    capacite_places_par_jour = IntegerField('Capacité :', validators=[DataRequired(), NumberRange(min=1)])
+
+
 class FormEvenement(FlaskForm):
     id_evenement = HiddenField('id_evenement')
     groupe = QuerySelectField('Nom Groupe :', query_factory=tous_les_groupes, get_label='nom_groupe',
@@ -47,10 +54,3 @@ class FormEvenement(FlaskForm):
     est_public = SelectField('PUBLIC :', choices=[('1', 'OUI'), ('0', 'NON')], default='1')
     temps_montage = IntegerField('Temps montage :', validators=[Optional(), NumberRange(min=0)])
     temps_demontage = IntegerField('Temps Démontage :', validators=[Optional(), NumberRange(min=0)])
-
-
-class FormHebergement(FlaskForm):
-    id_hebergement = HiddenField('id_hebergement')
-    nom_hebergement = StringField('Nom Hebergement :', validators=[DataRequired()])
-    adresse = StringField('Adresse :', validators=[DataRequired()])
-    capacite_places_par_jour = IntegerField('Capacité :', validators=[DataRequired(), NumberRange(min=1)])

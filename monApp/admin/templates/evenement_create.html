@@ -1,55 +1,42 @@
 {% extends "admin_base.html" %}
-{# Ajout d'un événement dans l'espace administrateur [Source : maquette admin événement] #}
 
-{% macro champ_pilule(unChamp, placeholder="") %}
-<div class="admin-evenement-pilule {% if unChamp.errors %}border border-danger{% endif %}">
-    <label for="{{ unChamp.id }}" class="admin-evenement-label">{{ unChamp.label.text }}</label>
-    {{ unChamp(class_="admin-evenement-input", placeholder=placeholder) }}
+{% macro champ(unChamp) %}
+<div {% if unChamp.errors %}class="form-group has-error mb-3"{% else %}class="form-group mb-3"{% endif %}>
+    {{ unChamp.label }}
+    {{ unChamp(class_="form-control") }}
 </div>
 {% if unChamp.errors %}
-<ul class="list-group mb-2">
+<ul class="list-group mb-3">
     {% for e in unChamp.errors %}
-    <li class="list-group-item list-group-item-danger py-1">{{ e }}</li>
+    <li class="list-group-item list-group-item-danger">{{ e }}</li>
     {% endfor %}
 </ul>
 {% endif %}
 {% endmacro %}
 
 {% block main %}
-<section class="admin-evenement-page position-relative overflow-hidden">
-    <i class="bi bi-calendar-week admin-evenement-calendrier" aria-hidden="true"></i>
-
-    <div class="position-relative">
-        <h1 class="admin-evenement-titre mb-4">Ajouter un événement :</h1>
-
-        <form role="form" method="POST" action="{{ url_for('admin.insertEvenement') }}" class="admin-evenement-form">
-            {{ createForm.hidden_tag() }}
-
-            {{ champ_pilule(createForm.groupe) }}
-            {{ champ_pilule(createForm.titre, "Titre de l'événement") }}
-            {{ champ_pilule(createForm.type_evenement, "Concert, Showcase, Interview...") }}
-            {{ champ_pilule(createForm.date_heure_debut) }}
-
-            <div class="row g-3">
-                <div class="col-md-6">{{ champ_pilule(createForm.lieu) }}</div>
-                <div class="col-md-6">{{ champ_pilule(createForm.duree, "60") }}</div>
-            </div>
-
-            <div class="row g-3">
-                <div class="col-md-6">{{ champ_pilule(createForm.est_gratuit) }}</div>
-                <div class="col-md-6">{{ champ_pilule(createForm.est_public) }}</div>
-            </div>
-
-            <div class="row g-3">
-                <div class="col-md-6">{{ champ_pilule(createForm.temps_montage, "min") }}</div>
-                <div class="col-md-6">{{ champ_pilule(createForm.temps_demontage, "min") }}</div>
-            </div>
-
-            <div class="d-flex justify-content-between align-items-center mt-4">
-                <a href="{{ url_for('admin.getEvenements') }}" class="btn btn-secondary rounded-pill px-4">Retour</a>
-                <input class="btn btn-admin-ajouter" type="submit" value="Ajouter">
-            </div>
-        </form>
-    </div>
-</section>
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Ajouter un événement</h1>
+    <form role="form" method="POST" action="{{ url_for('admin.insertEvenement') }}">
+        {{ createForm.hidden_tag() }}
+        {{ champ(createForm.groupe) }}
+        {{ champ(createForm.titre) }}
+        {{ champ(createForm.type_evenement) }}
+        {{ champ(createForm.date_heure_debut) }}
+        <div class="row">
+            <div class="col-md-6">{{ champ(createForm.lieu) }}</div>
+            <div class="col-md-6">{{ champ(createForm.duree) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">{{ champ(createForm.est_gratuit) }}</div>
+            <div class="col-md-6">{{ champ(createForm.est_public) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">{{ champ(createForm.temps_montage) }}</div>
+            <div class="col-md-6">{{ champ(createForm.temps_demontage) }}</div>
+        </div>
+        <input class="btn btn-success" type="submit" value="Ajouter">
+        <a href="{{ url_for('admin.getEvenements') }}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
 {% endblock %}
