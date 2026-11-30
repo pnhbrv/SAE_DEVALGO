@@ -251,4 +251,8 @@ def eraseEvenement():
     db.session.delete(deletedEvenement)
     db.session.commit()
     flash("L'événement " + deletedEvenement.titre + " a été supprimé.", "succes")
+<<<<<<< HEAD
     return redirect(url_for('admin.getEvenements'))
+=======
+    return redirect(url_for('admin.getEvenements'))
+>>>>>>> 062eea75923edc19bcd6091c2fa31c2526c8fdce
