@@ -2,7 +2,7 @@ from flask_wtf import FlaskForm
 from wtforms import DateTimeLocalField, HiddenField, IntegerField, SelectField, StringField, TextAreaField
 from wtforms.validators import DataRequired, NumberRange, Optional
 from wtforms_sqlalchemy.fields import QuerySelectField
-from monApp.models import Groupe, Lieu, StyleMusical
+from monApp.models import Groupe, Lieu, StyleMusical, TypeBillet
 
 
 def tous_les_styles():
@@ -15,6 +15,20 @@ def tous_les_groupes():
 
 def tous_les_lieux():
     return Lieu.query.order_by(Lieu.nom_lieu).all()
+
+
+def tous_les_types_billets():
+    return TypeBillet.query.order_by(TypeBillet.prix).all()
+
+
+class FormAjoutBillet(FlaskForm):
+    type_billet = QuerySelectField('Type de billet', query_factory=tous_les_types_billets, get_label='libelle',
+                                   validators=[DataRequired()])
+
+
+class FormSupprBillet(FlaskForm):
+    id_type_billet = HiddenField('id_type_billet')
+    date_achat = HiddenField('date_achat')
 
 
 class FormGroupe(FlaskForm):

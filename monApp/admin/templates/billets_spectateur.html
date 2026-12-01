@@ -1,0 +1,47 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Billets de {{ spectateur.prenom }} {{ spectateur.nom }}</h1>
+    <p>{{ spectateur.email }} — Nombre de billets : {{ achats|length }}</p>
+    {% if achats|length == 0 %}
+    <p>Aucun billet pour ce spectateur.</p>
+    {% else %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Type de billet</th>
+                <th>Prix</th>
+                <th>Date d'achat</th>
+                <th>Actions possibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unAchat in achats %}
+            <tr>
+                <td>{{ unAchat.type_billet.libelle }}</td>
+                <td>{{ "%.2f"|format(unAchat.type_billet.prix) }} €</td>
+                <td>{{ unAchat.date_achat.strftime("%d/%m/%Y %H:%M:%S") }}</td>
+                <td>
+                    <form method="POST" action="{{ url_for('admin.supprimerBillet', idS=spectateur.id_spectateur) }}"
+                          onsubmit="return confirm('Supprimer ce billet ?');">
+                        {{ supprForm.csrf_token }}
+                        <input type="hidden" name="id_type_billet" value="{{ unAchat.id_type_billet }}">
+                        <input type="hidden" name="date_achat" value="{{ unAchat.date_achat.isoformat() }}">
+                        <button type="submit" class="btn btn-danger btn-sm">Supprimer <i class="bi bi-trash"></i></button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+
+    <h2 class="h5 titre-festiuto">Ajouter un billet</h2>
+    <form role="form" method="POST" action="{{ url_for('admin.ajouterBillet', idS=spectateur.id_spectateur) }}" class="d-flex mb-3">
+        {{ ajoutForm.hidden_tag() }}
+        {{ ajoutForm.type_billet(class_="form-select") }}
+        <input class="btn btn-success ms-2" type="submit" value="Ajouter">
+    </form>
+    <a href="{{ url_for('admin.rechercherSpectateurs') }}" class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}
