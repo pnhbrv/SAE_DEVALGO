@@ -71,6 +71,58 @@ def insertGroupe():
     return render_template("groupe_create.html", title="Ajouter un groupe", createForm=unForm)
 
 
+@admin_bp.route('/admin/groupes/<int:idG>/update/')
+@login_required
+def updateGroupe(idG):
+    verifier_admin()
+    unGroupe = db.session.get(Groupe, idG)
+    if unGroupe is None:
+        abort(404)
+    unForm = FormGroupe(id_groupe=unGroupe.id_groupe, nom_groupe=unGroupe.nom_groupe,
+                        description=unGroupe.description, liens_photos=unGroupe.liens_photos,
+                        liens_reseaux_sociaux=unGroupe.liens_reseaux_sociaux, liens_videos=unGroupe.liens_videos,
+                        date_heure_arrivee=unGroupe.date_heure_arrivee, date_heure_depart=unGroupe.date_heure_depart)
+    return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=unGroupe,
+                           updateForm=unForm)
+
+
+@admin_bp.route('/admin/groupe/save/', methods=("POST",))
+@login_required
+def saveGroupe():
+    verifier_admin()
+    updatedGroupe = None
+    unForm = FormGroupe()
+    #recherche du groupe à modifier
+    idG = int(unForm.id_groupe.data)
+    updatedGroupe = db.session.get(Groupe, idG)
+    if updatedGroupe is None:
+        abort(404)
+    if unForm.validate_on_submit():
+        arrivee = unForm.date_heure_arrivee.data
+        depart = unForm.date_heure_depart.data
+        #le groupe ne peut pas repartir avant d'être arrivé
+        if arrivee is not None and depart is not None and depart < arrivee:
+            unForm.date_heure_depart.errors.append("Le départ doit être après l'arrivée.")
+            return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=updatedGroupe,
+                                   updateForm=unForm)
+        updatedGroupe.nom_groupe = unForm.nom_groupe.data
+        updatedGroupe.description = unForm.description.data
+        updatedGroupe.liens_photos = unForm.liens_photos.data
+        updatedGroupe.liens_reseaux_sociaux = unForm.liens_reseaux_sociaux.data
+        updatedGroupe.liens_videos = unForm.liens_videos.data
+        updatedGroupe.date_heure_arrivee = arrivee
+        updatedGroupe.date_heure_depart = depart
+        #si un style est choisi, il remplace les anciens ; sinon on garde les styles actuels
+        if unForm.style.data is not None:
+            AvoirStyle.query.filter_by(id_groupe=idG).delete()
+            db.session.add(AvoirStyle(id_groupe=idG, id_style=unForm.style.data.id_style))
+        db.session.commit()
+        flash("Le groupe " + updatedGroupe.nom_groupe + " a été modifié.", "succes")
+        return redirect(url_for('admin.getGroupes'))
+    return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=updatedGroupe,
+                           updateForm=unForm)
+
+
 @admin_bp.route('/admin/groupes/<int:idG>/delete/')
 @login_required
 def deleteGroupe(idG):

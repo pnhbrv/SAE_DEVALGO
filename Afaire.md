@@ -176,3 +176,59 @@ Adam prévient Rayan et Yael avant de toucher à `Creation.sql`, puisque la part
 - SFD/STD (4.2) : chaque binôme écrit sa partie, et Yael assemble le tout.
 - Rapport individuel et dépôt GitHub (4.3 et 4.4) : chacun fait le sien, avec des commits, issues et PR propres.
 - Guide d'utilisation : l'équipe Web. Vidéo ou soutenance : tous les quatre.
+
+---
+
+## 7. Avancement au 01/12/26
+
+Branche `develop` : 222 tests qui passent, 99 % de couverture.
+
+### 7.1 Ce qui est fait
+- **Algo** : sections 1.1 à 1.7 terminées (arbre des genres, score, plusieurs genres, planning par programmation dynamique, cache, tests et complexité dans `Algo/MODELISATION.md`)
+- **Algo branché sur le site** : suggestions sur la liste des artistes, styles préférés, concerts conseillés, groupes similaires
+- **Spectateur** :
+  - accueil, connexion, inscription
+  - artistes et fiche d'un groupe (membres, vidéos, favoris, groupes similaires)
+  - événements
+  - programmation par jour, lieu et style, avec la pré-inscription (billet et jauge vérifiés)
+  - billetterie et paiement (jour choisi pour les pass 1 et 2 jours)
+  - Mon espace
+- **Organisateur** :
+  - rôle administrateur et tableau de bord
+  - groupes, hébergements, événements : liste, ajout, suppression
+  - liste des pré-inscrits
+
+### 7.2 Ce qui reste sur le site (demandé par le sujet)
+- [ ] **Modifier** un groupe et un événement (sur le modèle `update` / `save` du TP 5) : aucune page de modification pour l'instant
+- [ ] **Attribuer un hébergement à un groupe** (table `LOGER`), sans dépasser la capacité par nuit
+- [ ] **Vérifier la cohérence de la programmation** à l'ajout d'un événement :
+  - pas deux événements en même temps dans un même lieu
+  - le groupe est arrivé avant son concert et repart après
+  - assez de temps entre deux concerts d'un même groupe
+- [ ] **Sous-genres** : les 13 styles de `data.yml` n'ont aucun parent, donc la recherche « sous-genres compris » ne sert à rien. Ajouter quelques sous-styles (décision d'équipe)
+- [ ] **Protection CSRF** sur tout le site : `CSRFProtect(app)` dans `create_app` (les suppressions ne vérifient pas le jeton)
+
+### 7.3 Si on a le temps
+- [ ] Gérer les membres d'un groupe et leurs instruments (`COMPOSER`, `JOUER`)
+- [ ] Liste des lieux avec leur jauge
+- [ ] Statistiques des billets vendus par type
+- [ ] Images manquantes et vidéos indisponibles sur les fiches
+- [ ] Déplacer les tests POST des anciennes pages dans des fichiers `test_forms_*.py`
+- [ ] Mettre `monApp.db` dans le `.gitignore` (il crée un conflit à chaque PR) et le régénérer avec `flask loaddb`
+
+### 7.4 Avant le rendu
+- [ ] Merger `develop` dans `main` (`main` n'a pas bougé depuis le 19/11)
+- [ ] Supprimer la branche obsolète `feature/programmation`
+- [ ] Tester les scripts SQL de `Partie_BD/` sur servinfo-maria
+- [ ] Livrables de la section 4 : suivi (planning effectif, Trello), SFD/STD, guide d'utilisation, vidéo ou soutenance, rapports individuels
+
+### 7.5 Qui fait quoi (proposition à valider ensemble)
+
+| Qui | Site | Livrables |
+|---|---|---|
+| **Gihed** | Modifier un groupe et un événement (`update` / `save`), protection CSRF | SFD/STD : partie Algo (à partir de `MODELISATION.md`) |
+| **Adam** | Vérification de la cohérence de la programmation (chevauchements, arrivée et départ du groupe : proche de son planning en Algo), sous-styles dans `data.yml` | Scripts SQL testés sur servinfo-maria, SFD/STD : MCD, MLD, triggers |
+| **Rayan** | Attribution d'un hébergement avec la capacité par nuit, puis membres d'un groupe si on a le temps | SFD/STD : plan de tests et résultats (couverture) |
+| **Yael** | Images et vidéos manquantes, décision sur `monApp.db`, merge de `develop` dans `main` à la fin | Suivi (planning effectif, Trello), guide d'utilisation, assemblage du SFD/STD |
+
+Tous les quatre : la vidéo ou la soutenance, et chacun son rapport individuel.
