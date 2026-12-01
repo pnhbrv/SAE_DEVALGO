@@ -199,14 +199,14 @@ Branche `develop` : 222 tests qui passent, 99 % de couverture.
   - liste des pré-inscrits
 
 ### 7.2 Ce qui reste sur le site (demandé par le sujet)
-- [ ] **Modifier** un groupe et un événement (sur le modèle `update` / `save` du TP 5) : aucune page de modification pour l'instant
+- [x] **Modifier** un groupe et un événement (sur le modèle `update` / `save` du TP 5) : aucune page de modification pour l'instant
 - [ ] **Attribuer un hébergement à un groupe** (table `LOGER`), sans dépasser la capacité par nuit
 - [ ] **Vérifier la cohérence de la programmation** à l'ajout d'un événement :
   - pas deux événements en même temps dans un même lieu
   - le groupe est arrivé avant son concert et repart après
   - assez de temps entre deux concerts d'un même groupe
 - [ ] **Sous-genres** : les 13 styles de `data.yml` n'ont aucun parent, donc la recherche « sous-genres compris » ne sert à rien. Ajouter quelques sous-styles (décision d'équipe)
-- [ ] **Protection CSRF** sur tout le site : `CSRFProtect(app)` dans `create_app` (les suppressions ne vérifient pas le jeton)
+- [x] **Protection CSRF** sur tout le site : `CSRFProtect(app)` dans `create_app` (les suppressions ne vérifient pas le jeton)
 
 ### 7.3 Si on a le temps
 - [ ] Gérer les membres d'un groupe et leurs instruments (`COMPOSER`, `JOUER`)

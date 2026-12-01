@@ -1,4 +1,5 @@
 from flask import Flask
+from flask_wtf.csrf import CSRFProtect
 from .app import db, login_manager
 
 
@@ -9,6 +10,8 @@ def create_app(config_class="config.ProductionConfig"):
 
     db.init_app(app)
     login_manager.init_app(app)
+    #vérifie le jeton CSRF de tous les formulaires envoyés en POST
+    CSRFProtect(app)
 
     from . import models
 
