@@ -29,6 +29,26 @@
         <a href="{{ url_for('admin.getHebergements') }}" class="btn btn-secondary">Retour</a>
     </form>
 
+    <h2 class="h5 titre-festiuto mt-4">Places prises par nuit</h2>
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Nuit du</th>
+                <th>Places prises</th>
+                <th>Places libres</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for uneNuit in nuits %}
+            <tr>
+                <td>{{ uneNuit[0].strftime('%d/%m/%Y') }}</td>
+                <td>{{ uneNuit[1] }} / {{ selectedHebergement.capacite_places_par_jour }}</td>
+                <td>{{ selectedHebergement.capacite_places_par_jour - uneNuit[1] }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
     <h2 class="h5 titre-festiuto mt-4">Groupes déjà logés ici</h2>
     {% if selectedHebergement.logements.count() == 0 %}
     <p>Aucun groupe logé pour l'instant.</p>

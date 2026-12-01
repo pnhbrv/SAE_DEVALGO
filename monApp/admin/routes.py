@@ -322,6 +322,14 @@ def places_occupees(idH, date_nuit):
     return total
 
 
+def remplissage(idH):
+    """Pour chaque nuit du festival : la date et le nombre de places déjà prises dans l'hébergement."""
+    lesNuits = []
+    for uneNuit in DateNuit.query.order_by(DateNuit.date_nuit).all():
+        lesNuits.append([uneNuit.date_nuit, places_occupees(idH, uneNuit.date_nuit)])
+    return lesNuits
+
+
 @admin_bp.route('/admin/hebergements/<int:idH>/logement/')
 @login_required
 def createLogement(idH):
@@ -331,7 +339,7 @@ def createLogement(idH):
         abort(404)
     unForm = FormLogement(id_hebergement=unHebergement.id_hebergement)
     return render_template("logement_create.html", title="Attribuer un hébergement",
-                           selectedHebergement=unHebergement, createForm=unForm)
+                           selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
 
 
 @admin_bp.route('/admin/logement/insert/', methods=("POST",))
@@ -353,14 +361,14 @@ def insertLogement():
         if db.session.get(Loger, (unGroupe.id_groupe, idH, nuit)) is not None:
             unForm.groupe.errors.append("Ce groupe est déjà logé ici cette nuit-là.")
             return render_template("logement_create.html", title="Attribuer un hébergement",
-                                   selectedHebergement=unHebergement, createForm=unForm)
+                                   selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
         #on ne dépasse pas le nombre de places de l'hébergement pour cette nuit
         placesLibres = unHebergement.capacite_places_par_jour - places_occupees(idH, nuit)
         if places > placesLibres:
             unForm.nb_places_necessaires.errors.append("Il ne reste que " + str(placesLibres) +
                                                        " place(s) libre(s) cette nuit-là.")
             return render_template("logement_create.html", title="Attribuer un hébergement",
-                                   selectedHebergement=unHebergement, createForm=unForm)
+                                   selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
         #la nuit doit exister dans DATE_NUIT pour respecter la clé étrangère
         if db.session.get(DateNuit, nuit) is None:
             db.session.add(DateNuit(date_nuit=nuit))
@@ -372,7 +380,7 @@ def insertLogement():
               " la nuit du " + nuit.strftime('%d/%m/%Y') + ".", "succes")
         return redirect(url_for('admin.getHebergements'))
     return render_template("logement_create.html", title="Attribuer un hébergement",
-                           selectedHebergement=unHebergement, createForm=unForm)
+                           selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
 
 
 def journee_de(debut):

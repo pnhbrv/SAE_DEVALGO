@@ -27,10 +27,19 @@
                 <td>{{ unHebergement.nom_hebergement }}</td>
                 <td>{{ unHebergement.adresse }}</td>
                 <td>{{ unHebergement.capacite_places_par_jour }}</td>
-                <td>{% for unLogement in unHebergement.logements.all() %}{{ unLogement.groupe.nom_groupe }} ({{ unLogement.date_nuit.strftime('%d/%m') }}, {{ unLogement.nb_places_necessaires }} pl.){% if not loop.last %}, {% endif %}{% endfor %}</td>
                 <td>
-                    <a href="{{ url_for('admin.createLogement', idH=unHebergement.id_hebergement) }}" class="btn btn-festiuto btn-sm">Attribuer un groupe <i class="bi bi-house-add"></i></a>
-                    <a href="{{ url_for('admin.deleteHebergement', idH=unHebergement.id_hebergement) }}" class="btn btn-danger btn-sm">Supprimer <i class="bi bi-trash"></i></a>
+                    {% if unHebergement.logements.count() == 0 %}
+                    <p class="mb-0">Aucun groupe logé.</p>
+                    {% endif %}
+                    <ul class="mb-0">
+                        {% for unLogement in unHebergement.logements.all() %}
+                        <li>Nuit du {{ unLogement.date_nuit.strftime('%d/%m') }} : {{ unLogement.groupe.nom_groupe }} ({{ unLogement.nb_places_necessaires }} places)</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    <a href="{{ url_for('admin.createLogement', idH=unHebergement.id_hebergement) }}" class="btn btn-festiuto btn-sm mb-2">Attribuer un groupe <i class="bi bi-house-add"></i></a>
+                    <a href="{{ url_for('admin.deleteHebergement', idH=unHebergement.id_hebergement) }}" class="btn btn-danger btn-sm mb-2">Supprimer <i class="bi bi-trash"></i></a>
                 </td>
             </tr>
             {% endfor %}
