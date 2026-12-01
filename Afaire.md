@@ -181,7 +181,7 @@ Adam prévient Rayan et Yael avant de toucher à `Creation.sql`, puisque la part
 
 ## 7. Avancement au 01/12/26
 
-Branche `develop` : 222 tests qui passent, 99 % de couverture.
+Branche `develop` : 236 tests qui passent, 99 % de couverture (mis à jour le soir du 01/12, après les PR #43 et #44).
 
 ### 7.1 Ce qui est fait
 - **Algo** : sections 1.1 à 1.7 terminées (arbre des genres, score, plusieurs genres, planning par programmation dynamique, cache, tests et complexité dans `Algo/MODELISATION.md`)
@@ -190,45 +190,64 @@ Branche `develop` : 222 tests qui passent, 99 % de couverture.
   - accueil, connexion, inscription
   - artistes et fiche d'un groupe (membres, vidéos, favoris, groupes similaires)
   - événements
-  - programmation par jour, lieu et style, avec la pré-inscription (billet et jauge vérifiés)
+  - programmation par jour, lieu, artiste et style, avec la pré-inscription (billet et jauge vérifiés)
   - billetterie et paiement (jour choisi pour les pass 1 et 2 jours)
-  - Mon espace
+  - Mon espace (billets, infos, styles préférés, concerts, favoris)
 - **Organisateur** :
   - rôle administrateur et tableau de bord
-  - groupes, hébergements, événements : liste, ajout, suppression
+  - groupes et événements : liste, ajout, modification, suppression
+  - hébergements : liste, ajout, suppression
   - liste des pré-inscrits
+  - statistiques des billets (par type, et par spectateur)
+- **Tout le site** : mots de passe hachés, protection CSRF, accès admin protégé (403)
 
 ### 7.2 Ce qui reste sur le site (demandé par le sujet)
 - [x] **Modifier** un groupe et un événement (sur le modèle `update` / `save` du TP 5) : aucune page de modification pour l'instant
-- [ ] **Attribuer un hébergement à un groupe** (table `LOGER`), sans dépasser la capacité par nuit
+- [x] **Attribuer un hébergement à un groupe** (table `LOGER`), sans dépasser la capacité par nuit
 - [ ] **Vérifier la cohérence de la programmation** à l'ajout d'un événement :
   - pas deux événements en même temps dans un même lieu
   - le groupe est arrivé avant son concert et repart après
   - assez de temps entre deux concerts d'un même groupe
 - [ ] **Sous-genres** : les 13 styles de `data.yml` n'ont aucun parent, donc la recherche « sous-genres compris » ne sert à rien. Ajouter quelques sous-styles (décision d'équipe)
 - [x] **Protection CSRF** sur tout le site : `CSRFProtect(app)` dans `create_app` (les suppressions ne vérifient pas le jeton)
+- [ ] **Vidéos des groupes** : 257 liens vidéo sur 271 dans `data.yml` sont des recherches YouTube (`results?search_query=...`), qui ne peuvent pas s'afficher dans la fiche. Il faut de vrais liens de clip (`watch?v=...`), au moins pour les groupes montrés dans la démo
 
-### 7.3 Si on a le temps
+### 7.3 Ce que montrent les maquettes et qui manque
+- [ ] **Tableau de bord** : la maquette affiche aussi les pré-inscriptions, les hébergements attribués, l'état des lieux (occupation / jauge) et les billets vendus par type. Aujourd'hui : seulement groupes, événements, spectateurs, billets
+- [ ] **Liste des lieux** avec leur occupation par rapport à la jauge (écran « Liste de lieux » de la maquette)
+- [ ] **Mes concerts** avec filtres (style, prix, date, lieu) : écran de la maquette, aujourd'hui seulement un bloc dans Mon espace
+
+### 7.4 Si on a le temps
 - [ ] Gérer les membres d'un groupe et leurs instruments (`COMPOSER`, `JOUER`)
-- [ ] Liste des lieux avec leur jauge
-- [ ] Statistiques des billets vendus par type
-- [ ] Images manquantes et vidéos indisponibles sur les fiches
+- [x] Statistiques des billets vendus par type
+- [ ] Images manquantes sur les fiches
+- [ ] Bonus Algo 1.8 « Vous aimerez peut-être » (historique de l'enquête)
 - [ ] Déplacer les tests POST des anciennes pages dans des fichiers `test_forms_*.py`
 - [ ] Mettre `monApp.db` dans le `.gitignore` (il crée un conflit à chaque PR) et le régénérer avec `flask loaddb`
 
-### 7.4 Avant le rendu
-- [ ] Merger `develop` dans `main` (`main` n'a pas bougé depuis le 19/11)
-- [ ] Supprimer la branche obsolète `feature/programmation`
-- [ ] Tester les scripts SQL de `Partie_BD/` sur servinfo-maria
-- [ ] Livrables de la section 4 : suivi (planning effectif, Trello), SFD/STD, guide d'utilisation, vidéo ou soutenance, rapports individuels
+### 7.5 Avant le rendu
+- [ ] Merger `develop` dans `main` (`main` a plus de 100 commits de retard : c'est ce que le correcteur verra)
+- [ ] Supprimer les branches obsolètes `feature/programmation` et `revert-5-develop`
+- [ ] Retester les scripts SQL de `Partie_BD/` sur servinfo-maria (`Creation.sql` a changé : colonne `date_jour_choisi` et trigger de pré-inscription)
+- [ ] Écrire un `README.md` à la racine : installation (venv, `pip install -r requirements.txt`), `flask loaddb monApp/data/data.yml`, `flask run`, comptes de démo, lancement des tests et de la couverture
+- [ ] GitHub : fermer les issues réglées (#28…), relire les PR avant de les merger
+- [ ] Livrables de la section 4 : suivi (planning effectif, Trello), SFD/STD, jeux d'essai et résultats des tests avec la couverture, guide d'utilisation, vidéo ou soutenance, rapports individuels
 
-### 7.5 Qui fait quoi (proposition à valider ensemble)
+### 7.6 Qui fait quoi (proposition à valider ensemble)
 
 | Qui | Site | Livrables |
 |---|---|---|
-| **Gihed** | Modifier un groupe et un événement (`update` / `save`), protection CSRF | SFD/STD : partie Algo (à partir de `MODELISATION.md`) |
-| **Adam** | Vérification de la cohérence de la programmation (chevauchements, arrivée et départ du groupe : proche de son planning en Algo), sous-styles dans `data.yml` | Scripts SQL testés sur servinfo-maria, SFD/STD : MCD, MLD, triggers |
-| **Rayan** | Attribution d'un hébergement avec la capacité par nuit, puis membres d'un groupe si on a le temps | SFD/STD : plan de tests et résultats (couverture) |
-| **Yael** | Images et vidéos manquantes, décision sur `monApp.db`, merge de `develop` dans `main` à la fin | Suivi (planning effectif, Trello), guide d'utilisation, assemblage du SFD/STD |
+Une personne = une page, et elle y fait toutes les modifications (vue, template, tests).
+
+| Qui | Page | Livrables |
+|---|---|---|
+Seulement l'obligatoire (exigé par le sujet ou par la feuille des livrables). Le reste des sections 7.3 et 7.4 est du bonus.
+
+| Qui | Site (obligatoire) | Livrables |
+|---|---|---|
+| **Gihed** | Admin hébergements : attribuer un groupe avec un nombre de places, capacité par nuit | SFD/STD partie Algo, `README.md` à la racine |
+| **Adam** | Admin événements : vérification de la programmation à l'ajout et à la modification | SFD/STD partie BD (MCD, MLD, triggers), scripts SQL retestés sur servinfo-maria |
+| **Yael** | Sous-styles dans `data.yml` (reprendre l'arbre des genres de l'Algo) et rattacher des groupes à ces sous-styles | Suivi (planning effectif, Trello), guide d'utilisation, assemblage du SFD/STD, merge `develop` → `main` |
+| **Rayan** | — | Plan de tests, jeux d'essai, résultats et couverture |
 
 Tous les quatre : la vidéo ou la soutenance, et chacun son rapport individuel.

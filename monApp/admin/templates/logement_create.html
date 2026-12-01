@@ -1,0 +1,56 @@
+{% extends "admin_base.html" %}
+
+{% macro champ(unChamp) %}
+<div {% if unChamp.errors %}class="form-group has-error mb-3"{% else %}class="form-group mb-3"{% endif %}>
+    {{ unChamp.label }}
+    {{ unChamp(class_="form-control") }}
+</div>
+{% if unChamp.errors %}
+<ul class="list-group mb-3">
+    {% for e in unChamp.errors %}
+    <li class="list-group-item list-group-item-danger">{{ e }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Attribuer l'hébergement {{ selectedHebergement.nom_hebergement }}</h1>
+    <p>Capacité : {{ selectedHebergement.capacite_places_par_jour }} places par nuit.</p>
+    <form role="form" method="POST" action="{{ url_for('admin.insertLogement') }}">
+        {{ createForm.hidden_tag() }}
+        {{ champ(createForm.groupe) }}
+        <div class="row">
+            <div class="col-md-6">{{ champ(createForm.date_nuit) }}</div>
+            <div class="col-md-6">{{ champ(createForm.nb_places_necessaires) }}</div>
+        </div>
+        <input class="btn btn-success" type="submit" value="Attribuer">
+        <a href="{{ url_for('admin.getHebergements') }}" class="btn btn-secondary">Retour</a>
+    </form>
+
+    <h2 class="h5 titre-festiuto mt-4">Groupes déjà logés ici</h2>
+    {% if selectedHebergement.logements.count() == 0 %}
+    <p>Aucun groupe logé pour l'instant.</p>
+    {% else %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Nuit du</th>
+                <th>Groupe</th>
+                <th>Places</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unLogement in selectedHebergement.logements.all() %}
+            <tr>
+                <td>{{ unLogement.date_nuit.strftime('%d/%m/%Y') }}</td>
+                <td>{{ unLogement.groupe.nom_groupe }}</td>
+                <td>{{ unLogement.nb_places_necessaires }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+</div>
+{% endblock %}

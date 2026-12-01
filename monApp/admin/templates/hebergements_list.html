@@ -16,6 +16,7 @@
                 <th>Nom</th>
                 <th>Adresse</th>
                 <th>Capacité (places/jour)</th>
+                <th>Groupes logés</th>
                 <th>Actions possibles</th>
             </tr>
         </thead>
@@ -26,7 +27,9 @@
                 <td>{{ unHebergement.nom_hebergement }}</td>
                 <td>{{ unHebergement.adresse }}</td>
                 <td>{{ unHebergement.capacite_places_par_jour }}</td>
+                <td>{% for unLogement in unHebergement.logements.all() %}{{ unLogement.groupe.nom_groupe }} ({{ unLogement.date_nuit.strftime('%d/%m') }}, {{ unLogement.nb_places_necessaires }} pl.){% if not loop.last %}, {% endif %}{% endfor %}</td>
                 <td>
+                    <a href="{{ url_for('admin.createLogement', idH=unHebergement.id_hebergement) }}" class="btn btn-festiuto btn-sm">Attribuer un groupe <i class="bi bi-house-add"></i></a>
                     <a href="{{ url_for('admin.deleteHebergement', idH=unHebergement.id_hebergement) }}" class="btn btn-danger btn-sm">Supprimer <i class="bi bi-trash"></i></a>
                 </td>
             </tr>

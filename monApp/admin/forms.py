@@ -1,5 +1,5 @@
 from flask_wtf import FlaskForm
-from wtforms import DateTimeLocalField, HiddenField, IntegerField, SelectField, StringField, TextAreaField
+from wtforms import DateField, DateTimeLocalField, HiddenField, IntegerField, SelectField, StringField, TextAreaField
 from wtforms.validators import DataRequired, NumberRange, Optional
 from wtforms_sqlalchemy.fields import QuerySelectField
 from monApp.models import Groupe, Lieu, StyleMusical, TypeBillet
@@ -51,6 +51,14 @@ class FormHebergement(FlaskForm):
     nom_hebergement = StringField('Nom Hebergement :', validators=[DataRequired()])
     adresse = StringField('Adresse :', validators=[DataRequired()])
     capacite_places_par_jour = IntegerField('Capacité :', validators=[DataRequired(), NumberRange(min=1)])
+
+
+class FormLogement(FlaskForm):
+    id_hebergement = HiddenField('id_hebergement')
+    groupe = QuerySelectField('Groupe :', query_factory=tous_les_groupes, get_label='nom_groupe',
+                              validators=[DataRequired()])
+    date_nuit = DateField('Nuit du :', validators=[DataRequired()])
+    nb_places_necessaires = IntegerField('Nombre de places :', validators=[DataRequired(), NumberRange(min=1)])
 
 
 class FormEvenement(FlaskForm):
