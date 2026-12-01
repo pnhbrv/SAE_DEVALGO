@@ -15,7 +15,11 @@
                 <article class="paiement-pass paiement-pass-selectionne">
                     <span class="paiement-selection-badge">Pass sélectionné</span>
                     <h3 class="h4">{{ billet.libelle }}</h3>
+                    {% if jours[loop.index0] %}
+                    <p>{{ "À partir du" if billet.libelle == "Pass 2 jours" else "Jour :" }} {{ date_en_francais(date_from_iso(jours[loop.index0])) }}</p>
+                    {% else %}
                     <p>Accès au festival selon la formule choisie</p>
+                    {% endif %}
                     <p class="paiement-pass-prix">{{ "%.2f"|format(billet.prix) }}€</p>
                 </article>
                 {% endfor %}
@@ -84,6 +88,7 @@
                 {{ form.hidden_tag() }}
                 {% for billet in billets %}
                 <input type="hidden" name="id_type_billet" value="{{ billet.id_type_billet }}">
+                <input type="hidden" name="date_jour" value="{{ jours[loop.index0] or '' }}">
                 {% endfor %}
                 <button class="paiement-total" type="submit" {% if not billets %}disabled{% endif %}>
                     Confirmer le paiement · {{ "%.2f"|format(total) }}€

@@ -1,6 +1,7 @@
 from monApp.app import db
 from monApp.commands import hacher
-from monApp.models import Spectateur, TypeBillet
+from datetime import date, time
+from monApp.models import Journee, Spectateur, TypeBillet
 from tests.functional import login
 
 
@@ -47,14 +48,16 @@ def test_paiement_affiche_pass_selectionnes_et_total(client, testapp):
 def test_paiement_retrouve_la_selection_de_billetterie(client, testapp):
     with testapp.app_context():
         db.session.add(TypeBillet(libelle="Pass 1 jour", prix=35.00))
+        db.session.add(Journee(date(2026, 10, 10), time(14), time(4)))
         db.session.commit()
 
     connecter_spectateur(client, testapp)
-    client.get('/billeterie/selection/1/')
+    client.get('/billeterie/selection/1/?jour=2026-10-10')
     response = client.get('/paiement/')
 
     assert response.status_code == 200
     assert "Pass 1 jour".encode() in response.data
+    assert "Jour : Samedi 10 Octobre".encode() in response.data
     assert "35.00€".encode() in response.data
     assert "Pass sélectionné".encode() in response.data
 
