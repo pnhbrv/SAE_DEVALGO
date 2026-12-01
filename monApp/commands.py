@@ -96,7 +96,8 @@ def loaddb(filename):
         db.session.add(MettreEnFavori(id_spectateur=r["id_spectateur"], id_groupe=r["id_groupe"]))
     for r in data["acheter"]:
         db.session.add(Acheter(id_spectateur=r["id_spectateur"], id_type_billet=r["id_type_billet"],
-                               date_achat=r["date_achat"]))
+                               date_achat=r["date_achat"],
+                               date_jour_choisi=r.get("date_jour_choisi")))
     for r in data["donner_acces"]:
         db.session.add(DonnerAcces(id_type_billet=r["id_type_billet"], date_jour=r["date_jour"]))
     for r in data["pre_inscrire"]:

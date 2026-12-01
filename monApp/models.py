@@ -159,6 +159,11 @@ class StyleMusical(db.Model):
         return "<StyleMusical (%s) %s>" % (self.id_style, self.libelle_style)
 
 
+# Nombre de jours d'accès des pass dont le premier jour se choisit à l'achat.
+# Les autres pass (festival entier) n'y figurent pas : pas de jour à choisir.
+JOURS_PAR_PASS = {"Pass 1 jour": 1, "Pass 2 jours": 2, "Pass étudiant": 1}
+
+
 class TypeBillet(db.Model):
     __tablename__ = "type_billet"
     id_type_billet = db.Column(db.Integer, primary_key=True)
@@ -569,13 +574,16 @@ class Acheter(db.Model):
     id_spectateur = db.Column(db.Integer, db.ForeignKey("spectateur.id_spectateur"), primary_key=True)
     id_type_billet = db.Column(db.Integer, db.ForeignKey("type_billet.id_type_billet"), primary_key=True)
     date_achat = db.Column(db.DateTime, db.ForeignKey("date_achat.date_achat"), primary_key=True)
+    # premier jour d'accès choisi à l'achat ; vide pour le pass du festival entier (et les anciens achats)
+    date_jour_choisi = db.Column(db.Date, db.ForeignKey("journee.date_jour"))
     spectateur = db.relationship("Spectateur", backref=db.backref("achats", lazy="dynamic"))
     type_billet = db.relationship("TypeBillet", backref=db.backref("achats", lazy="dynamic"))
 
-    def __init__(self, id_spectateur=None, id_type_billet=None, date_achat=None):
+    def __init__(self, id_spectateur=None, id_type_billet=None, date_achat=None, date_jour_choisi=None):
         self.id_spectateur = id_spectateur
         self.id_type_billet = id_type_billet
         self.date_achat = date_achat
+        self.date_jour_choisi = date_jour_choisi
 
     def __repr__(self):
         return "<Acheter %s>" % ([self.id_spectateur, self.id_type_billet, self.date_achat],)
