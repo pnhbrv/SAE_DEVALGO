@@ -1,4 +1,4 @@
-from datetime import time
+from datetime import time, timedelta
 from flask import abort, flash, redirect, render_template, url_for
 from flask_login import current_user, login_required
 from . import admin_bp
@@ -221,6 +221,19 @@ def eraseHebergement():
     return redirect(url_for('admin.getHebergements'))
 
 
+def journee_de(debut):
+    """Renvoie la journée du festival d'un événement, et la crée si elle n'existe pas encore."""
+    date_jour = debut.date()
+    #une journée va de 14h à 4h : un concert à 1h du matin appartient à la journée de la veille
+    if debut.time() < time(4, 0):
+        date_jour = date_jour - timedelta(days=1)
+    if db.session.get(Journee, date_jour) is None:
+        db.session.add(Journee(date_jour=date_jour, heure_debut_officielle=time(14, 0),
+                               heure_fin_officielle=time(4, 0)))
+        db.session.commit()
+    return date_jour
+
+
 @admin_bp.route('/admin/evenements/')
 @login_required
 def getEvenements():
@@ -244,13 +257,7 @@ def insertEvenement():
     unForm = FormEvenement()
     if unForm.validate_on_submit():
         debut = unForm.date_heure_debut.data
-        date_jour = debut.date()
-        # Si la journée n'existe pas encore en base, on la crée pour respecter la clé étrangère
-        if db.session.get(Journee, date_jour) is None:
-            db.session.add(Journee(date_jour=date_jour,
-                                   heure_debut_officielle=time(14, 0),
-                                   heure_fin_officielle=time(4, 0)))
-            db.session.commit()
+        date_jour = journee_de(debut)
 
         insertedEvenement = Evenement(
             titre=unForm.titre.data,
@@ -275,6 +282,60 @@ def insertEvenement():
         flash("L'événement " + insertedEvenement.titre + " a été ajouté.", "succes")
         return redirect(url_for('admin.getEvenements'))
     return render_template("evenement_create.html", title="Ajouter un événement", createForm=unForm)
+
+
+@admin_bp.route('/admin/evenements/<int:idE>/update/')
+@login_required
+def updateEvenement(idE):
+    verifier_admin()
+    unEvenement = db.session.get(Evenement, idE)
+    if unEvenement is None:
+        abort(404)
+    gratuit = '0'
+    if unEvenement.est_gratuit:
+        gratuit = '1'
+    public = '0'
+    if unEvenement.est_public:
+        public = '1'
+    unForm = FormEvenement(id_evenement=unEvenement.id_evenement, titre=unEvenement.titre,
+                           type_evenement=unEvenement.type_evenement, date_heure_debut=unEvenement.date_heure_debut,
+                           duree=unEvenement.duree, lieu=unEvenement.lieu, est_gratuit=gratuit, est_public=public,
+                           temps_montage=unEvenement.temps_montage, temps_demontage=unEvenement.temps_demontage)
+    return render_template("evenement_update.html", title="Modifier un événement", selectedEvenement=unEvenement,
+                           updateForm=unForm)
+
+
+@admin_bp.route('/admin/evenement/save/', methods=("POST",))
+@login_required
+def saveEvenement():
+    verifier_admin()
+    updatedEvenement = None
+    unForm = FormEvenement()
+    #recherche de l'événement à modifier
+    idE = int(unForm.id_evenement.data)
+    updatedEvenement = db.session.get(Evenement, idE)
+    if updatedEvenement is None:
+        abort(404)
+    if unForm.validate_on_submit():
+        updatedEvenement.titre = unForm.titre.data
+        updatedEvenement.type_evenement = unForm.type_evenement.data
+        updatedEvenement.date_heure_debut = unForm.date_heure_debut.data
+        updatedEvenement.date_jour = journee_de(unForm.date_heure_debut.data)
+        updatedEvenement.duree = unForm.duree.data
+        updatedEvenement.temps_montage = unForm.temps_montage.data
+        updatedEvenement.temps_demontage = unForm.temps_demontage.data
+        updatedEvenement.est_gratuit = (unForm.est_gratuit.data == '1')
+        updatedEvenement.est_public = (unForm.est_public.data == '1')
+        updatedEvenement.id_lieu = unForm.lieu.data.id_lieu
+        #si un groupe est choisi, il remplace les anciens ; sinon on garde les groupes actuels
+        if unForm.groupe.data is not None:
+            Participer.query.filter_by(id_evenement=idE).delete()
+            db.session.add(Participer(id_groupe=unForm.groupe.data.id_groupe, id_evenement=idE))
+        db.session.commit()
+        flash("L'événement " + updatedEvenement.titre + " a été modifié.", "succes")
+        return redirect(url_for('admin.getEvenements'))
+    return render_template("evenement_update.html", title="Modifier un événement", selectedEvenement=updatedEvenement,
+                           updateForm=unForm)
 
 
 @admin_bp.route('/admin/evenements/<int:idE>/delete/')
