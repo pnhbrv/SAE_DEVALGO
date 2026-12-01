@@ -3,10 +3,12 @@ from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from sqlalchemy import func, or_
 from . import admin_bp
-from monApp.admin.forms import FormAjoutBillet, FormEvenement, FormGroupe, FormHebergement, FormSupprBillet
+from monApp.admin.forms import (FormAjoutBillet, FormEvenement, FormGroupe, FormHebergement, FormLogement,
+                                FormSupprBillet)
 from monApp.app import db
-from monApp.models import (Acheter, AvoirStyle, DateAchat, Composer, EstSimilaire, Evenement, Groupe, Hebergement, Journee,
-                           Loger, MettreEnFavori, Participer, PreInscrire, Spectateur, TypeBillet)
+from monApp.models import (Acheter, AvoirStyle, DateAchat, DateNuit, Composer, EstSimilaire, Evenement, Groupe,
+                           Hebergement, Journee, Loger, MettreEnFavori, Participer, PreInscrire, Spectateur,
+                           TypeBillet)
 
 
 def verifier_admin():
@@ -310,6 +312,75 @@ def eraseHebergement():
     db.session.commit()
     flash("L'hébergement " + deletedHebergement.nom_hebergement + " a été supprimé.", "succes")
     return redirect(url_for('admin.getHebergements'))
+
+
+def places_occupees(idH, date_nuit):
+    """Nombre de places déjà attribuées dans un hébergement pour une nuit."""
+    total = 0
+    for unLogement in Loger.query.filter_by(id_hebergement=idH, date_nuit=date_nuit).all():
+        total = total + unLogement.nb_places_necessaires
+    return total
+
+
+def remplissage(idH):
+    """Pour chaque nuit du festival : la date et le nombre de places déjà prises dans l'hébergement."""
+    lesNuits = []
+    for uneNuit in DateNuit.query.order_by(DateNuit.date_nuit).all():
+        lesNuits.append([uneNuit.date_nuit, places_occupees(idH, uneNuit.date_nuit)])
+    return lesNuits
+
+
+@admin_bp.route('/admin/hebergements/<int:idH>/logement/')
+@login_required
+def createLogement(idH):
+    verifier_admin()
+    unHebergement = db.session.get(Hebergement, idH)
+    if unHebergement is None:
+        abort(404)
+    unForm = FormLogement(id_hebergement=unHebergement.id_hebergement)
+    return render_template("logement_create.html", title="Attribuer un hébergement",
+                           selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
+
+
+@admin_bp.route('/admin/logement/insert/', methods=("POST",))
+@login_required
+def insertLogement():
+    verifier_admin()
+    insertedLogement = None
+    unForm = FormLogement()
+    #recherche de l'hébergement choisi
+    idH = int(unForm.id_hebergement.data)
+    unHebergement = db.session.get(Hebergement, idH)
+    if unHebergement is None:
+        abort(404)
+    if unForm.validate_on_submit():
+        unGroupe = unForm.groupe.data
+        nuit = unForm.date_nuit.data
+        places = unForm.nb_places_necessaires.data
+        #le groupe ne peut pas être logé deux fois au même endroit la même nuit
+        if db.session.get(Loger, (unGroupe.id_groupe, idH, nuit)) is not None:
+            unForm.groupe.errors.append("Ce groupe est déjà logé ici cette nuit-là.")
+            return render_template("logement_create.html", title="Attribuer un hébergement",
+                                   selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
+        #on ne dépasse pas le nombre de places de l'hébergement pour cette nuit
+        placesLibres = unHebergement.capacite_places_par_jour - places_occupees(idH, nuit)
+        if places > placesLibres:
+            unForm.nb_places_necessaires.errors.append("Il ne reste que " + str(placesLibres) +
+                                                       " place(s) libre(s) cette nuit-là.")
+            return render_template("logement_create.html", title="Attribuer un hébergement",
+                                   selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
+        #la nuit doit exister dans DATE_NUIT pour respecter la clé étrangère
+        if db.session.get(DateNuit, nuit) is None:
+            db.session.add(DateNuit(date_nuit=nuit))
+        insertedLogement = Loger(id_groupe=unGroupe.id_groupe, id_hebergement=idH, date_nuit=nuit,
+                                 nb_places_necessaires=places)
+        db.session.add(insertedLogement)
+        db.session.commit()
+        flash("Le groupe " + unGroupe.nom_groupe + " est logé à " + unHebergement.nom_hebergement +
+              " la nuit du " + nuit.strftime('%d/%m/%Y') + ".", "succes")
+        return redirect(url_for('admin.getHebergements'))
+    return render_template("logement_create.html", title="Attribuer un hébergement",
+                           selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
 
 
 def journee_de(debut):
