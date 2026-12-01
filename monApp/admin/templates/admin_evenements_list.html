@@ -32,6 +32,7 @@
                 <td>{% for unLien in unEvenement.participations.all() %}{{ unLien.groupe.nom_groupe }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
                 <td>
                     <a href="{{ url_for('evenement.getEvenements') }}" class="btn btn-festiuto btn-sm">Voir <i class="bi bi-eye"></i></a>
+                    <a href="{{ url_for('admin.updateEvenement', idE=unEvenement.id_evenement) }}" class="btn btn-warning btn-sm">Modifier <i class="bi bi-pencil"></i></a>
                     <a href="{{ url_for('admin.deleteEvenement', idE=unEvenement.id_evenement) }}" class="btn btn-danger btn-sm">Supprimer <i class="bi bi-trash"></i></a>
                 </td>
             </tr>

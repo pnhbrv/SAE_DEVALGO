@@ -162,6 +162,58 @@ def insertGroupe():
     return render_template("groupe_create.html", title="Ajouter un groupe", createForm=unForm)
 
 
+@admin_bp.route('/admin/groupes/<int:idG>/update/')
+@login_required
+def updateGroupe(idG):
+    verifier_admin()
+    unGroupe = db.session.get(Groupe, idG)
+    if unGroupe is None:
+        abort(404)
+    unForm = FormGroupe(id_groupe=unGroupe.id_groupe, nom_groupe=unGroupe.nom_groupe,
+                        description=unGroupe.description, liens_photos=unGroupe.liens_photos,
+                        liens_reseaux_sociaux=unGroupe.liens_reseaux_sociaux, liens_videos=unGroupe.liens_videos,
+                        date_heure_arrivee=unGroupe.date_heure_arrivee, date_heure_depart=unGroupe.date_heure_depart)
+    return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=unGroupe,
+                           updateForm=unForm)
+
+
+@admin_bp.route('/admin/groupe/save/', methods=("POST",))
+@login_required
+def saveGroupe():
+    verifier_admin()
+    updatedGroupe = None
+    unForm = FormGroupe()
+    #recherche du groupe à modifier
+    idG = int(unForm.id_groupe.data)
+    updatedGroupe = db.session.get(Groupe, idG)
+    if updatedGroupe is None:
+        abort(404)
+    if unForm.validate_on_submit():
+        arrivee = unForm.date_heure_arrivee.data
+        depart = unForm.date_heure_depart.data
+        #le groupe ne peut pas repartir avant d'être arrivé
+        if arrivee is not None and depart is not None and depart < arrivee:
+            unForm.date_heure_depart.errors.append("Le départ doit être après l'arrivée.")
+            return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=updatedGroupe,
+                                   updateForm=unForm)
+        updatedGroupe.nom_groupe = unForm.nom_groupe.data
+        updatedGroupe.description = unForm.description.data
+        updatedGroupe.liens_photos = unForm.liens_photos.data
+        updatedGroupe.liens_reseaux_sociaux = unForm.liens_reseaux_sociaux.data
+        updatedGroupe.liens_videos = unForm.liens_videos.data
+        updatedGroupe.date_heure_arrivee = arrivee
+        updatedGroupe.date_heure_depart = depart
+        #si un style est choisi, il remplace les anciens ; sinon on garde les styles actuels
+        if unForm.style.data is not None:
+            AvoirStyle.query.filter_by(id_groupe=idG).delete()
+            db.session.add(AvoirStyle(id_groupe=idG, id_style=unForm.style.data.id_style))
+        db.session.commit()
+        flash("Le groupe " + updatedGroupe.nom_groupe + " a été modifié.", "succes")
+        return redirect(url_for('admin.getGroupes'))
+    return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=updatedGroupe,
+                           updateForm=unForm)
+
+
 @admin_bp.route('/admin/groupes/<int:idG>/delete/')
 @login_required
 def deleteGroupe(idG):
@@ -260,6 +312,19 @@ def eraseHebergement():
     return redirect(url_for('admin.getHebergements'))
 
 
+def journee_de(debut):
+    """Renvoie la journée du festival d'un événement, et la crée si elle n'existe pas encore."""
+    date_jour = debut.date()
+    #une journée va de 14h à 4h : un concert à 1h du matin appartient à la journée de la veille
+    if debut.time() < time(4, 0):
+        date_jour = date_jour - timedelta(days=1)
+    if db.session.get(Journee, date_jour) is None:
+        db.session.add(Journee(date_jour=date_jour, heure_debut_officielle=time(14, 0),
+                               heure_fin_officielle=time(4, 0)))
+        db.session.commit()
+    return date_jour
+
+
 @admin_bp.route('/admin/evenements/')
 @login_required
 def getEvenements():
@@ -283,13 +348,7 @@ def insertEvenement():
     unForm = FormEvenement()
     if unForm.validate_on_submit():
         debut = unForm.date_heure_debut.data
-        date_jour = debut.date()
-        # Si la journée n'existe pas encore en base, on la crée pour respecter la clé étrangère
-        if db.session.get(Journee, date_jour) is None:
-            db.session.add(Journee(date_jour=date_jour,
-                                   heure_debut_officielle=time(14, 0),
-                                   heure_fin_officielle=time(4, 0)))
-            db.session.commit()
+        date_jour = journee_de(debut)
 
         insertedEvenement = Evenement(
             titre=unForm.titre.data,
@@ -314,6 +373,60 @@ def insertEvenement():
         flash("L'événement " + insertedEvenement.titre + " a été ajouté.", "succes")
         return redirect(url_for('admin.getEvenements'))
     return render_template("evenement_create.html", title="Ajouter un événement", createForm=unForm)
+
+
+@admin_bp.route('/admin/evenements/<int:idE>/update/')
+@login_required
+def updateEvenement(idE):
+    verifier_admin()
+    unEvenement = db.session.get(Evenement, idE)
+    if unEvenement is None:
+        abort(404)
+    gratuit = '0'
+    if unEvenement.est_gratuit:
+        gratuit = '1'
+    public = '0'
+    if unEvenement.est_public:
+        public = '1'
+    unForm = FormEvenement(id_evenement=unEvenement.id_evenement, titre=unEvenement.titre,
+                           type_evenement=unEvenement.type_evenement, date_heure_debut=unEvenement.date_heure_debut,
+                           duree=unEvenement.duree, lieu=unEvenement.lieu, est_gratuit=gratuit, est_public=public,
+                           temps_montage=unEvenement.temps_montage, temps_demontage=unEvenement.temps_demontage)
+    return render_template("evenement_update.html", title="Modifier un événement", selectedEvenement=unEvenement,
+                           updateForm=unForm)
+
+
+@admin_bp.route('/admin/evenement/save/', methods=("POST",))
+@login_required
+def saveEvenement():
+    verifier_admin()
+    updatedEvenement = None
+    unForm = FormEvenement()
+    #recherche de l'événement à modifier
+    idE = int(unForm.id_evenement.data)
+    updatedEvenement = db.session.get(Evenement, idE)
+    if updatedEvenement is None:
+        abort(404)
+    if unForm.validate_on_submit():
+        updatedEvenement.titre = unForm.titre.data
+        updatedEvenement.type_evenement = unForm.type_evenement.data
+        updatedEvenement.date_heure_debut = unForm.date_heure_debut.data
+        updatedEvenement.date_jour = journee_de(unForm.date_heure_debut.data)
+        updatedEvenement.duree = unForm.duree.data
+        updatedEvenement.temps_montage = unForm.temps_montage.data
+        updatedEvenement.temps_demontage = unForm.temps_demontage.data
+        updatedEvenement.est_gratuit = (unForm.est_gratuit.data == '1')
+        updatedEvenement.est_public = (unForm.est_public.data == '1')
+        updatedEvenement.id_lieu = unForm.lieu.data.id_lieu
+        #si un groupe est choisi, il remplace les anciens ; sinon on garde les groupes actuels
+        if unForm.groupe.data is not None:
+            Participer.query.filter_by(id_evenement=idE).delete()
+            db.session.add(Participer(id_groupe=unForm.groupe.data.id_groupe, id_evenement=idE))
+        db.session.commit()
+        flash("L'événement " + updatedEvenement.titre + " a été modifié.", "succes")
+        return redirect(url_for('admin.getEvenements'))
+    return render_template("evenement_update.html", title="Modifier un événement", selectedEvenement=updatedEvenement,
+                           updateForm=unForm)
 
 
 @admin_bp.route('/admin/evenements/<int:idE>/delete/')
@@ -343,3 +456,17 @@ def eraseEvenement():
     db.session.commit()
     flash("L'événement " + deletedEvenement.titre + " a été supprimé.", "succes")
     return redirect(url_for('admin.getEvenements'))
+
+
+@admin_bp.route('/admin/preinscriptions/')
+@login_required
+def getPreinscriptions():
+    verifier_admin()
+    lesPreinscriptions = (PreInscrire.query
+                          .join(Evenement, PreInscrire.id_evenement == Evenement.id_evenement)
+                          .join(Spectateur, PreInscrire.id_spectateur == Spectateur.id_spectateur)
+                          .order_by(Evenement.date_heure_debut, Spectateur.nom, Spectateur.prenom)
+                          .all())
+    return render_template("preinscriptions_list.html", title="Liste des pré-inscrits",
+                           preinscriptions=lesPreinscriptions)
+

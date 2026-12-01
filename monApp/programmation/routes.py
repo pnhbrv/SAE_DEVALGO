@@ -5,8 +5,8 @@ from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from . import programmation_bp
 from monApp.app import db
-from monApp.models import (Acheter, AvoirStyle, DonnerAcces, Evenement, Groupe, Journee, Lieu, PreInscrire,
-                           Spectateur, StyleMusical)
+from monApp.models import (Acheter, AvoirStyle, DonnerAcces, Evenement, Groupe, JOURS_PAR_PASS, Journee, Lieu,
+                           PreInscrire, Spectateur, StyleMusical)
 from monApp.artiste.routes import styles_avec_sous_genres
 from monApp.programmation.forms import FormInscription
 
@@ -83,6 +83,12 @@ def verifier_pre_inscription(unSpectateur, unEvenement):
     # 1. TRG_Check_Droit_PreInscription : un billet acheté donne accès à la journée
     aDroit = False
     for unAchat in Acheter.query.filter_by(id_spectateur=unSpectateur.id_spectateur).all():
+        # un billet acheté pour un jour précis ne donne accès qu'à ses jours
+        # shortcut: un achat sans jour (pass festival, ancien achat) donne accès à toute la période, à resserrer si on migre les anciens achats
+        if unAchat.date_jour_choisi is not None:
+            dernier = unAchat.date_jour_choisi + datetime.timedelta(days=JOURS_PAR_PASS.get(unAchat.type_billet.libelle, 1) - 1)
+            if not unAchat.date_jour_choisi <= unEvenement.date_jour <= dernier:
+                continue
         if DonnerAcces.query.filter_by(id_type_billet=unAchat.id_type_billet,
                                        date_jour=unEvenement.date_jour).first() is not None:
             aDroit = True
