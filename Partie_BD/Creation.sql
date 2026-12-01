@@ -136,10 +136,12 @@ CREATE TABLE ACHETER (
     id_spectateur INT,
     id_type_billet INT,
     date_achat DATETIME,
+    date_jour_choisi DATE NULL,
     PRIMARY KEY (id_spectateur, id_type_billet, date_achat),
     FOREIGN KEY (id_spectateur) REFERENCES SPECTATEUR(id_spectateur),
     FOREIGN KEY (id_type_billet) REFERENCES TYPE_BILLET(id_type_billet),
-    FOREIGN KEY (date_achat) REFERENCES DATE_ACHAT(date_achat)
+    FOREIGN KEY (date_achat) REFERENCES DATE_ACHAT(date_achat),
+    FOREIGN KEY (date_jour_choisi) REFERENCES JOURNEE(date_jour)
 );
 
 CREATE TABLE DONNER_ACCES (
@@ -308,12 +310,19 @@ BEGIN
     SELECT COUNT(*)
     INTO v_droit
     FROM ACHETER a
+    INNER JOIN TYPE_BILLET tb
+        ON tb.id_type_billet = a.id_type_billet
     INNER JOIN DONNER_ACCES da
         ON da.id_type_billet = a.id_type_billet
     INNER JOIN EVENEMENT e
         ON e.date_jour = da.date_jour
     WHERE a.id_spectateur = NEW.id_spectateur
-      AND e.id_evenement = NEW.id_evenement;
+      AND e.id_evenement = NEW.id_evenement
+      -- jour choisi à l'achat : le billet ne donne accès qu'à ses jours (2 pour « Pass 2 jours »)
+      AND (a.date_jour_choisi IS NULL
+           OR e.date_jour BETWEEN a.date_jour_choisi
+              AND DATE_ADD(a.date_jour_choisi,
+                           INTERVAL (CASE tb.libelle WHEN 'Pass 2 jours' THEN 1 ELSE 0 END) DAY));
 
     IF v_droit = 0 THEN
         SIGNAL SQLSTATE '45000'

@@ -18,7 +18,7 @@
             <ul class="mb-0">
                 {% for unAchat in achats %}
                 <li>
-                    {{ unAchat.type_billet.libelle }} &middot; {{ unAchat.type_billet.prix }} &euro;
+                    {{ unAchat.type_billet.libelle }}{% if unAchat.date_jour_choisi %} ({{ date_en_francais(unAchat.date_jour_choisi) }}){% endif %} &middot; {{ unAchat.type_billet.prix }} &euro;
                     &middot; acheté le {{ unAchat.date_achat.strftime('%d/%m/%Y') }}
                 </li>
                 {% endfor %}

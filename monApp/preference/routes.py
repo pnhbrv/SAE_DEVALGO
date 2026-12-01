@@ -3,6 +3,7 @@ from flask_login import current_user, login_required
 from . import preference_bp
 from .forms import PreferencesForm
 from monApp.app import db
+from monApp.programmation.routes import date_en_francais
 from monApp.models import Acheter, Evenement, Groupe, MettreEnFavori, PreferenceStyle, PreInscrire, StyleMusical
 from monApp.recommandation import cache, concerts_conseilles, preferences_du_spectateur
 
@@ -67,4 +68,4 @@ def monEspace():
     lesPreferences = PreferenceStyle.query.filter_by(id_spectateur=id_spectateur)                                           .order_by(PreferenceStyle.note.desc()).all()
     lesFavoris = Groupe.query.join(MettreEnFavori, MettreEnFavori.id_groupe == Groupe.id_groupe)                              .filter(MettreEnFavori.id_spectateur == id_spectateur)                              .order_by(Groupe.nom_groupe).all()
     return render_template("mon_espace.html", title="Mon espace", achats=lesAchats, concerts=lesConcerts,
-                           preferences=lesPreferences, favoris=lesFavoris)
+                           preferences=lesPreferences, favoris=lesFavoris, date_en_francais=date_en_francais)

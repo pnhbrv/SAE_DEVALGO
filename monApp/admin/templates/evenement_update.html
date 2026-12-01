@@ -1,0 +1,46 @@
+{% extends "admin_base.html" %}
+
+{% macro champ(unChamp) %}
+<div {% if unChamp.errors %}class="form-group has-error mb-3"{% else %}class="form-group mb-3"{% endif %}>
+    {{ unChamp.label }}
+    {{ unChamp(class_="form-control") }}
+</div>
+{% if unChamp.errors %}
+<ul class="list-group mb-3">
+    {% for e in unChamp.errors %}
+    <li class="list-group-item list-group-item-danger">{{ e }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Modification de l'événement {{ selectedEvenement.titre }}</h1>
+    <form role="form" method="POST" action="{{ url_for('admin.saveEvenement') }}">
+        {{ updateForm.hidden_tag() }}
+        <p class="mb-1">Groupes actuels :
+            {% for unLien in selectedEvenement.participations.all() %}{{ unLien.groupe.nom_groupe }}{% if not loop.last %}, {% endif %}{% else %}aucun{% endfor %}
+        </p>
+        <p class="text-muted small mb-1">Laissez « -- Choisir un groupe -- » pour les garder, ou choisissez un groupe pour les remplacer.</p>
+        {{ champ(updateForm.groupe) }}
+        {{ champ(updateForm.titre) }}
+        {{ champ(updateForm.type_evenement) }}
+        {{ champ(updateForm.date_heure_debut) }}
+        <div class="row">
+            <div class="col-md-6">{{ champ(updateForm.lieu) }}</div>
+            <div class="col-md-6">{{ champ(updateForm.duree) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">{{ champ(updateForm.est_gratuit) }}</div>
+            <div class="col-md-6">{{ champ(updateForm.est_public) }}</div>
+        </div>
+        <div class="row">
+            <div class="col-md-6">{{ champ(updateForm.temps_montage) }}</div>
+            <div class="col-md-6">{{ champ(updateForm.temps_demontage) }}</div>
+        </div>
+        <input class="btn btn-success" type="submit" value="Enregistrer">
+        <a href="{{ url_for('admin.getEvenements') }}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
+{% endblock %}

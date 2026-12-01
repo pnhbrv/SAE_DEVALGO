@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, time
 from monApp.app import db
 from monApp.models import Evenement, Journee, Lieu, Participer
 from tests.functional import login
@@ -28,6 +28,38 @@ def test_evenement_admin_interdit_a_un_spectateur(client, testapp):
     assert client.post('/admin/evenement/insert/', data={}).status_code == 403
     assert client.get('/admin/evenements/1/delete/').status_code == 403
     assert client.post('/admin/evenement/erase/', data={"id_evenement": "1"}).status_code == 403
+    assert client.get('/admin/evenements/1/update/').status_code == 403
+    assert client.post('/admin/evenement/save/', data={"id_evenement": "1"}).status_code == 403
+
+
+def ajouter_evenement(testapp):
+    ajouter_lieu(testapp)
+    with testapp.app_context():
+        jour = datetime(2026, 10, 14).date()
+        db.session.add(Journee(date_jour=jour, heure_debut_officielle=time(14, 0), heure_fin_officielle=time(4, 0)))
+        unEvenement = Evenement(titre="Show Rock", type_evenement="Concert", date_heure_debut=datetime(2026, 10, 14, 21, 0),
+                                duree=60, temps_montage=30, est_gratuit=True, est_public=True, date_jour=jour, id_lieu=1)
+        unEvenement.set_id_evenement(1)
+        db.session.add(unEvenement)
+        db.session.add(Participer(id_groupe=1, id_evenement=1))
+        db.session.commit()
+
+
+def test_update_evenement_after_login(client, testapp):
+    remplir_base(testapp)
+    ajouter_evenement(testapp)
+    login(client, "admin@mail.com", "admin", "")
+    response = client.get('/admin/evenements/')
+    assert b'href="/admin/evenements/1/update/"' in response.data
+    response = client.get('/admin/evenements/1/update/')
+    assert response.status_code == 200
+    assert "Modification de l".encode() in response.data
+    # le formulaire est pré-rempli et les groupes actuels sont affichés
+    assert b'value="Show Rock"' in response.data
+    assert b'value="2026-10-14T21:00"' in response.data
+    assert b"Groupes actuels" in response.data
+    assert b"Muse" in response.data
+    assert client.get('/admin/evenements/999/update/').status_code == 404
 
 
 def test_create_evenement_after_login(client, testapp):

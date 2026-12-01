@@ -78,3 +78,60 @@ def test_inscription_creneau_deja_pris(client, donnees):
     # Emma est déjà pré-inscrite à l'événement 1 : se réinscrire chevauche son propre créneau
     response = post_inscription(client, "emma.leroy@example.com", "demo-emma", 1)
     assert "déjà inscrit".encode() in response.data
+
+
+def acheter_et_s_inscrire(client, testapp, libelle, jour_choisi, id_evenement):
+    from datetime import datetime
+    from monApp.app import db
+    from monApp.commands import hacher
+    from monApp.models import Acheter, DateAchat, PreInscrire, Spectateur, TypeBillet
+    with testapp.app_context():
+        db.session.add(Spectateur(nom="Billet", prenom="Jour", email="jour@mail.com", mot_de_passe=hacher("jour")))
+        db.session.add(DateAchat(datetime(2026, 9, 1)))
+        db.session.commit()
+        id_spectateur = Spectateur.query.filter_by(email="jour@mail.com").one().id_spectateur
+        id_billet = TypeBillet.query.filter_by(libelle=libelle).one().id_type_billet
+        db.session.add(Acheter(id_spectateur, id_billet, datetime(2026, 9, 1), jour_choisi))
+        db.session.commit()
+    reponse = post_inscription(client, "jour@mail.com", "jour", id_evenement)
+    with testapp.app_context():
+        return reponse, PreInscrire.query.filter_by(id_spectateur=id_spectateur, id_evenement=id_evenement).count()
+
+
+def test_billet_du_13_ne_permet_pas_de_s_inscrire_le_12(client, testapp, donnees):
+    from datetime import date
+    reponse, nb = acheter_et_s_inscrire(client, testapp, "Pass 1 jour", date(2026, 10, 13), 13)   # l'événement 13 est le 12/10
+    assert nb == 0 and b"aucun billet" in reponse.data
+
+
+def test_billet_du_jour_permet_de_s_inscrire(client, testapp, donnees):
+    from datetime import date
+    _, nb = acheter_et_s_inscrire(client, testapp, "Pass 1 jour", date(2026, 10, 12), 13)
+    assert nb == 1
+
+
+def test_pass_2_jours_couvre_le_jour_choisi_et_le_suivant(client, testapp, donnees):
+    from datetime import date
+    _, nb = acheter_et_s_inscrire(client, testapp, "Pass 2 jours", date(2026, 10, 11), 13)         # 11 et 12 octobre
+    assert nb == 1
+
+
+def test_pass_festival_couvre_tous_les_jours(client, testapp, donnees):
+    _, nb = acheter_et_s_inscrire(client, testapp, "Pass festival", None, 13)
+    assert nb == 1
+
+
+def test_groupe_sans_photo_n_affiche_pas_d_image_cassee(client, testapp):
+    from datetime import date, datetime, time
+    from monApp.app import db
+    from monApp.models import Evenement, Groupe, Journee, Lieu, Participer
+    with testapp.app_context():
+        db.session.add_all([Journee(date(2026, 10, 10), time(14), time(4)), Lieu("Salle", "Orléans", 100), Groupe(nom_groupe="Sans Photo")])
+        db.session.commit()
+        db.session.add(Evenement("Concert", "Concert", datetime(2026, 10, 10, 20), 60, est_gratuit=True, est_public=True,
+                                 date_jour=date(2026, 10, 10), id_lieu=1))
+        db.session.commit()
+        db.session.add(Participer(id_groupe=1, id_evenement=1))
+        db.session.commit()
+    page = client.get('/programmation/').data
+    assert b"Sans Photo" in page and b'src="None"' not in page and b"<img" not in page
