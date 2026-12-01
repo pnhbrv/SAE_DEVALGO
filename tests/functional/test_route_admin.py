@@ -91,6 +91,7 @@ def test_billets_spectateur_recherche_ajout_suppression(client, testapp):
         unAchat = Acheter.query.filter_by(id_spectateur=idEmma).one()
         dateAchat = unAchat.date_achat.isoformat()
     assert b"Pass 1 jour" in client.get(f'/admin/billets/spectateurs/{idEmma}/').data
+    assert b"100.0 %" in client.get('/admin/billets/').data
     client.post(f'/admin/billets/spectateurs/{idEmma}/supprimer/', data={"id_type_billet": "1", "date_achat": dateAchat})
     with testapp.app_context():
         assert Acheter.query.filter_by(id_spectateur=idEmma).count() == 0
