@@ -24,13 +24,35 @@
     </table>
 
     <h2 class="h5 titre-festiuto">Actions rapides</h2>
-    <ul>
-        <li><a href="{{ url_for('admin.getGroupes') }}">Liste des artistes</a></li>
-        <li><a href="{{ url_for('admin.createGroupe') }}">Ajouter un groupe</a></li>
-        <li><a href="{{ url_for('admin.getHebergements') }}">Liste des hébergements</a></li>
-        <li><a href="{{ url_for('admin.createHebergement') }}">Ajouter un hébergement</a></li>
-        <li><a href="{{ url_for('admin.getEvenements') }}">Liste des événements</a></li>
-        <li><a href="{{ url_for('admin.createEvenement') }}">Ajouter un événement</a></li>
-    </ul>
+    <div class="row g-3">
+        <div class="col-md-6 col-lg-3">
+            <h3 class="h6">Artistes</h3>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('admin.getGroupes') }}" class="btn btn-festiuto">Liste des artistes</a>
+                <a href="{{ url_for('admin.createGroupe') }}" class="btn btn-festiuto">Ajouter un groupe</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <h3 class="h6">Hébergements</h3>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('admin.getHebergements') }}" class="btn btn-festiuto">Liste des hébergements</a>
+                <a href="{{ url_for('admin.createHebergement') }}" class="btn btn-festiuto">Ajouter un hébergement</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <h3 class="h6">Événements</h3>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('admin.getEvenements') }}" class="btn btn-festiuto">Liste des événements</a>
+                <a href="{{ url_for('admin.createEvenement') }}" class="btn btn-festiuto">Ajouter un événement</a>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-3">
+            <h3 class="h6">Billets</h3>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('admin.getStatsBillets') }}" class="btn btn-festiuto">Statistiques des billets</a>
+                <a href="{{ url_for('admin.rechercherSpectateurs') }}" class="btn btn-festiuto">Billets par spectateur</a>
+            </div>
+        </div>
+    </div>
 </div>
 {% endblock %}

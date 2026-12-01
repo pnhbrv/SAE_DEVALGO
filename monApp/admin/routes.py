@@ -1,11 +1,12 @@
-from datetime import time
-from flask import abort, flash, redirect, render_template, url_for
+from datetime import datetime, time, timedelta
+from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
+from sqlalchemy import func, or_
 from . import admin_bp
-from monApp.admin.forms import FormEvenement, FormGroupe, FormHebergement
+from monApp.admin.forms import FormAjoutBillet, FormEvenement, FormGroupe, FormHebergement, FormSupprBillet
 from monApp.app import db
-from monApp.models import (Acheter, AvoirStyle, Composer, EstSimilaire, Evenement, Groupe, Hebergement, Journee,
-                           Loger, MettreEnFavori, Participer, PreInscrire, Spectateur)
+from monApp.models import (Acheter, AvoirStyle, DateAchat, Composer, EstSimilaire, Evenement, Groupe, Hebergement, Journee,
+                           Loger, MettreEnFavori, Participer, PreInscrire, Spectateur, TypeBillet)
 
 
 def verifier_admin():
@@ -24,6 +25,96 @@ def tableauDeBord():
     nbBillets = Acheter.query.count()
     return render_template("tableau_de_bord.html", title="Espace Administrateur", nbGroupes=nbGroupes,
                            nbEvenements=nbEvenements, nbSpectateurs=nbSpectateurs, nbBillets=nbBillets)
+
+
+@admin_bp.route('/admin/billets/')
+@login_required
+def getStatsBillets():
+    verifier_admin()
+    # un type de billet sans vente apparaît quand même, avec 0 vendu (jointure externe)
+    lesStats = (db.session.query(TypeBillet, func.count(Acheter.id_spectateur))
+                .outerjoin(Acheter, Acheter.id_type_billet == TypeBillet.id_type_billet)
+                .group_by(TypeBillet.id_type_billet).order_by(TypeBillet.prix).all())
+    lesLignes = [(unType, nb, unType.prix * nb) for unType, nb in lesStats]
+    totalVendus = sum(nb for _, nb, _ in lesLignes)
+    totalRecettes = sum(recette for _, _, recette in lesLignes)
+    return render_template("billets_stats.html", title="Statistiques des billets", lignes=lesLignes,
+                           totalVendus=totalVendus, totalRecettes=totalRecettes)
+
+
+@admin_bp.route('/admin/billets/spectateurs/')
+@login_required
+def rechercherSpectateurs():
+    verifier_admin()
+    recherche = request.args.get('recherche', '').strip()
+    lesSpectateurs = []
+    if recherche:
+        motif = '%' + recherche + '%'
+        lesSpectateurs = (Spectateur.query.filter_by(est_admin=False)
+                          .filter(or_(Spectateur.nom.ilike(motif), Spectateur.prenom.ilike(motif),
+                                      Spectateur.email.ilike(motif)))
+                          .order_by(Spectateur.nom, Spectateur.prenom).all())
+    return render_template("billets_spectateurs.html", title="Billets par spectateur", recherche=recherche,
+                           spectateurs=lesSpectateurs)
+
+
+def charger_spectateur(idS):
+    unSpectateur = db.session.get(Spectateur, idS)
+    if unSpectateur is None or unSpectateur.est_admin:
+        abort(404)
+    return unSpectateur
+
+
+@admin_bp.route('/admin/billets/spectateurs/<int:idS>/')
+@login_required
+def getBilletsSpectateur(idS):
+    verifier_admin()
+    unSpectateur = charger_spectateur(idS)
+    lesAchats = unSpectateur.achats.order_by(Acheter.date_achat).all()
+    return render_template("billets_spectateur.html", title="Billets de " + unSpectateur.prenom,
+                           spectateur=unSpectateur, achats=lesAchats, ajoutForm=FormAjoutBillet(),
+                           supprForm=FormSupprBillet())
+
+
+@admin_bp.route('/admin/billets/spectateurs/<int:idS>/ajouter/', methods=("POST",))
+@login_required
+def ajouterBillet(idS):
+    verifier_admin()
+    unSpectateur = charger_spectateur(idS)
+    unForm = FormAjoutBillet()
+    if unForm.validate_on_submit():
+        #même principe qu'au paiement : la date d'achat fait partie de la clé, on décale d'une seconde si elle existe déjà
+        dateAchat = datetime.now().replace(microsecond=0)
+        while db.session.get(DateAchat, dateAchat) is not None:
+            dateAchat += timedelta(seconds=1)
+        db.session.add(DateAchat(date_achat=dateAchat))
+        db.session.add(Acheter(id_spectateur=idS, id_type_billet=unForm.type_billet.data.id_type_billet,
+                               date_achat=dateAchat))
+        db.session.commit()
+        flash("Le billet " + unForm.type_billet.data.libelle + " a été ajouté.", "succes")
+    else:
+        flash("Choisissez un type de billet.", "danger")
+    return redirect(url_for('admin.getBilletsSpectateur', idS=idS))
+
+
+@admin_bp.route('/admin/billets/spectateurs/<int:idS>/supprimer/', methods=("POST",))
+@login_required
+def supprimerBillet(idS):
+    verifier_admin()
+    charger_spectateur(idS)
+    unForm = FormSupprBillet()
+    try:
+        dateAchat = datetime.fromisoformat(unForm.date_achat.data)
+        idType = int(unForm.id_type_billet.data)
+    except (TypeError, ValueError):
+        abort(400)
+    unAchat = db.session.get(Acheter, (idS, idType, dateAchat))
+    if unAchat is None:
+        abort(404)
+    db.session.delete(unAchat)
+    db.session.commit()
+    flash("Le billet a été supprimé.", "succes")
+    return redirect(url_for('admin.getBilletsSpectateur', idS=idS))
 
 
 @admin_bp.route('/admin/groupes/')

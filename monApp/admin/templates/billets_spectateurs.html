@@ -1,0 +1,49 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Billets par spectateur</h1>
+    <form role="form" method="GET" action="{{ url_for('admin.rechercherSpectateurs') }}" class="d-flex mb-4">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="recherche" value="{{ recherche }}" class="form-control"
+                   placeholder="Rechercher un spectateur (nom, prénom, e-mail)..." aria-label="Rechercher un spectateur">
+            <a href="{{ url_for('admin.rechercherSpectateurs') }}" class="btn btn-outline-secondary" aria-label="Effacer la recherche">
+                <i class="bi bi-x-lg"></i>
+            </a>
+        </div>
+        <input class="btn btn-festiuto ms-2" type="submit" value="Rechercher">
+    </form>
+    {% if recherche %}
+    <p>Nombre de spectateurs trouvés : {{ spectateurs|length }}</p>
+    {% if spectateurs|length == 0 %}
+    <p>Aucun spectateur trouvé.</p>
+    {% else %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Prénom</th>
+                <th>E-mail</th>
+                <th>Actions possibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unSpectateur in spectateurs %}
+            <tr>
+                <td>{{ unSpectateur.id_spectateur }}</td>
+                <td>{{ unSpectateur.nom }}</td>
+                <td>{{ unSpectateur.prenom }}</td>
+                <td>{{ unSpectateur.email }}</td>
+                <td><a href="{{ url_for('admin.getBilletsSpectateur', idS=unSpectateur.id_spectateur) }}" class="btn btn-festiuto btn-sm">Voir les billets</a></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% endif %}
+    {% else %}
+    <p>Saisissez un nom, un prénom ou un e-mail pour retrouver un spectateur.</p>
+    {% endif %}
+    <a href="{{ url_for('admin.tableauDeBord') }}" class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}
