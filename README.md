@@ -7,7 +7,7 @@ Les administrateurs s'en servent pour organiser le festival : groupes, événeme
 
 Un algorithme de recommandation propose à chaque spectateur des concerts adaptés à ses goûts musicaux.
 
-Projet réalisé pour la SAE 3.01 par : Yael Pinheiro-Berville (chef de projet), Gihed Maamatou, Rayan Mouzaine, Adam Karbal.
+Projet réalisé pour la SAE 3.01 par : Pinheiro-Berville Yael (chef de projet) - Maamatou Gihed -  Mouzaine Rayan - Karbal Adam .
 
 ---
 
