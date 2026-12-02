@@ -1,8 +1,9 @@
 import datetime
 from monApp.app import db
-from monApp.models import Evenement, Groupe, Journee, Participer
+from monApp.models import Evenement, Groupe, Journee, Participer, PreferenceStyle
+from monApp.recommandation import cache, concerts_conseilles
 from tests.functional import login
-from tests.functional.test_route_admin_evenements import ajouter_evenement
+from tests.functional.test_route_admin_evenements import ajouter_evenement, ajouter_lieu
 from tests.functional.test_route_admin_groupes import remplir_base
 
 
@@ -158,3 +159,61 @@ def test_insert_et_save_evenement_temps_repos_groupe(client, testapp):
     resp_save = client.post("/admin/evenement/save/", data=donnees_evenement("Show Rock", "2026-10-14T21:15"),
                             follow_redirects=True)
     assert resp_save.request.path == "/admin/evenements/"
+
+def remplir_cache(testapp):
+    #Emma aime le rock : ses concerts conseillés sont calculés puis gardés dans le cache
+    with testapp.app_context():
+        db.session.add(PreferenceStyle(id_spectateur=1, id_style=1, note=5))
+        db.session.commit()
+        cache.invalider()
+        concerts_conseilles(1)
+    assert cache.obtenir(1) is not None
+
+
+def test_insert_evenement_vide_le_cache(client, testapp):
+    remplir_base(testapp)
+    ajouter_lieu(testapp)
+    remplir_cache(testapp)
+    login(client, "admin@mail.com", "admin", "")
+    unFormulaire = donnees_evenement("Show Muse", "2026-10-14T21:00")
+    unFormulaire["groupe"] = "1"
+    client.post("/admin/evenement/insert/", data=unFormulaire, follow_redirects=True)
+    assert cache.obtenir(1) is None
+    with testapp.app_context():
+        # le nouveau concert est conseillé à Emma au prochain calcul
+        evenements, score = concerts_conseilles(1)
+        assert len(evenements) == 1
+        assert evenements[0].titre == "Show Muse"
+
+
+def test_save_evenement_vide_le_cache(client, testapp):
+    remplir_base(testapp)
+    ajouter_evenement(testapp)
+    remplir_cache(testapp)
+    login(client, "admin@mail.com", "admin", "")
+    client.post("/admin/evenement/save/", data=donnees_evenement("Show Rock", "2026-10-14T22:00"),
+                follow_redirects=True)
+    assert cache.obtenir(1) is None
+
+
+def test_save_evenement_sans_titre_garde_le_cache(client, testapp):
+    remplir_base(testapp)
+    ajouter_evenement(testapp)
+    remplir_cache(testapp)
+    login(client, "admin@mail.com", "admin", "")
+    client.post("/admin/evenement/save/", data=donnees_evenement("", "2026-10-14T22:00"), follow_redirects=True)
+    # rien n'a été modifié : les recommandations sont toujours à jour
+    assert cache.obtenir(1) is not None
+
+
+def test_erase_evenement_vide_le_cache(client, testapp):
+    remplir_base(testapp)
+    ajouter_evenement(testapp)
+    remplir_cache(testapp)
+    login(client, "admin@mail.com", "admin", "")
+    client.post("/admin/evenement/erase/", data={"id_evenement": "1"}, follow_redirects=True)
+    assert cache.obtenir(1) is None
+    with testapp.app_context():
+        # le concert supprimé n'est plus conseillé
+        evenements, score = concerts_conseilles(1)
+        assert evenements == []
