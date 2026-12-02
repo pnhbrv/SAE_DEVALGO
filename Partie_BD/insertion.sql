@@ -225,6 +225,10 @@ INSERT INTO SPECTATEUR (id_spectateur, nom, prenom, email, mot_de_passe) VALUES
     (77, 'Vidal', 'Malo', 'malo.vidal@mail.com', 'pwd123'), (78, 'Renaud', 'Tilio', 'tilio.renaud@mail.com', 'pwd123'),
     (79, 'Lemoine', 'Elio', 'elio.lemoine@mail.com', 'pwd123'), (80, 'Picard', 'Côme', 'come.picard@mail.com', 'pwd123');
 
+-- compte organisateur : il accède à l'espace administrateur du site
+INSERT INTO SPECTATEUR (id_spectateur, nom, prenom, email, mot_de_passe, est_admin) VALUES
+    (81, 'Festiuto', 'Admin', 'admin@festiuto.fr', 'demo-admin', TRUE);
+
 
 INSERT INTO TYPE_BILLET (id_type_billet, libelle, prix) VALUES
     (1, 'Pass 1 jour', 35.00),
