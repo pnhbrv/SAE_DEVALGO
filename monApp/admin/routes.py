@@ -412,12 +412,79 @@ def createEvenement():
     return render_template("evenement_create.html", title="Ajouter un événement", createForm=unForm)
 
 
+def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
+    """Vérifie les contraintes de programmation (lieu, arrivée/départ et temps entre deux concerts d'un groupe)."""
+    debut = unForm.date_heure_debut.data
+    duree = unForm.duree.data
+    montage = unForm.temps_montage.data or 0
+    demontage = unForm.temps_demontage.data or 0
+    id_lieu = unForm.lieu.data.id_lieu
+    valide = True
+
+    # 1. Pas deux événements en même temps dans un même lieu (montage et démontage compris)
+    debut_occ = debut - timedelta(minutes=montage)
+    fin_occ = debut + timedelta(minutes=duree + demontage)
+    for unExistant in Evenement.query.filter_by(id_lieu=id_lieu).all():
+        if idE is not None and unExistant.id_evenement == idE:
+            continue
+        existant_debut = unExistant.date_heure_debut - timedelta(minutes=unExistant.temps_montage or 0)
+        existant_fin = unExistant.date_heure_debut + timedelta(
+            minutes=unExistant.duree + (unExistant.temps_demontage or 0)
+        )
+        if debut_occ < existant_fin and fin_occ > existant_debut:
+            unForm.lieu.errors.append("Un autre événement occupe déjà ce lieu sur ce créneau.")
+            valide = False
+            break
+
+    # Groupes concernés : le groupe choisi dans le formulaire, ou ceux déjà liés en modification
+    les_groupes = [unForm.groupe.data] if unForm.groupe.data is not None else (groupes_existants or [])
+    fin_concert = debut + timedelta(minutes=duree)
+    for unGroupe in les_groupes:
+        # 2. Le groupe doit être arrivé avant le début et repartir après la fin
+        if unGroupe.date_heure_arrivee is not None and unGroupe.date_heure_arrivee > debut:
+            unForm.date_heure_debut.errors.append(
+                f"Le groupe {unGroupe.nom_groupe} n'est pas encore arrivé à cette heure."
+            )
+            valide = False
+        if unGroupe.date_heure_depart is not None and unGroupe.date_heure_depart < fin_concert:
+            unForm.date_heure_debut.errors.append(
+                f"Le groupe {unGroupe.nom_groupe} repart avant la fin de l'événement."
+            )
+            valide = False
+
+        # 3. Assez de temps entre deux concerts d'un même groupe (démontage + montage compris)
+        for unePart in unGroupe.participations.all():
+            if idE is not None and unePart.id_evenement == idE:
+                continue
+            existant = unePart.evenement
+            if existant.date_heure_debut <= debut:
+                fin_repos = existant.date_heure_debut + timedelta(
+                    minutes=existant.duree + (existant.temps_demontage or 0) + montage
+                )
+                conflit = fin_repos > debut
+            else:
+                fin_repos = debut + timedelta(
+                    minutes=duree + demontage + (existant.temps_montage or 0)
+                )
+                conflit = fin_repos > existant.date_heure_debut
+            if conflit:
+                unForm.date_heure_debut.errors.append(
+                    f"Le groupe {unGroupe.nom_groupe} n'a pas assez de temps entre deux événements."
+                )
+                valide = False
+                break
+
+    return valide
+
+
 @admin_bp.route('/admin/evenement/insert/', methods=("POST",))
 @login_required
 def insertEvenement():
     verifier_admin()
     unForm = FormEvenement()
     if unForm.validate_on_submit():
+        if not verifier_programmation_evenement(unForm):
+            return render_template("evenement_create.html", title="Ajouter un événement", createForm=unForm)
         debut = unForm.date_heure_debut.data
         date_jour = journee_de(debut)
 
@@ -479,6 +546,10 @@ def saveEvenement():
     if updatedEvenement is None:
         abort(404)
     if unForm.validate_on_submit():
+        groupes_actuels = [p.groupe for p in updatedEvenement.participations.all()]
+        if not verifier_programmation_evenement(unForm, idE=idE, groupes_existants=groupes_actuels):
+            return render_template("evenement_update.html", title="Modifier un événement",
+                                   selectedEvenement=updatedEvenement, updateForm=unForm)
         updatedEvenement.titre = unForm.titre.data
         updatedEvenement.type_evenement = unForm.type_evenement.data
         updatedEvenement.date_heure_debut = unForm.date_heure_debut.data
