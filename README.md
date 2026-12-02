@@ -31,7 +31,7 @@ flask loaddb monApp/data/data.yml
 
 Cette commande recrée la base `monApp.db` à partir des données de démonstration.
 
-## Lancer le site
+## Lancer l'application 
 
 ```bash
 flask run
