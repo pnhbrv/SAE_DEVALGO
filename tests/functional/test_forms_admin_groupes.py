@@ -2,9 +2,10 @@ import datetime
 from monApp.app import db
 from monApp.models import (AvoirStyle, Composer, EstSimilaire, Evenement, Groupe, Journee, Lieu, Membre,
                            MettreEnFavori, Participer, StyleMusical)
+from monApp.recommandation import cache
 from tests.functional import login
+from tests.functional.test_forms_admin_evenements import remplir_cache
 from tests.functional.test_route_admin_groupes import remplir_base
-
 
 def test_insert_groupe_success(client, testapp):
     remplir_base(testapp)
@@ -157,3 +158,20 @@ def test_erase_interdit_a_un_spectateur(client, testapp):
     assert response.status_code == 403
     with testapp.app_context():
         assert db.session.get(Groupe, 1) is not None
+
+
+
+def test_save_groupe_vide_le_cache(client, testapp):
+    remplir_base(testapp)
+    remplir_cache(testapp)
+    login(client, "admin@mail.com", "admin", "")
+    client.post("/admin/groupe/save/", data={"id_groupe": "1", "nom_groupe": "Muse"}, follow_redirects=True)
+    assert cache.obtenir(1) is None
+
+
+def test_erase_groupe_vide_le_cache(client, testapp):
+    remplir_base(testapp)
+    remplir_cache(testapp)
+    login(client, "admin@mail.com", "admin", "")
+    client.post("/admin/groupe/erase/", data={"id_groupe": "1"}, follow_redirects=True)
+    assert cache.obtenir(1) is None
