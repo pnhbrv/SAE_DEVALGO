@@ -80,6 +80,85 @@ def test_save_evenement_inconnu(client, testapp):
     assert client.post("/admin/evenement/save/", data=unFormulaire).status_code == 404
 
 
+def test_insert_evenement_chevauchement_lieu(client, testapp):
+    remplir_base(testapp)
+    ajouter_evenement(testapp)
+    with testapp.app_context():
+        unAutre = Groupe(nom_groupe="Indochine")
+        unAutre.set_id_groupe(2)
+        db.session.add(unAutre)
+        db.session.commit()
+    login(client, "admin@mail.com", "admin", "")
+    # Show Rock est à 21h00 pour 60 min (jusqu'à 22h00) au lieu 1 : un événement à 21h30 avec montage chevauche
+    response = client.post("/admin/evenement/insert/", data={
+        "groupe": "2", "titre": "Concert Conflit", "type_evenement": "Concert",
+        "date_heure_debut": "2026-10-14T21:30", "duree": "60", "lieu": "1",
+        "est_gratuit": "0", "est_public": "1", "temps_montage": "10", "temps_demontage": "10",
+    })
+    assert response.status_code == 200
+    assert "Un autre événement occupe déjà ce lieu".encode() in response.data
+    with testapp.app_context():
+        assert Evenement.query.count() == 1
+
+
+def test_insert_evenement_arrivee_depart_groupe(client, testapp):
+    remplir_base(testapp)
+    ajouter_evenement(testapp)
+    with testapp.app_context():
+        g = db.session.get(Groupe, 1)
+        g.date_heure_arrivee = datetime.datetime(2026, 10, 15, 18, 0)
+        g.date_heure_depart = datetime.datetime(2026, 10, 15, 22, 0)
+        db.session.commit()
+    login(client, "admin@mail.com", "admin", "")
+
+    # Trop tôt (avant l'arrivée à 18h)
+    resp_tot = client.post("/admin/evenement/insert/", data={
+        "groupe": "1", "titre": "Trop tôt", "type_evenement": "Concert",
+        "date_heure_debut": "2026-10-15T17:00", "duree": "60", "lieu": "1",
+        "est_gratuit": "0", "est_public": "1",
+    })
+    assert "n'est pas encore arrivé".encode() in resp_tot.data or b"pas encore arriv" in resp_tot.data
+
+    # Finit après le départ (21h30 + 60 min = 22h30 > 22h00)
+    resp_tard = client.post("/admin/evenement/insert/", data={
+        "groupe": "1", "titre": "Trop tard", "type_evenement": "Concert",
+        "date_heure_debut": "2026-10-15T21:30", "duree": "60", "lieu": "1",
+        "est_gratuit": "0", "est_public": "1",
+    })
+    assert "repart avant la fin".encode() in resp_tard.data
+
+
+def test_insert_et_save_evenement_temps_repos_groupe(client, testapp):
+    remplir_base(testapp)
+    ajouter_evenement(testapp)
+    with testapp.app_context():
+        from monApp.models import Lieu
+        autre_lieu = Lieu(nom_lieu="Scène 2", adresse="Orléans", jauge_max=1000)
+        autre_lieu.set_id_lieu(2)
+        db.session.add(autre_lieu)
+        db.session.commit()
+    login(client, "admin@mail.com", "admin", "")
+
+    # Show Rock est au lieu 1 de 21h00 à 22h00 ; un 2e concert de Muse au lieu 2 à 22h10 avec 20 min de montage échoue
+    resp = client.post("/admin/evenement/insert/", data={
+        "groupe": "1", "titre": "Deuxième Concert", "type_evenement": "Concert",
+        "date_heure_debut": "2026-10-14T22:10", "duree": "60", "lieu": "2",
+        "est_gratuit": "0", "est_public": "1", "temps_montage": "20",
+    })
+    assert "pas assez de temps entre deux événements".encode() in resp.data
+
+    # Avant Show Rock (19h30 + 60 + 20 démontage = 20h50 > 21h00 si on ajoute 15 min démontage + 20 min)
+    resp_avant = client.post("/admin/evenement/insert/", data={
+        "groupe": "1", "titre": "Concert Avant", "type_evenement": "Concert",
+        "date_heure_debut": "2026-10-14T20:00", "duree": "50", "lieu": "2",
+        "est_gratuit": "0", "est_public": "1", "temps_demontage": "20",
+    })
+    assert "pas assez de temps entre deux événements".encode() in resp_avant.data
+
+    # En modifiant Show Rock lui-même à 21h15 (pas de conflit avec soi-même)
+    resp_save = client.post("/admin/evenement/save/", data=donnees_evenement("Show Rock", "2026-10-14T21:15"),
+                            follow_redirects=True)
+    assert resp_save.request.path == "/admin/evenements/"
 
 def remplir_cache(testapp):
     #Emma aime le rock : ses concerts conseillés sont calculés puis gardés dans le cache
