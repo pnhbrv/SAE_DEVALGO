@@ -87,4 +87,29 @@
         </section>
     </div>
 </div>
+
+<section class="carte-festiuto mb-4">
+    <h2 class="h5 titre-festiuto">Ma journée au festival</h2>
+    <p>Les concerts de vos groupes favoris, jour par jour. Inscrivez-vous depuis la programmation du jour.</p>
+    {% if journees|length == 0 %}
+    <p class="mb-0">Aucun concert pour l'instant : ajoutez des groupes en favoris pour préparer vos journées.</p>
+    {% endif %}
+    <div class="row g-3">
+        {% for uneJournee in journees %}
+        <div class="col-md-4">
+            <h3 class="h6">{{ date_en_francais(uneJournee[0]) }}</h3>
+            <ul class="mb-1">
+                {% for unEvenement in uneJournee[1] %}
+                <li>
+                    {{ unEvenement.date_heure_debut.strftime('%H:%M') }} &middot; {{ unEvenement.titre }}
+                    &middot; {{ unEvenement.lieu.nom_lieu }}
+                    {% if unEvenement in concerts %}<strong>(pré-inscrit)</strong>{% endif %}
+                </li>
+                {% endfor %}
+            </ul>
+            <a href="{{ url_for('programmation.getProgrammation', vue='jour', choix=uneJournee[0].isoformat()) }}">Voir la programmation du jour</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
 {% endblock %}
