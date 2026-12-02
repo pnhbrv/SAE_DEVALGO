@@ -10,6 +10,8 @@ from monApp.models import (Acheter, AvoirStyle, DateAchat, DateNuit, Composer, E
                            Hebergement, Journee, Loger, MettreEnFavori, Participer, PreInscrire, Spectateur,
                            TypeBillet)
 
+from monApp.recommandation import cache
+
 
 def verifier_admin():
     """Arrête la requête avec une erreur 403 (accès interdit) si le visiteur n'est pas organisateur."""
@@ -210,6 +212,8 @@ def saveGroupe():
             AvoirStyle.query.filter_by(id_groupe=idG).delete()
             db.session.add(AvoirStyle(id_groupe=idG, id_style=unForm.style.data.id_style))
         db.session.commit()
+        #le style du groupe compte dans le score de ses concerts : les recommandations ne sont plus à jour
+        cache.invalider()
         flash("Le groupe " + updatedGroupe.nom_groupe + " a été modifié.", "succes")
         return redirect(url_for('admin.getGroupes'))
     return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=updatedGroupe,
@@ -247,6 +251,8 @@ def eraseGroupe():
     #suppression
     db.session.delete(deletedGroupe)
     db.session.commit()
+    #les concerts du groupe ont disparu de la programmation : les recommandations ne sont plus à jour
+    cache.invalider()
     flash("Le groupe " + deletedGroupe.nom_groupe + " a été supprimé.", "succes")
     return redirect(url_for('admin.getGroupes'))
 
@@ -440,6 +446,8 @@ def insertEvenement():
             db.session.add(Participer(id_groupe=unForm.groupe.data.id_groupe,
                                       id_evenement=insertedEvenement.id_evenement))
             db.session.commit()
+        #la programmation a changé : les recommandations déjà calculées ne sont plus à jour
+        cache.invalider()
 
         flash("L'événement " + insertedEvenement.titre + " a été ajouté.", "succes")
         return redirect(url_for('admin.getEvenements'))
@@ -494,6 +502,8 @@ def saveEvenement():
             Participer.query.filter_by(id_evenement=idE).delete()
             db.session.add(Participer(id_groupe=unForm.groupe.data.id_groupe, id_evenement=idE))
         db.session.commit()
+        #la programmation a changé : les recommandations déjà calculées ne sont plus à jour
+        cache.invalider()
         flash("L'événement " + updatedEvenement.titre + " a été modifié.", "succes")
         return redirect(url_for('admin.getEvenements'))
     return render_template("evenement_update.html", title="Modifier un événement", selectedEvenement=updatedEvenement,
@@ -525,6 +535,8 @@ def eraseEvenement():
         uneTable.query.filter_by(id_evenement=idE).delete()
     db.session.delete(deletedEvenement)
     db.session.commit()
+    #la programmation a changé : les recommandations déjà calculées ne sont plus à jour
+    cache.invalider()
     flash("L'événement " + deletedEvenement.titre + " a été supprimé.", "succes")
     return redirect(url_for('admin.getEvenements'))
 
