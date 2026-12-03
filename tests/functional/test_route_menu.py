@@ -1,4 +1,7 @@
-def test_index(client):
+"""Tests : route menu."""
+
+
+def testIndex(client):
     """Vérifie la page d'accueil."""
     response = client.get('/')
     assert response.status_code == 200
@@ -7,7 +10,7 @@ def test_index(client):
     assert b'href="/compte/"' in response.data
 
 
-def test_index_connecte(client, testapp):
+def testIndexConnecte(client, testapp):
     """Vérifie l'accueil d'un spectateur connecté."""
     from monApp.app import db
     from monApp.commands import hacher
@@ -22,13 +25,13 @@ def test_index_connecte(client, testapp):
     assert "Réservez Maintenant".encode() not in response.data
 
 
-def test_index_slash(client):
+def testIndexSlash(client):
     """Vérifie l'adresse /index/."""
     response = client.get('/index/')
     assert response.status_code == 200
 
 
-def test_index_lien_artistes(client, testapp):
+def testIndexLienArtistes(client, testapp):
     """Vérifie le lien vers les artistes."""
     from monApp.app import db
     from monApp.commands import hacher

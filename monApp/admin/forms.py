@@ -1,3 +1,4 @@
+"""Formulaires de l'administration."""
 from flask_wtf import FlaskForm
 from wtforms import DateField, DateTimeLocalField, HiddenField, IntegerField, SelectField, StringField, TextAreaField
 from wtforms.validators import DataRequired, NumberRange, Optional
@@ -5,43 +6,46 @@ from wtforms_sqlalchemy.fields import QuerySelectField
 from monApp.models import Groupe, Lieu, StyleMusical, TypeBillet
 
 
-def tous_les_styles():
+def tousLesStyles():
     """Renvoie les styles musicaux triés par libellé."""
     return StyleMusical.query.order_by(StyleMusical.libelle_style).all()
 
 
-def tous_les_groupes():
+def tousLesGroupes():
     """Renvoie les groupes triés par nom."""
     return Groupe.query.order_by(Groupe.nom_groupe).all()
 
 
-def tous_les_lieux():
+def tousLesLieux():
     """Renvoie les lieux triés par nom."""
     return Lieu.query.order_by(Lieu.nom_lieu).all()
 
 
-def tous_les_types_billets():
+def tousLesTypesBillets():
     """Renvoie les types de billets triés par prix."""
     return TypeBillet.query.order_by(TypeBillet.prix).all()
 
 
 class FormAjoutBillet(FlaskForm):
+    """Formulaire ajout billet."""
     type_billet = QuerySelectField('Type de billet',
-                                   query_factory=tous_les_types_billets,
+                                   query_factory=tousLesTypesBillets,
                                    get_label='libelle',
                                    validators=[DataRequired()])
 
 
 class FormSupprBillet(FlaskForm):
+    """Formulaire suppr billet."""
     id_type_billet = HiddenField('id_type_billet')
     date_achat = HiddenField('date_achat')
 
 
 class FormGroupe(FlaskForm):
+    """Formulaire groupe."""
     id_groupe = HiddenField('id_groupe')
     nom_groupe = StringField('Nom du groupe', validators=[DataRequired()])
     style = QuerySelectField('Style musical',
-                             query_factory=tous_les_styles,
+                             query_factory=tousLesStyles,
                              get_label='libelle_style',
                              allow_blank=True,
                              blank_text='-- Choisir un style --')
@@ -54,6 +58,7 @@ class FormGroupe(FlaskForm):
 
 
 class FormHebergement(FlaskForm):
+    """Formulaire hebergement."""
     id_hebergement = HiddenField('id_hebergement')
     nom_hebergement = StringField('Nom Hebergement :', validators=[DataRequired()])
     adresse = StringField('Adresse :', validators=[DataRequired()])
@@ -61,9 +66,10 @@ class FormHebergement(FlaskForm):
 
 
 class FormLogement(FlaskForm):
+    """Formulaire logement."""
     id_hebergement = HiddenField('id_hebergement')
     groupe = QuerySelectField('Groupe :',
-                              query_factory=tous_les_groupes,
+                              query_factory=tousLesGroupes,
                               get_label='nom_groupe',
                               validators=[DataRequired()])
     date_nuit = DateField('Nuit du :', validators=[DataRequired()])
@@ -71,9 +77,10 @@ class FormLogement(FlaskForm):
 
 
 class FormEvenement(FlaskForm):
+    """Formulaire evenement."""
     id_evenement = HiddenField('id_evenement')
     groupe = QuerySelectField('Nom Groupe :',
-                              query_factory=tous_les_groupes,
+                              query_factory=tousLesGroupes,
                               get_label='nom_groupe',
                               allow_blank=True,
                               blank_text='-- Choisir un groupe --')
@@ -83,7 +90,7 @@ class FormEvenement(FlaskForm):
                                           format='%Y-%m-%dT%H:%M',
                                           validators=[DataRequired()])
     duree = IntegerField('Durée (min) :', default=60, validators=[DataRequired(), NumberRange(min=1)])
-    lieu = QuerySelectField('Lieu :', query_factory=tous_les_lieux, get_label='nom_lieu', validators=[DataRequired()])
+    lieu = QuerySelectField('Lieu :', query_factory=tousLesLieux, get_label='nom_lieu', validators=[DataRequired()])
     est_gratuit = SelectField('Gratuit :', choices=[('0', 'NON'), ('1', 'OUI')], default='0')
     est_public = SelectField('PUBLIC :', choices=[('1', 'OUI'), ('0', 'NON')], default='1')
     temps_montage = IntegerField('Temps montage :', validators=[Optional(), NumberRange(min=0)])

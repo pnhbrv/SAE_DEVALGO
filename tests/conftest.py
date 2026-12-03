@@ -1,5 +1,6 @@
 # les fixtures pytest sont reçues en paramètre sous leur propre nom
 # pylint: disable=redefined-outer-name
+"""Fixtures communes aux tests."""
 import pytest
 from monApp import create_app
 from monApp.app import db

@@ -7,23 +7,23 @@ Un genre absent du dictionnaire = pas de préférence.
 SCORE_NEUTRE = 0.05  # aucune préférence : le concert reste proposable mais jamais en premier
 
 
-def preference_la_plus_proche(arbre, prefs, id_genre):
+def preferenceLaPlusProche(arbre, prefs, idGenre):
     """Remonte l'arbre depuis le genre et renvoie (note, distance) de la première
     préférence. Renvoie None s'il n'y en a aucune."""
-    for genre, distance in arbre.remonter(id_genre):
+    for genre, distance in arbre.remonter(idGenre):
         if genre in prefs:
             return prefs[genre], distance
     return None
 
 
-def score_genre(arbre, prefs, id_genre):
+def scoreGenre(arbre, prefs, idGenre):
     """Score d'un concert qui a un seul genre.
 
     - préférence négative : on renvoie None
     - préférence positive : note / (1 + distance)
     - aucune préférence : SCORE_NEUTRE
     """
-    trouve = preference_la_plus_proche(arbre, prefs, id_genre)
+    trouve = preferenceLaPlusProche(arbre, prefs, idGenre)
     if trouve is None:
         return SCORE_NEUTRE
     note, distance = trouve
@@ -32,7 +32,7 @@ def score_genre(arbre, prefs, id_genre):
     return note / (1 + distance)
 
 
-def score_concert(arbre, prefs, genres, strategie="max", ecarter_si_negatif=True):
+def scoreConcert(arbre, prefs, genres, strategie="max", ecarterSiNegatif=True):
     """Score d'un concert qui peut avoir plusieurs genres. None = concert écarté.
 
     ecarter_si_negatif=True  : un seul genre négatif suffit à écarter le concert.
@@ -41,12 +41,12 @@ def score_concert(arbre, prefs, genres, strategie="max", ecarter_si_negatif=True
     """
     scores = []
     for genre in genres:
-        scores.append(score_genre(arbre, prefs, genre))
+        scores.append(scoreGenre(arbre, prefs, genre))
 
     if len(scores) == 0:
         return SCORE_NEUTRE
 
-    if ecarter_si_negatif and None in scores:
+    if ecarterSiNegatif and None in scores:
         return None
 
     # on enlève les genres écartés (None)

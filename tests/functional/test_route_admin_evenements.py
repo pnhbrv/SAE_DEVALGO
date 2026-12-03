@@ -1,20 +1,21 @@
+"""Tests : route admin evenements."""
 from datetime import datetime, time
 from monApp.app import db
 from monApp.models import Evenement, Journee, Lieu, Participer
 from tests.functional import login
-from tests.functional.test_route_admin_groupes import remplir_base
+from tests.functional.test_route_admin_groupes import remplirBase
 
 
-def ajouter_lieu(testapp):
+def ajouterLieu(testapp):
     """Ajoute un lieu à la base de test."""
     with testapp.app_context():
         unLieu = Lieu(nom_lieu="Zénith", adresse="Orléans", jauge_max=5000)
-        unLieu.set_id_lieu(1)
+        unLieu.setIdLieu(1)
         db.session.add(unLieu)
         db.session.commit()
 
 
-def test_evenement_admin_before_login(client):
+def testEvenementAdminBeforeLogin(client):
     """Vérifie que les pages exigent une connexion."""
     response = client.get('/admin/evenement/')
     assert response.status_code == 302
@@ -22,9 +23,9 @@ def test_evenement_admin_before_login(client):
     assert client.get('/admin/evenements/').status_code == 302
 
 
-def test_evenement_admin_interdit_a_un_spectateur(client, testapp):
+def testEvenementAdminInterditAUnSpectateur(client, testapp):
     """Vérifie que les pages sont interdites à un spectateur."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     assert client.get('/admin/evenements/').status_code == 403
     assert client.get('/admin/evenement/').status_code == 403
@@ -35,9 +36,9 @@ def test_evenement_admin_interdit_a_un_spectateur(client, testapp):
     assert client.post('/admin/evenement/save/', data={"id_evenement": "1"}).status_code == 403
 
 
-def ajouter_evenement(testapp):
+def ajouterEvenement(testapp):
     """Ajoute un lieu, une journée et un événement."""
-    ajouter_lieu(testapp)
+    ajouterLieu(testapp)
     with testapp.app_context():
         jour = datetime(2026, 10, 14).date()
         db.session.add(Journee(date_jour=jour, heure_debut_officielle=time(14, 0), heure_fin_officielle=time(4, 0)))
@@ -50,16 +51,16 @@ def ajouter_evenement(testapp):
                                 est_public=True,
                                 date_jour=jour,
                                 id_lieu=1)
-        unEvenement.set_id_evenement(1)
+        unEvenement.setIdEvenement(1)
         db.session.add(unEvenement)
         db.session.add(Participer(id_groupe=1, id_evenement=1))
         db.session.commit()
 
 
-def test_update_evenement_after_login(client, testapp):
+def testUpdateEvenementAfterLogin(client, testapp):
     """Vérifie le formulaire de modification."""
-    remplir_base(testapp)
-    ajouter_evenement(testapp)
+    remplirBase(testapp)
+    ajouterEvenement(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/evenements/')
     assert b'href="/admin/evenements/1/update/"' in response.data
@@ -74,10 +75,10 @@ def test_update_evenement_after_login(client, testapp):
     assert client.get('/admin/evenements/999/update/').status_code == 404
 
 
-def test_create_evenement_after_login(client, testapp):
+def testCreateEvenementAfterLogin(client, testapp):
     """Vérifie le formulaire d'ajout."""
-    remplir_base(testapp)
-    ajouter_lieu(testapp)
+    remplirBase(testapp)
+    ajouterLieu(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/evenement/')
     assert response.status_code == 200
@@ -93,10 +94,10 @@ def test_create_evenement_after_login(client, testapp):
     assert b"Muse" in response.data
 
 
-def test_insert_evenement_success(client, testapp):
+def testInsertEvenementSuccess(client, testapp):
     """Vérifie l'ajout d'un événement."""
-    remplir_base(testapp)
-    ajouter_lieu(testapp)
+    remplirBase(testapp)
+    ajouterLieu(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post(
         '/admin/evenement/insert/',
@@ -132,10 +133,10 @@ def test_insert_evenement_success(client, testapp):
         assert Participer.query.filter_by(id_groupe=1, id_evenement=ev.id_evenement).first() is not None
 
 
-def test_insert_evenement_sans_titre_echoue(client, testapp):
+def testInsertEvenementSansTitreEchoue(client, testapp):
     """Vérifie le refus d'un événement sans titre."""
-    remplir_base(testapp)
-    ajouter_lieu(testapp)
+    remplirBase(testapp)
+    ajouterLieu(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post(
         '/admin/evenement/insert/',
@@ -149,10 +150,10 @@ def test_insert_evenement_sans_titre_echoue(client, testapp):
         assert Evenement.query.count() == 0
 
 
-def test_liste_et_suppression_evenement_after_login(client, testapp):
+def testListeEtSuppressionEvenementAfterLogin(client, testapp):
     """Vérifie la liste et la suppression d'un événement."""
-    remplir_base(testapp)
-    ajouter_lieu(testapp)
+    remplirBase(testapp)
+    ajouterLieu(testapp)
     login(client, "admin@mail.com", "admin", "")
 
     response = client.get('/admin/evenements/')
@@ -178,15 +179,15 @@ def test_liste_et_suppression_evenement_after_login(client, testapp):
     assert b"Muse" in response.data
     assert b'href="/admin/evenements/1/delete/"' in response.data
 
-    response_del = client.get('/admin/evenements/1/delete/')
-    assert response_del.status_code == 200
-    assert "Suppression de l'événement Show Rock".encode() in response_del.data or \
-           b"Show Rock" in response_del.data
+    responseDel = client.get('/admin/evenements/1/delete/')
+    assert responseDel.status_code == 200
+    assert "Suppression de l'événement Show Rock".encode() in responseDel.data or \
+           b"Show Rock" in responseDel.data
     assert client.get('/admin/evenements/999/delete/').status_code == 404
 
-    response_erase = client.post('/admin/evenement/erase/', data={"id_evenement": "1"}, follow_redirects=True)
-    assert response_erase.request.path == "/admin/evenements/"
-    assert "a été supprimé.".encode() in response_erase.data
+    responseErase = client.post('/admin/evenement/erase/', data={"id_evenement": "1"}, follow_redirects=True)
+    assert responseErase.request.path == "/admin/evenements/"
+    assert "a été supprimé.".encode() in responseErase.data
     with testapp.app_context():
         assert Evenement.query.count() == 0
         assert Participer.query.count() == 0

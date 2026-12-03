@@ -1,3 +1,4 @@
+"""Tests : route mon espace."""
 import datetime
 from monApp.app import db
 from monApp.commands import hacher
@@ -6,19 +7,19 @@ from monApp.models import (Acheter, DateAchat, Evenement, Groupe, Journee, Lieu,
 from tests.functional import login
 
 
-def remplir_base(testapp):
+def remplirBase(testapp):
     """Ajoute les données de base de l'espace personnel."""
     with testapp.app_context():
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe=hacher("emma")))
         unStyle = StyleMusical(libelle_style="Rock")
-        unStyle.set_id_style(1)
+        unStyle.setIdStyle(1)
         db.session.add(unStyle)
         for id_groupe, nom in [(1, "Muse"), (2, "Indochine")]:
             unGroupe = Groupe(nom_groupe=nom)
-            unGroupe.set_id_groupe(id_groupe)
+            unGroupe.setIdGroupe(id_groupe)
             db.session.add(unGroupe)
         unType = TypeBillet(libelle="Pass festival", prix=79.99)
-        unType.set_id_type_billet(1)
+        unType.setIdTypeBillet(1)
         db.session.add(unType)
         db.session.add(DateAchat(date_achat=datetime.datetime(2026, 6, 1, 9, 0)))
         jour = datetime.date(2026, 10, 10)
@@ -27,7 +28,7 @@ def remplir_base(testapp):
                     heure_debut_officielle=datetime.time(14, 0),
                     heure_fin_officielle=datetime.time(4, 0)))
         unLieu = Lieu(nom_lieu="Zénith", adresse="Orléans", jauge_max=100)
-        unLieu.set_id_lieu(1)
+        unLieu.setIdLieu(1)
         db.session.add(unLieu)
         unEvenement = Evenement(titre="Concert Muse",
                                 type_evenement="Concert",
@@ -37,12 +38,12 @@ def remplir_base(testapp):
                                 est_public=True,
                                 date_jour=jour,
                                 id_lieu=1)
-        unEvenement.set_id_evenement(1)
+        unEvenement.setIdEvenement(1)
         db.session.add(unEvenement)
         db.session.commit()
 
 
-def remplir_espace_d_emma(testapp):
+def remplirEspaceDEmma(testapp):
     """Ajoute les achats, inscriptions et préférences d'Emma."""
     with testapp.app_context():
         db.session.add(Acheter(id_spectateur=1, id_type_billet=1, date_achat=datetime.datetime(2026, 6, 1, 9, 0)))
@@ -52,15 +53,15 @@ def remplir_espace_d_emma(testapp):
         db.session.commit()
 
 
-def test_mon_espace_demande_une_connexion(client):
+def testMonEspaceDemandeUneConnexion(client):
     """Vérifie que l'espace exige une connexion."""
     response = client.get('/mon-espace/', follow_redirects=True)
     assert response.request.path == "/connexion/"
 
 
-def test_mon_espace_vide(client, testapp):
+def testMonEspaceVide(client, testapp):
     """Vérifie un espace sans contenu."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     page = client.get('/mon-espace/').data.decode()
     assert "Bonjour Emma" in page
@@ -71,10 +72,10 @@ def test_mon_espace_vide(client, testapp):
     assert "pas encore de groupe favori" in page
 
 
-def test_mon_espace_rempli(client, testapp):
+def testMonEspaceRempli(client, testapp):
     """Vérifie un espace rempli."""
-    remplir_base(testapp)
-    remplir_espace_d_emma(testapp)
+    remplirBase(testapp)
+    remplirEspaceDEmma(testapp)
     login(client, "emma@mail.com", "emma", "")
     page = client.get('/mon-espace/').data.decode()
     assert "Pass festival" in page
@@ -85,10 +86,10 @@ def test_mon_espace_rempli(client, testapp):
     assert 'href="/artistes/2/"' not in page
 
 
-def test_ma_journee_au_festival(client, testapp):
+def testMaJourneeAuFestival(client, testapp):
     """Vérifie le programme des favoris par journée."""
-    remplir_base(testapp)
-    remplir_espace_d_emma(testapp)
+    remplirBase(testapp)
+    remplirEspaceDEmma(testapp)
     with testapp.app_context():
         jour = datetime.date(2026, 10, 10)
         # Muse (favori) joue aussi à 1h du matin, et a une interview privée ; Indochine n'est pas en favori
@@ -104,7 +105,7 @@ def test_ma_journee_au_festival(client, testapp):
                                     est_public=public,
                                     date_jour=jour,
                                     id_lieu=1)
-            unEvenement.set_id_evenement(id_evenement)
+            unEvenement.setIdEvenement(id_evenement)
             db.session.add(unEvenement)
         db.session.add_all([
             Participer(id_groupe=1, id_evenement=1),
@@ -115,8 +116,8 @@ def test_ma_journee_au_festival(client, testapp):
         db.session.commit()
     login(client, "emma@mail.com", "emma", "")
     page = client.get('/mon-espace/').data.decode()
-    debut_section = page.index("Ma journée au festival")
-    section = page[debut_section:]
+    debutSection = page.index("Ma journée au festival")
+    section = page[debutSection:]
     # une seule journée : le concert de 1h du matin reste dans la journée du samedi
     assert section.count("<h3") == 1
     assert "Samedi 10 Octobre" in section
@@ -129,17 +130,17 @@ def test_ma_journee_au_festival(client, testapp):
     assert 'href="/programmation/?vue=jour&amp;choix=2026-10-10"' in section
 
 
-def test_le_lien_mon_espace_dans_le_menu(client, testapp):
+def testLeLienMonEspaceDansLeMenu(client, testapp):
     """Vérifie le lien dans le menu."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/artistes/')
     assert b'href="/mon-espace/"' in response.data
 
 
-def test_ajouter_puis_retirer_un_favori(client, testapp):
+def testAjouterPuisRetirerUnFavori(client, testapp):
     """Vérifie l'ajout et le retrait d'un favori."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     page = client.get('/artistes/2/').data.decode()
     assert "Ajouter à mes favoris" in page
@@ -156,9 +157,9 @@ def test_ajouter_puis_retirer_un_favori(client, testapp):
         assert MettreEnFavori.query.filter_by(id_spectateur=1, id_groupe=2).first() is None
 
 
-def test_pas_de_bouton_favori_si_deconnecte(client, testapp):
+def testPasDeBoutonFavoriSiDeconnecte(client, testapp):
     """Vérifie l'absence de favori sans connexion."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     page = client.get('/artistes/2/').data.decode()
     assert "Ajouter à mes favoris" not in page
     response = client.post('/artistes/2/favori/', follow_redirects=True)

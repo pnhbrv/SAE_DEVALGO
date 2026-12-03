@@ -1,3 +1,4 @@
+"""Routes de l'administration."""
 from datetime import datetime, time, timedelta
 from flask import abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -12,7 +13,7 @@ from monApp.models import (Acheter, AvoirStyle, DateAchat, DateNuit, Composer, E
 from monApp.recommandation import cache
 
 
-def verifier_admin():
+def verifierAdmin():
     """Arrête la requête avec une erreur 403 (accès interdit) si le visiteur n'est pas organisateur."""
     if not current_user.est_admin:
         abort(403)
@@ -22,7 +23,7 @@ def verifier_admin():
 @login_required
 def tableauDeBord():
     """Affiche le tableau de bord de l'administrateur."""
-    verifier_admin()
+    verifierAdmin()
     nbGroupes = Groupe.query.count()
     nbEvenements = Evenement.query.count()
     nbSpectateurs = Spectateur.query.filter_by(est_admin=False).count()
@@ -39,7 +40,7 @@ def tableauDeBord():
 @login_required
 def getStatsBillets():
     """Affiche les ventes et les recettes par type de billet."""
-    verifier_admin()
+    verifierAdmin()
     # un type de billet sans vente apparaît quand même, avec 0 vendu (jointure externe)
     lesStats = (db.session.query(TypeBillet, func.count(Acheter.id_spectateur)).outerjoin(
         Acheter, Acheter.id_type_billet == TypeBillet.id_type_billet).group_by(TypeBillet.id_type_billet).order_by(
@@ -58,7 +59,7 @@ def getStatsBillets():
 @login_required
 def rechercherSpectateurs():
     """Cherche des spectateurs par nom, prénom ou email."""
-    verifier_admin()
+    verifierAdmin()
     recherche = request.args.get('recherche', '').strip()
     lesSpectateurs = []
     if recherche:
@@ -72,7 +73,7 @@ def rechercherSpectateurs():
                            spectateurs=lesSpectateurs)
 
 
-def charger_spectateur(idS):
+def chargerSpectateur(idS):
     """Renvoie le spectateur demandé, ou une erreur 404 s'il est absent ou administrateur."""
     unSpectateur = db.session.get(Spectateur, idS)
     if unSpectateur is None or unSpectateur.est_admin:
@@ -84,8 +85,8 @@ def charger_spectateur(idS):
 @login_required
 def getBilletsSpectateur(idS):
     """Affiche les billets d'un spectateur."""
-    verifier_admin()
-    unSpectateur = charger_spectateur(idS)
+    verifierAdmin()
+    unSpectateur = chargerSpectateur(idS)
     lesAchats = unSpectateur.achats.order_by(Acheter.date_achat).all()
     return render_template("billets_spectateur.html",
                            title="Billets de " + unSpectateur.prenom,
@@ -99,8 +100,8 @@ def getBilletsSpectateur(idS):
 @login_required
 def ajouterBillet(idS):
     """Ajoute un billet à un spectateur."""
-    verifier_admin()
-    charger_spectateur(idS)
+    verifierAdmin()
+    chargerSpectateur(idS)
     unForm = FormAjoutBillet()
     if unForm.validate_on_submit():
         # même principe qu'au paiement : la date d'achat fait partie de la clé,
@@ -122,8 +123,8 @@ def ajouterBillet(idS):
 @login_required
 def supprimerBillet(idS):
     """Supprime un billet d'un spectateur."""
-    verifier_admin()
-    charger_spectateur(idS)
+    verifierAdmin()
+    chargerSpectateur(idS)
     unForm = FormSupprBillet()
     try:
         dateAchat = datetime.fromisoformat(unForm.date_achat.data)
@@ -143,7 +144,7 @@ def supprimerBillet(idS):
 @login_required
 def getGroupes():
     """Affiche la liste des groupes."""
-    verifier_admin()
+    verifierAdmin()
     lesGroupes = Groupe.query.order_by(Groupe.nom_groupe).all()
     return render_template("groupes_list.html", title="Liste des artistes", groupes=lesGroupes)
 
@@ -152,7 +153,7 @@ def getGroupes():
 @login_required
 def createGroupe():
     """Affiche le formulaire d'ajout d'un groupe."""
-    verifier_admin()
+    verifierAdmin()
     unForm = FormGroupe()
     return render_template("groupe_create.html", title="Ajouter un groupe", createForm=unForm)
 
@@ -161,7 +162,7 @@ def createGroupe():
 @login_required
 def insertGroupe():
     """Enregistre un nouveau groupe."""
-    verifier_admin()
+    verifierAdmin()
     insertedGroupe = None
     unForm = FormGroupe()
     if unForm.validate_on_submit():
@@ -193,7 +194,7 @@ def insertGroupe():
 @login_required
 def updateGroupe(idG):
     """Affiche le formulaire de modification d'un groupe."""
-    verifier_admin()
+    verifierAdmin()
     unGroupe = db.session.get(Groupe, idG)
     if unGroupe is None:
         abort(404)
@@ -212,7 +213,7 @@ def updateGroupe(idG):
 @login_required
 def saveGroupe():
     """Enregistre les modifications d'un groupe."""
-    verifier_admin()
+    verifierAdmin()
     updatedGroupe = None
     unForm = FormGroupe()
     #recherche du groupe à modifier
@@ -256,7 +257,7 @@ def saveGroupe():
 @login_required
 def deleteGroupe(idG):
     """Affiche la confirmation de suppression d'un groupe."""
-    verifier_admin()
+    verifierAdmin()
     unGroupe = db.session.get(Groupe, idG)
     if unGroupe is None:
         abort(404)
@@ -271,7 +272,7 @@ def deleteGroupe(idG):
 @login_required
 def eraseGroupe():
     """Supprime un groupe et ses liaisons."""
-    verifier_admin()
+    verifierAdmin()
     deletedGroupe = None
     unForm = FormGroupe()
     #recherche du groupe à supprimer
@@ -297,7 +298,7 @@ def eraseGroupe():
 @login_required
 def getHebergements():
     """Affiche la liste des hébergements."""
-    verifier_admin()
+    verifierAdmin()
     lesHebergements = Hebergement.query.order_by(Hebergement.nom_hebergement).all()
     return render_template("hebergements_list.html", title="Liste des hébergements", hebergements=lesHebergements)
 
@@ -306,7 +307,7 @@ def getHebergements():
 @login_required
 def createHebergement():
     """Affiche le formulaire d'ajout d'un hébergement."""
-    verifier_admin()
+    verifierAdmin()
     unForm = FormHebergement()
     return render_template("hebergement_create.html", title="Ajouter un hébergement", createForm=unForm)
 
@@ -315,7 +316,7 @@ def createHebergement():
 @login_required
 def insertHebergement():
     """Enregistre un nouvel hébergement."""
-    verifier_admin()
+    verifierAdmin()
     unForm = FormHebergement()
     if unForm.validate_on_submit():
         insertedHebergement = Hebergement(
@@ -334,7 +335,7 @@ def insertHebergement():
 @login_required
 def deleteHebergement(idH):
     """Affiche la confirmation de suppression d'un hébergement."""
-    verifier_admin()
+    verifierAdmin()
     unHebergement = db.session.get(Hebergement, idH)
     if unHebergement is None:
         abort(404)
@@ -349,7 +350,7 @@ def deleteHebergement(idH):
 @login_required
 def eraseHebergement():
     """Supprime un hébergement et ses logements."""
-    verifier_admin()
+    verifierAdmin()
     unForm = FormHebergement()
     idH = int(unForm.id_hebergement.data)
     deletedHebergement = db.session.get(Hebergement, idH)
@@ -362,7 +363,7 @@ def eraseHebergement():
     return redirect(url_for('admin.getHebergements'))
 
 
-def places_occupees(idH, date_nuit):
+def placesOccupees(idH, date_nuit):
     """Nombre de places déjà attribuées dans un hébergement pour une nuit."""
     total = 0
     for unLogement in Loger.query.filter_by(id_hebergement=idH, date_nuit=date_nuit).all():
@@ -374,7 +375,7 @@ def remplissage(idH):
     """Pour chaque nuit du festival : la date et le nombre de places déjà prises dans l'hébergement."""
     lesNuits = []
     for uneNuit in DateNuit.query.order_by(DateNuit.date_nuit).all():
-        lesNuits.append([uneNuit.date_nuit, places_occupees(idH, uneNuit.date_nuit)])
+        lesNuits.append([uneNuit.date_nuit, placesOccupees(idH, uneNuit.date_nuit)])
     return lesNuits
 
 
@@ -382,7 +383,7 @@ def remplissage(idH):
 @login_required
 def createLogement(idH):
     """Affiche le formulaire d'attribution d'un hébergement."""
-    verifier_admin()
+    verifierAdmin()
     unHebergement = db.session.get(Hebergement, idH)
     if unHebergement is None:
         abort(404)
@@ -398,7 +399,7 @@ def createLogement(idH):
 @login_required
 def insertLogement():
     """Enregistre le logement d'un groupe pour une nuit."""
-    verifier_admin()
+    verifierAdmin()
     insertedLogement = None
     unForm = FormLogement()
     #recherche de l'hébergement choisi
@@ -419,7 +420,7 @@ def insertLogement():
                                    createForm=unForm,
                                    nuits=remplissage(idH))
         #on ne dépasse pas le nombre de places de l'hébergement pour cette nuit
-        placesLibres = unHebergement.capacite_places_par_jour - places_occupees(idH, nuit)
+        placesLibres = unHebergement.capacite_places_par_jour - placesOccupees(idH, nuit)
         if places > placesLibres:
             unForm.nb_places_necessaires.errors.append("Il ne reste que " + str(placesLibres) +
                                                        " place(s) libre(s) cette nuit-là.")
@@ -448,7 +449,7 @@ def insertLogement():
                            nuits=remplissage(idH))
 
 
-def journee_de(debut):
+def journeeDe(debut):
     """Renvoie la journée du festival d'un événement, et la crée si elle n'existe pas encore."""
     date_jour = debut.date()
     #une journée va de 14h à 4h : un concert à 1h du matin appartient à la journée de la veille
@@ -465,7 +466,7 @@ def journee_de(debut):
 @login_required
 def getEvenements():
     """Affiche la liste des événements."""
-    verifier_admin()
+    verifierAdmin()
     lesEvenements = Evenement.query.order_by(Evenement.date_heure_debut).all()
     return render_template("admin_evenements_list.html", title="Liste des événements", evenements=lesEvenements)
 
@@ -474,12 +475,12 @@ def getEvenements():
 @login_required
 def createEvenement():
     """Affiche le formulaire d'ajout d'un événement."""
-    verifier_admin()
+    verifierAdmin()
     unForm = FormEvenement()
     return render_template("evenement_create.html", title="Ajouter un événement", createForm=unForm)
 
 
-def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
+def verifierProgrammationEvenement(unForm, idE=None, groupesExistants=None):
     """Vérifie les contraintes de programmation (lieu, arrivée/départ et temps entre deux concerts d'un groupe)."""
     debut = unForm.date_heure_debut.data
     duree = unForm.duree.data
@@ -489,29 +490,29 @@ def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
     valide = True
 
     # 1. Pas deux événements en même temps dans un même lieu (montage et démontage compris)
-    debut_occ = debut - timedelta(minutes=montage)
-    fin_occ = debut + timedelta(minutes=duree + demontage)
+    debutOcc = debut - timedelta(minutes=montage)
+    finOcc = debut + timedelta(minutes=duree + demontage)
     for unExistant in Evenement.query.filter_by(id_lieu=id_lieu).all():
         if idE is not None and unExistant.id_evenement == idE:
             continue
-        existant_debut = unExistant.date_heure_debut - timedelta(minutes=unExistant.temps_montage or 0)
-        existant_fin = unExistant.date_heure_debut + timedelta(minutes=unExistant.duree +
-                                                               (unExistant.temps_demontage or 0))
-        if debut_occ < existant_fin and fin_occ > existant_debut:
+        existantDebut = unExistant.date_heure_debut - timedelta(minutes=unExistant.temps_montage or 0)
+        existantFin = unExistant.date_heure_debut + timedelta(minutes=unExistant.duree +
+                                                              (unExistant.temps_demontage or 0))
+        if debutOcc < existantFin and finOcc > existantDebut:
             unForm.lieu.errors.append("Un autre événement occupe déjà ce lieu sur ce créneau.")
             valide = False
             break
 
     # Groupes concernés : le groupe choisi dans le formulaire, ou ceux déjà liés en modification
-    les_groupes = [unForm.groupe.data] if unForm.groupe.data is not None else (groupes_existants or [])
-    fin_concert = debut + timedelta(minutes=duree)
-    for unGroupe in les_groupes:
+    lesGroupes = [unForm.groupe.data] if unForm.groupe.data is not None else (groupesExistants or [])
+    finConcert = debut + timedelta(minutes=duree)
+    for unGroupe in lesGroupes:
         # 2. Le groupe doit être arrivé avant le début et repartir après la fin
         if unGroupe.date_heure_arrivee is not None and unGroupe.date_heure_arrivee > debut:
             unForm.date_heure_debut.errors.append(
                 f"Le groupe {unGroupe.nom_groupe} n'est pas encore arrivé à cette heure.")
             valide = False
-        if unGroupe.date_heure_depart is not None and unGroupe.date_heure_depart < fin_concert:
+        if unGroupe.date_heure_depart is not None and unGroupe.date_heure_depart < finConcert:
             unForm.date_heure_debut.errors.append(
                 f"Le groupe {unGroupe.nom_groupe} repart avant la fin de l'événement.")
             valide = False
@@ -522,12 +523,12 @@ def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
                 continue
             existant = unePart.evenement
             if existant.date_heure_debut <= debut:
-                fin_repos = existant.date_heure_debut + timedelta(minutes=existant.duree +
-                                                                  (existant.temps_demontage or 0) + montage)
-                conflit = fin_repos > debut
+                finRepos = existant.date_heure_debut + timedelta(minutes=existant.duree +
+                                                                 (existant.temps_demontage or 0) + montage)
+                conflit = finRepos > debut
             else:
-                fin_repos = debut + timedelta(minutes=duree + demontage + (existant.temps_montage or 0))
-                conflit = fin_repos > existant.date_heure_debut
+                finRepos = debut + timedelta(minutes=duree + demontage + (existant.temps_montage or 0))
+                conflit = finRepos > existant.date_heure_debut
             if conflit:
                 unForm.date_heure_debut.errors.append(
                     f"Le groupe {unGroupe.nom_groupe} n'a pas assez de temps entre deux événements.")
@@ -541,13 +542,13 @@ def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
 @login_required
 def insertEvenement():
     """Enregistre un nouvel événement."""
-    verifier_admin()
+    verifierAdmin()
     unForm = FormEvenement()
     if unForm.validate_on_submit():
-        if not verifier_programmation_evenement(unForm):
+        if not verifierProgrammationEvenement(unForm):
             return render_template("evenement_create.html", title="Ajouter un événement", createForm=unForm)
         debut = unForm.date_heure_debut.data
-        date_jour = journee_de(debut)
+        date_jour = journeeDe(debut)
 
         insertedEvenement = Evenement(
             titre=unForm.titre.data,
@@ -580,7 +581,7 @@ def insertEvenement():
 @login_required
 def updateEvenement(idE):
     """Affiche le formulaire de modification d'un événement."""
-    verifier_admin()
+    verifierAdmin()
     unEvenement = db.session.get(Evenement, idE)
     if unEvenement is None:
         abort(404)
@@ -610,7 +611,7 @@ def updateEvenement(idE):
 @login_required
 def saveEvenement():
     """Enregistre les modifications d'un événement."""
-    verifier_admin()
+    verifierAdmin()
     updatedEvenement = None
     unForm = FormEvenement()
     #recherche de l'événement à modifier
@@ -619,8 +620,8 @@ def saveEvenement():
     if updatedEvenement is None:
         abort(404)
     if unForm.validate_on_submit():
-        groupes_actuels = [p.groupe for p in updatedEvenement.participations.all()]
-        if not verifier_programmation_evenement(unForm, idE=idE, groupes_existants=groupes_actuels):
+        groupesActuels = [p.groupe for p in updatedEvenement.participations.all()]
+        if not verifierProgrammationEvenement(unForm, idE=idE, groupesExistants=groupesActuels):
             return render_template("evenement_update.html",
                                    title="Modifier un événement",
                                    selectedEvenement=updatedEvenement,
@@ -628,7 +629,7 @@ def saveEvenement():
         updatedEvenement.titre = unForm.titre.data
         updatedEvenement.type_evenement = unForm.type_evenement.data
         updatedEvenement.date_heure_debut = unForm.date_heure_debut.data
-        updatedEvenement.date_jour = journee_de(unForm.date_heure_debut.data)
+        updatedEvenement.date_jour = journeeDe(unForm.date_heure_debut.data)
         updatedEvenement.duree = unForm.duree.data
         updatedEvenement.temps_montage = unForm.temps_montage.data
         updatedEvenement.temps_demontage = unForm.temps_demontage.data
@@ -654,7 +655,7 @@ def saveEvenement():
 @login_required
 def deleteEvenement(idE):
     """Affiche la confirmation de suppression d'un événement."""
-    verifier_admin()
+    verifierAdmin()
     unEvenement = db.session.get(Evenement, idE)
     if unEvenement is None:
         abort(404)
@@ -669,7 +670,7 @@ def deleteEvenement(idE):
 @login_required
 def eraseEvenement():
     """Supprime un événement et ses liaisons."""
-    verifier_admin()
+    verifierAdmin()
     unForm = FormEvenement()
     idE = int(unForm.id_evenement.data)
     deletedEvenement = db.session.get(Evenement, idE)
@@ -689,7 +690,7 @@ def eraseEvenement():
 @login_required
 def getPreinscriptions():
     """Affiche la liste des pré-inscriptions."""
-    verifier_admin()
+    verifierAdmin()
     lesPreinscriptions = (PreInscrire.query.join(Evenement, PreInscrire.id_evenement == Evenement.id_evenement).join(
         Spectateur,
         PreInscrire.id_spectateur == Spectateur.id_spectateur).order_by(Evenement.date_heure_debut, Spectateur.nom,

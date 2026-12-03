@@ -1,5 +1,6 @@
 # Programmation du festival par jour, lieu, artiste ou style
 # [Source : Festival.pdf §1 ; maquette « Programmation » ; TP 3 — request.args ; TP 2 — filter_by, get]
+"""Routes de la programmation."""
 import datetime
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -7,7 +8,7 @@ from . import programmation_bp
 from monApp.app import db
 from monApp.models import (Acheter, AvoirStyle, DonnerAcces, Evenement, Groupe, JOURS_PAR_PASS, Journee, Lieu,
                            PreInscrire, Spectateur, StyleMusical)
-from monApp.artiste.routes import styles_avec_sous_genres
+from monApp.artiste.routes import stylesAvecSousGenres
 from monApp.programmation.forms import FormInscription
 
 JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
@@ -17,13 +18,13 @@ MOIS = [
 ]
 
 
-def date_en_francais(une_date):
+def dateEnFrancais(uneDate):
     """Renvoie la date écrite en français."""
     # ex. « Mardi 13 Octobre » comme sur la maquette
-    return JOURS[une_date.weekday()] + " " + str(une_date.day) + " " + MOIS[une_date.month - 1]
+    return JOURS[uneDate.weekday()] + " " + str(uneDate.day) + " " + MOIS[uneDate.month - 1]
 
 
-def evenements_publics(lesEvenements):
+def evenementsPublics(lesEvenements):
     """Renvoie les événements publics, sans doublon et triés par heure."""
     # seuls les événements publics apparaissent dans la programmation [Source : Festival.pdf §2 ; EVENEMENT.est_public]
     lesPublics = []
@@ -60,14 +61,14 @@ def getProgrammation():
             options.append((str(unStyle.id_style), unStyle.libelle_style))
         if choix is None:
             choix = options[0][0]
-        for id_style in styles_avec_sous_genres(int(choix)):
+        for id_style in stylesAvecSousGenres(int(choix)):
             for unLien in AvoirStyle.query.filter_by(id_style=id_style).all():
                 for uneParticipation in unLien.groupe.participations.all():
                     lesEvenements.append(uneParticipation.evenement)
     else:
         vue = 'jour'
         for uneJournee in Journee.query.all():
-            options.append((uneJournee.date_jour.isoformat(), date_en_francais(uneJournee.date_jour)))
+            options.append((uneJournee.date_jour.isoformat(), dateEnFrancais(uneJournee.date_jour)))
         if choix is None:
             choix = options[0][0]
         for unEvenement in Evenement.query.all():
@@ -79,17 +80,17 @@ def getProgrammation():
                            vue=vue,
                            choix=choix,
                            options=options,
-                           evenements=evenements_publics(lesEvenements),
-                           date_en_francais=date_en_francais,
+                           evenements=evenementsPublics(lesEvenements),
+                           dateEnFrancais=dateEnFrancais,
                            inscriptionForm=FormInscription())
 
 
-def fin_evenement(unEvenement):
+def finEvenement(unEvenement):
     """Renvoie la date et l'heure de fin d'un événement."""
     return unEvenement.date_heure_debut + datetime.timedelta(minutes=unEvenement.duree)
 
 
-def verifier_pre_inscription(unSpectateur, unEvenement):
+def verifierPreInscription(unSpectateur, unEvenement):
     """Renvoie le motif de refus d'une pré-inscription, ou None si elle est possible."""
     # Règles des triggers BEFORE INSERT ON PRE_INSCRIRE de SQL/Creation.sql, recodées en Python
     # 1. TRG_Check_Droit_PreInscription : un billet acheté donne accès à la journée
@@ -120,7 +121,7 @@ def verifier_pre_inscription(unSpectateur, unEvenement):
     # 4. TRG_Check_Ubiquite_Spectateur : pas deux inscriptions sur le même créneau
     for uneInscription in unSpectateur.pre_inscriptions.all():
         autre = uneInscription.evenement
-        if autre.date_heure_debut < fin_evenement(unEvenement) and fin_evenement(autre) > unEvenement.date_heure_debut:
+        if autre.date_heure_debut < finEvenement(unEvenement) and finEvenement(autre) > unEvenement.date_heure_debut:
             return "Le spectateur est déjà inscrit sur ce créneau."
     return None
 
@@ -133,7 +134,7 @@ def insertInscription():
     unForm = FormInscription()
     unEvenement = db.session.get(Evenement, int(unForm.id_evenement.data))
     if isinstance(current_user, Spectateur):
-        message = verifier_pre_inscription(current_user, unEvenement)
+        message = verifierPreInscription(current_user, unEvenement)
         if message is not None:
             # message flash [Source : TP 3 — get_flashed_messages ; votre validation du 18/11]
             flash(message, "erreur")

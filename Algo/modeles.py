@@ -2,6 +2,7 @@
 
 
 class Concert:
+    """Concert manipulé par les algorithmes."""
 
     def __init__(self, id, debut, fin, genres=(), score=0.0, lieu=None):  # pylint: disable=redefined-builtin
         """Crée un concert avec ses horaires, ses genres, son score et son lieu."""

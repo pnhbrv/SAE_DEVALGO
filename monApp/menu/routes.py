@@ -1,3 +1,4 @@
+"""Routes de l'accueil."""
 from flask import render_template
 from . import menu_bp
 

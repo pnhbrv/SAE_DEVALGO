@@ -1,11 +1,12 @@
+"""Tests : route admin hebergements."""
 import datetime
 from monApp.app import db
 from monApp.models import DateNuit, Hebergement, Journee, Loger
 from tests.functional import login
-from tests.functional.test_route_admin_groupes import remplir_base
+from tests.functional.test_route_admin_groupes import remplirBase
 
 
-def test_hebergement_admin_before_login(client):
+def testHebergementAdminBeforeLogin(client):
     """Vérifie que les pages exigent une connexion."""
     assert client.get('/admin/hebergements/').status_code == 302
     response = client.get('/admin/hebergement/')
@@ -13,9 +14,9 @@ def test_hebergement_admin_before_login(client):
     assert "/connexion/?next=%2Fadmin%2Fhebergement%2F" in response.headers["Location"]
 
 
-def test_hebergement_admin_interdit_a_un_spectateur(client, testapp):
+def testHebergementAdminInterditAUnSpectateur(client, testapp):
     """Vérifie que les pages sont interdites à un spectateur."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     assert client.get('/admin/hebergements/').status_code == 403
     assert client.get('/admin/hebergement/').status_code == 403
@@ -26,11 +27,11 @@ def test_hebergement_admin_interdit_a_un_spectateur(client, testapp):
     assert client.post('/admin/logement/insert/', data={"id_hebergement": "1"}).status_code == 403
 
 
-def ajouter_hebergement(testapp):
+def ajouterHebergement(testapp):
     """Ajoute un hébergement, des nuits et un logement."""
     with testapp.app_context():
         unHebergement = Hebergement("Camping Loire", "Quai du Roi", 10)
-        unHebergement.set_id_hebergement(1)
+        unHebergement.setIdHebergement(1)
         db.session.add(unHebergement)
         db.session.add(DateNuit(date_nuit=datetime.date(2026, 10, 10)))
         db.session.commit()
@@ -39,10 +40,10 @@ def ajouter_hebergement(testapp):
         db.session.commit()
 
 
-def test_create_logement_after_login(client, testapp):
+def testCreateLogementAfterLogin(client, testapp):
     """Vérifie le formulaire d'attribution d'un logement."""
-    remplir_base(testapp)
-    ajouter_hebergement(testapp)
+    remplirBase(testapp)
+    ajouterHebergement(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/hebergements/')
     # la liste montre les groupes logés et le bouton pour en attribuer un
@@ -61,9 +62,9 @@ def test_create_logement_after_login(client, testapp):
     assert client.get('/admin/hebergements/999/logement/').status_code == 404
 
 
-def test_create_hebergement_after_login(client, testapp):
+def testCreateHebergementAfterLogin(client, testapp):
     """Vérifie le formulaire d'ajout."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/hebergement/')
     assert response.status_code == 200
@@ -73,9 +74,9 @@ def test_create_hebergement_after_login(client, testapp):
     assert b'name="capacite_places_par_jour"' in response.data
 
 
-def test_insert_hebergement_success(client, testapp):
+def testInsertHebergementSuccess(client, testapp):
     """Vérifie l'ajout d'un hébergement."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post(
         '/admin/hebergement/insert/',
@@ -96,9 +97,9 @@ def test_insert_hebergement_success(client, testapp):
         assert h.capacite_places_par_jour == 40
 
 
-def test_insert_hebergement_champs_invalides(client, testapp):
+def testInsertHebergementChampsInvalides(client, testapp):
     """Vérifie le refus de champs invalides."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post(
         '/admin/hebergement/insert/',
@@ -116,14 +117,14 @@ def test_insert_hebergement_champs_invalides(client, testapp):
         assert Hebergement.query.count() == 0
 
 
-def test_liste_et_suppression_hebergement_after_login(client, testapp):
+def testListeEtSuppressionHebergementAfterLogin(client, testapp):
     """Vérifie la liste et la suppression d'un hébergement."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     with testapp.app_context():
         jour = datetime.date(2026, 10, 10)
         db.session.add(Journee(jour, datetime.time(14), datetime.time(4)))
         h = Hebergement("Camping Loire", "Quai du Roi", 120)
-        h.set_id_hebergement(1)
+        h.setIdHebergement(1)
         db.session.add(h)
         db.session.commit()
         db.session.add(Loger(id_groupe=1, id_hebergement=1, date_nuit=jour, nb_places_necessaires=4))
@@ -137,16 +138,16 @@ def test_liste_et_suppression_hebergement_after_login(client, testapp):
     assert b"Camping Loire" in response.data
     assert b'href="/admin/hebergements/1/delete/"' in response.data
 
-    response_del = client.get('/admin/hebergements/1/delete/')
-    assert response_del.status_code == 200
-    assert "Supprimer un hébergement".encode() in response_del.data
-    assert b"Camping Loire" in response_del.data
+    responseDel = client.get('/admin/hebergements/1/delete/')
+    assert responseDel.status_code == 200
+    assert "Supprimer un hébergement".encode() in responseDel.data
+    assert b"Camping Loire" in responseDel.data
     assert client.get('/admin/hebergements/999/delete/').status_code == 404
 
-    response_erase = client.post('/admin/hebergement/erase/', data={"id_hebergement": "1"}, follow_redirects=True)
-    assert response_erase.request.path == "/admin/hebergements/"
-    assert "a été supprimé.".encode() in response_erase.data
-    assert "Aucun hébergement trouvé.".encode() in response_erase.data
+    responseErase = client.post('/admin/hebergement/erase/', data={"id_hebergement": "1"}, follow_redirects=True)
+    assert responseErase.request.path == "/admin/hebergements/"
+    assert "a été supprimé.".encode() in responseErase.data
+    assert "Aucun hébergement trouvé.".encode() in responseErase.data
     with testapp.app_context():
         assert Hebergement.query.count() == 0
         assert Loger.query.count() == 0

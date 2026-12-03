@@ -1,3 +1,4 @@
+"""Routes de l'authentification."""
 from flask import redirect, render_template, request, url_for
 from flask_login import login_user, logout_user
 from . import auth_bp
@@ -24,7 +25,7 @@ def login():
     if not unForm.is_submitted():
         unForm.next.data = request.args.get('next')
     elif unForm.validate_on_submit():
-        unUser = unForm.get_authenticated_user()
+        unUser = unForm.getAuthenticatedUser()
         if unUser:
             login_user(unUser)
             pageSuivante = unForm.next.data or url_for("menu.index")

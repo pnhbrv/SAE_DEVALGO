@@ -1,11 +1,12 @@
 # fixtures pytest : demandées en paramètre pour préparer la base
 # pylint: disable=unused-argument
+"""Tests : route evenements."""
 from datetime import date, datetime, time
 from monApp.app import db
 from monApp.models import AvoirStyle, Evenement, Groupe, Journee, Lieu, Participer, StyleMusical
 
 
-def ajouter_donnees_evenements(testapp):
+def ajouterDonneesEvenements(testapp):
     """Ajoute les événements de test."""
     with testapp.app_context():
         db.session.add_all([
@@ -62,9 +63,9 @@ def ajouter_donnees_evenements(testapp):
         db.session.commit()
 
 
-def test_evenements_liste(client, testapp):
+def testEvenementsListe(client, testapp):
     """Vérifie la liste des événements."""
-    ajouter_donnees_evenements(testapp)
+    ajouterDonneesEvenements(testapp)
     response = client.get('/evenements/')
     assert response.status_code == 200
     assert b"Werenoi" in response.data
@@ -76,9 +77,9 @@ def test_evenements_liste(client, testapp):
     assert "Balance privée".encode() not in response.data
 
 
-def test_evenements_recherche_groupe_titre_style(client, testapp):
+def testEvenementsRechercheGroupeTitreStyle(client, testapp):
     """Vérifie la recherche par groupe, titre ou style."""
-    ajouter_donnees_evenements(testapp)
+    ajouterDonneesEvenements(testapp)
     response = client.get('/evenements/?recherche=werenoi')
     assert b"Werenoi" in response.data
     assert b"Gojira" not in response.data
@@ -92,33 +93,33 @@ def test_evenements_recherche_groupe_titre_style(client, testapp):
     assert b"Gojira" not in response.data
 
 
-def test_evenements_aucun(client, testapp):
+def testEvenementsAucun(client, testapp):
     """Vérifie le message sans résultat."""
     response = client.get('/evenements/?recherche=zzz')
     assert response.status_code == 200
     assert "Aucun événement trouvé".encode() in response.data
 
 
-def test_evenements_filtres_affiches(client, testapp):
+def testEvenementsFiltresAffiches(client, testapp):
     """Vérifie l'affichage des filtres."""
-    ajouter_donnees_evenements(testapp)
+    ajouterDonneesEvenements(testapp)
     response = client.get('/evenements/')
     for texte in ["Filtres", "Style", "Prix", "Date", "Lieu", "Rock", "Gratuit", "14/10/2026", "CO'Met"]:
         assert texte.encode() in response.data or texte.replace("'", "&#39;").encode() in response.data
     assert b"style=3" in response.data
 
 
-def test_evenements_filtre_style_sous_genres(client, testapp):
+def testEvenementsFiltreStyleSousGenres(client, testapp):
     """Vérifie que le filtre de style inclut les sous-genres."""
-    ajouter_donnees_evenements(testapp)
+    ajouterDonneesEvenements(testapp)
     response = client.get('/evenements/?style=2')
     assert b"Werenoi" in response.data
     assert b"Gojira" not in response.data
 
 
-def test_evenements_filtres_prix_date_lieu(client, testapp):
+def testEvenementsFiltresPrixDateLieu(client, testapp):
     """Vérifie les filtres de prix, date et lieu."""
-    ajouter_donnees_evenements(testapp)
+    ajouterDonneesEvenements(testapp)
     response = client.get('/evenements/?prix=gratuit')
     assert b"Gojira" in response.data and b"Werenoi" not in response.data
 
@@ -129,15 +130,15 @@ def test_evenements_filtres_prix_date_lieu(client, testapp):
     assert b"Gojira" in response.data and b"Werenoi" not in response.data
 
 
-def test_evenements_filtre_invalide(client, testapp):
+def testEvenementsFiltreInvalide(client, testapp):
     """Vérifie qu'un filtre invalide ne fait pas planter la page."""
     response = client.get('/evenements/?date=nimporte&lieu=abc')
     assert response.status_code == 200
 
 
-def test_evenements_plusieurs_filtres_et_liens(client, testapp):
+def testEvenementsPlusieursFiltresEtLiens(client, testapp):
     """Vérifie la combinaison de filtres et leurs liens."""
-    ajouter_donnees_evenements(testapp)
+    ajouterDonneesEvenements(testapp)
     response = client.get('/evenements/?style=2&prix=payant')
     assert b"Werenoi" in response.data and b"Gojira" not in response.data
 
@@ -156,13 +157,13 @@ def test_evenements_plusieurs_filtres_et_liens(client, testapp):
     assert b"Gojira" in response.data and b"Werenoi" not in response.data
 
 
-def test_evenements_conseilles_spectateur_connecte(client, testapp):
+def testEvenementsConseillesSpectateurConnecte(client, testapp):
     """Vérifie les événements conseillés au spectateur connecté."""
     from monApp.commands import hacher
     from monApp.models import PreferenceStyle, Spectateur
     from monApp.recommandation import cache
 
-    ajouter_donnees_evenements(testapp)
+    ajouterDonneesEvenements(testapp)
     with testapp.app_context():
         for i in range(6):
             ev = Evenement(
@@ -189,8 +190,8 @@ def test_evenements_conseilles_spectateur_connecte(client, testapp):
     assert response.status_code == 200
     assert "Concerts conseillés selon vos goûts".encode() in response.data
     assert b'href="/mes-concerts-conseilles/"' in response.data
-    bloc_conseilles = response.data.split("Concerts conseillés selon vos goûts".encode())[1].split(b"</section>")[0]
-    assert bloc_conseilles.count(b"<article") == 4
+    blocConseilles = response.data.split("Concerts conseillés selon vos goûts".encode())[1].split(b"</section>")[0]
+    assert blocConseilles.count(b"<article") == 4
 
-    response_filtre = client.get('/evenements/?prix=gratuit')
-    assert "Concerts conseillés selon vos goûts".encode() not in response_filtre.data
+    responseFiltre = client.get('/evenements/?prix=gratuit')
+    assert "Concerts conseillés selon vos goûts".encode() not in responseFiltre.data

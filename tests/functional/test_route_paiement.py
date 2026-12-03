@@ -1,3 +1,4 @@
+"""Tests : route paiement."""
 from monApp.app import db
 from monApp.commands import hacher
 from datetime import date, time
@@ -5,7 +6,7 @@ from monApp.models import Journee, Spectateur, TypeBillet
 from tests.functional import login
 
 
-def connecter_spectateur(client, testapp):
+def connecterSpectateur(client, testapp):
     """Crée un spectateur et le connecte."""
     with testapp.app_context():
         db.session.add(Spectateur(
@@ -18,7 +19,7 @@ def connecter_spectateur(client, testapp):
     login(client, "jean@mail.com", "jean", "")
 
 
-def test_paiement_demande_connexion(client):
+def testPaiementDemandeConnexion(client):
     """Vérifie que le paiement exige une connexion."""
     response = client.get('/paiement/?id_type_billet=1', follow_redirects=True)
     assert response.status_code == 200
@@ -27,7 +28,7 @@ def test_paiement_demande_connexion(client):
     assert b'value="/paiement/?id_type_billet=1"' in response.data
 
 
-def test_paiement_affiche_pass_selectionnes_et_total(client, testapp):
+def testPaiementAffichePassSelectionnesEtTotal(client, testapp):
     """Vérifie les pass affichés et le total."""
     with testapp.app_context():
         db.session.add_all([
@@ -36,7 +37,7 @@ def test_paiement_affiche_pass_selectionnes_et_total(client, testapp):
         ])
         db.session.commit()
 
-    connecter_spectateur(client, testapp)
+    connecterSpectateur(client, testapp)
     response = client.get('/paiement/?id_type_billet=1&id_type_billet=2')
 
     assert response.status_code == 200
@@ -48,14 +49,14 @@ def test_paiement_affiche_pass_selectionnes_et_total(client, testapp):
     assert "Confirmer le paiement".encode() in response.data
 
 
-def test_paiement_retrouve_la_selection_de_billetterie(client, testapp):
+def testPaiementRetrouveLaSelectionDeBilletterie(client, testapp):
     """Vérifie la reprise de la sélection."""
     with testapp.app_context():
         db.session.add(TypeBillet(libelle="Pass 1 jour", prix=35.00))
         db.session.add(Journee(date(2026, 10, 10), time(14), time(4)))
         db.session.commit()
 
-    connecter_spectateur(client, testapp)
+    connecterSpectateur(client, testapp)
     client.get('/billeterie/selection/1/?jour=2026-10-10')
     response = client.get('/paiement/')
 
@@ -66,9 +67,9 @@ def test_paiement_retrouve_la_selection_de_billetterie(client, testapp):
     assert "Pass sélectionné".encode() in response.data
 
 
-def test_paiement_sans_pass_affiche_un_message(client, testapp):
+def testPaiementSansPassAfficheUnMessage(client, testapp):
     """Vérifie le message sans pass."""
-    connecter_spectateur(client, testapp)
+    connecterSpectateur(client, testapp)
     response = client.get('/paiement/')
 
     assert response.status_code == 200
@@ -76,9 +77,9 @@ def test_paiement_sans_pass_affiche_un_message(client, testapp):
     assert b'<button class="paiement-total" type="submit" disabled>' in response.data
 
 
-def test_paiement_refuse_un_pass_indisponible(client, testapp):
+def testPaiementRefuseUnPassIndisponible(client, testapp):
     """Vérifie le refus d'un pass indisponible."""
-    connecter_spectateur(client, testapp)
+    connecterSpectateur(client, testapp)
     response = client.get('/paiement/?id_type_billet=999')
 
     assert response.status_code == 200

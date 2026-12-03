@@ -33,7 +33,7 @@ for nom, parent in GENRES:
     numero = numero + 1
 
 
-def creer_arbre():
+def creerArbre():
     """Construit l'arbre des genres d'essai."""
     arbre = ArbreGenres()
     for nomGenre, nomParent in GENRES:

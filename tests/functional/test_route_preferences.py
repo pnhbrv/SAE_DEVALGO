@@ -1,3 +1,4 @@
+"""Tests : route preferences."""
 from monApp.app import db
 from monApp.commands import hacher
 from monApp.models import AvoirStyle, Groupe, PreferenceStyle, Spectateur, StyleMusical
@@ -5,16 +6,16 @@ from monApp.recommandation import cache
 from tests.functional import login
 
 
-def remplir_base(testapp):
+def remplirBase(testapp):
     """Ajoute les styles, groupes et spectateur de test."""
     with testapp.app_context():
         for id_style, libelle in [(1, "Rock"), (2, "Pop")]:
             unStyle = StyleMusical(libelle_style=libelle)
-            unStyle.set_id_style(id_style)
+            unStyle.setIdStyle(id_style)
             db.session.add(unStyle)
         for id_groupe, nom, id_style in [(1, "Groupe rock", 1), (2, "Groupe pop", 2)]:
             unGroupe = Groupe(nom_groupe=nom)
-            unGroupe.set_id_groupe(id_groupe)
+            unGroupe.setIdGroupe(id_groupe)
             db.session.add(unGroupe)
             db.session.add(AvoirStyle(id_groupe=id_groupe, id_style=id_style))
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe=hacher("emma")))
@@ -22,15 +23,15 @@ def remplir_base(testapp):
     cache.invalider()
 
 
-def test_mes_styles_demande_une_connexion(client):
+def testMesStylesDemandeUneConnexion(client):
     """Vérifie que la page exige une connexion."""
     response = client.get('/mes-styles/', follow_redirects=True)
     assert response.request.path == "/connexion/"
 
 
-def test_mes_styles_affiche_les_styles(client, testapp):
+def testMesStylesAfficheLesStyles(client, testapp):
     """Vérifie l'affichage des styles."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/mes-styles/')
     assert response.status_code == 200
@@ -38,9 +39,9 @@ def test_mes_styles_affiche_les_styles(client, testapp):
     assert b'name="note_2"' in response.data
 
 
-def test_enregistrer_puis_modifier_puis_retirer_une_note(client, testapp):
+def testEnregistrerPuisModifierPuisRetirerUneNote(client, testapp):
     """Vérifie le cycle de vie d'une note."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.post('/mes-styles/', data={"note_1": "5", "note_2": "-2"}, follow_redirects=True)
     assert "enregistrés".encode() in response.data
@@ -54,18 +55,18 @@ def test_enregistrer_puis_modifier_puis_retirer_une_note(client, testapp):
         assert PreferenceStyle.query.filter_by(id_spectateur=1, id_style=2).first() is None
 
 
-def test_une_note_invalide_n_est_pas_enregistree(client, testapp):
+def testUneNoteInvalideNEstPasEnregistree(client, testapp):
     """Vérifie le rejet d'une note invalide."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     client.post('/mes-styles/', data={"note_1": "0", "note_2": "12"})
     with testapp.app_context():
         assert PreferenceStyle.query.count() == 0
 
 
-def test_suggestions_sur_la_page_artistes(client, testapp):
+def testSuggestionsSurLaPageArtistes(client, testapp):
     """Vérifie les suggestions après notation."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/artistes/')
     assert "Suggestions selon vos goûts".encode() not in response.data
@@ -82,22 +83,22 @@ def test_suggestions_sur_la_page_artistes(client, testapp):
     assert "Suggestions selon vos goûts".encode() not in response.data
 
 
-def test_mes_concerts_conseilles_sans_preference(client, testapp):
+def testMesConcertsConseillesSansPreference(client, testapp):
     """Vérifie la page sans préférence."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/mes-concerts-conseilles/')
     assert response.status_code == 200
     assert "pas encore noté de style".encode() in response.data
 
 
-def test_sous_styles_replies_sauf_s_ils_sont_notes(client, testapp):
+def testSousStylesRepliesSaufSIlsSontNotes(client, testapp):
     """Vérifie le dépliage des sous-styles notés."""
-    remplir_base(testapp)
+    remplirBase(testapp)
     with testapp.app_context():
         for id_style, libelle, parent in [(3, "Grunge", 1), (4, "Post-grunge", 3)]:
             unStyle = StyleMusical(libelle_style=libelle, id_style_parent=parent)
-            unStyle.set_id_style(id_style)
+            unStyle.setIdStyle(id_style)
             db.session.add(unStyle)
         db.session.commit()
     login(client, "emma@mail.com", "emma", "")

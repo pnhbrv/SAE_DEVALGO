@@ -1,9 +1,12 @@
-def login(client, username, password, next_path):
+"""Outils communs aux tests fonctionnels."""
+
+
+def login(client, username, password, nextPath):
     """Envoie le formulaire de connexion."""
     return client.post("/connexion/",
                        data={
                            "Login": username,
                            "Password": password,
-                           "next": next_path
+                           "next": nextPath
                        },
                        follow_redirects=True)

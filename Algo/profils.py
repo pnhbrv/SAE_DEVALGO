@@ -3,7 +3,7 @@
 Un profil est un dictionnaire {id_style: note}, comme la table PREFERENCE_STYLE.
 """
 from arbre_reel import LIGNES
-from genres import construire_arbre
+from genres import construireArbre
 
 # nom du style > son id
 ID = {}
@@ -11,16 +11,16 @@ for id_style, nom, parent in LIGNES:
     ID[nom] = id_style
 
 
-def creer_arbre():
+def creerArbre():
     """Construit l'arbre des 101 styles."""
-    return construire_arbre(LIGNES)
+    return construireArbre(LIGNES)
 
 
-def preferences(notes_par_nom):
+def preferences(notesParNom):
     """Écrit un profil avec les noms des styles au lieu des ids.
     Exemple : {"Rock": 5} devient {1: 5} (1 est l'id de Rock)."""
     resultat = {}
-    for nomStyle, note in notes_par_nom.items():
+    for nomStyle, note in notesParNom.items():
         resultat[ID[nomStyle]] = note
     return resultat
 
