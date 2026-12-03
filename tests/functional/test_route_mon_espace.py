@@ -21,14 +21,21 @@ def remplir_base(testapp):
         db.session.add(unType)
         db.session.add(DateAchat(date_achat=datetime.datetime(2026, 6, 1, 9, 0)))
         jour = datetime.date(2026, 10, 10)
-        db.session.add(Journee(date_jour=jour, heure_debut_officielle=datetime.time(14, 0),
-                               heure_fin_officielle=datetime.time(4, 0)))
+        db.session.add(
+            Journee(date_jour=jour,
+                    heure_debut_officielle=datetime.time(14, 0),
+                    heure_fin_officielle=datetime.time(4, 0)))
         unLieu = Lieu(nom_lieu="Zénith", adresse="Orléans", jauge_max=100)
         unLieu.set_id_lieu(1)
         db.session.add(unLieu)
-        unEvenement = Evenement(titre="Concert Muse", type_evenement="Concert",
-                                date_heure_debut=datetime.datetime(2026, 10, 10, 21, 0), duree=90,
-                                est_gratuit=False, est_public=True, date_jour=jour, id_lieu=1)
+        unEvenement = Evenement(titre="Concert Muse",
+                                type_evenement="Concert",
+                                date_heure_debut=datetime.datetime(2026, 10, 10, 21, 0),
+                                duree=90,
+                                est_gratuit=False,
+                                est_public=True,
+                                date_jour=jour,
+                                id_lieu=1)
         unEvenement.set_id_evenement(1)
         db.session.add(unEvenement)
         db.session.commit()
@@ -81,13 +88,24 @@ def test_ma_journee_au_festival(client, testapp):
         # Muse (favori) joue aussi à 1h du matin, et a une interview privée ; Indochine n'est pas en favori
         for id_evenement, titre, debut, public in [(2, "After Muse", datetime.datetime(2026, 10, 11, 1, 0), True),
                                                    (3, "Interview Muse", datetime.datetime(2026, 10, 10, 18, 0), False),
-                                                   (4, "Concert Indochine", datetime.datetime(2026, 10, 10, 19, 0), True)]:
-            unEvenement = Evenement(titre=titre, type_evenement="Concert", date_heure_debut=debut, duree=60,
-                                    est_gratuit=False, est_public=public, date_jour=jour, id_lieu=1)
+                                                   (4, "Concert Indochine", datetime.datetime(2026, 10, 10, 19,
+                                                                                              0), True)]:
+            unEvenement = Evenement(titre=titre,
+                                    type_evenement="Concert",
+                                    date_heure_debut=debut,
+                                    duree=60,
+                                    est_gratuit=False,
+                                    est_public=public,
+                                    date_jour=jour,
+                                    id_lieu=1)
             unEvenement.set_id_evenement(id_evenement)
             db.session.add(unEvenement)
-        db.session.add_all([Participer(id_groupe=1, id_evenement=1), Participer(id_groupe=1, id_evenement=2),
-                            Participer(id_groupe=1, id_evenement=3), Participer(id_groupe=2, id_evenement=4)])
+        db.session.add_all([
+            Participer(id_groupe=1, id_evenement=1),
+            Participer(id_groupe=1, id_evenement=2),
+            Participer(id_groupe=1, id_evenement=3),
+            Participer(id_groupe=2, id_evenement=4)
+        ])
         db.session.commit()
     login(client, "emma@mail.com", "emma", "")
     page = client.get('/mon-espace/').data.decode()

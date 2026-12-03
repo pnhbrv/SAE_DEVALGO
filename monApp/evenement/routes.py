@@ -9,8 +9,18 @@ from monApp.recommandation import concerts_conseilles
 
 JOURS_FR = ("Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche")
 MOIS_FR = (
-    "janvier", "février", "mars", "avril", "mai", "juin",
-    "juillet", "août", "septembre", "octobre", "novembre", "décembre",
+    "janvier",
+    "février",
+    "mars",
+    "avril",
+    "mai",
+    "juin",
+    "juillet",
+    "août",
+    "septembre",
+    "octobre",
+    "novembre",
+    "décembre",
 )
 
 
@@ -48,17 +58,15 @@ def getEvenements():
     jour = request.args.get('date', type=date.fromisoformat)
     lieu = request.args.get('lieu', type=int)
 
-    requete = Evenement.query.filter(
-        or_(Evenement.est_public.is_(True), Evenement.est_public.is_(None))
-    )
+    requete = Evenement.query.filter(or_(Evenement.est_public.is_(True), Evenement.est_public.is_(None)))
 
     if recherche or style:
-        requete = (
-            requete.outerjoin(Participer, Participer.id_evenement == Evenement.id_evenement)
-            .outerjoin(Groupe, Groupe.id_groupe == Participer.id_groupe)
-            .outerjoin(AvoirStyle, AvoirStyle.id_groupe == Groupe.id_groupe)
-            .outerjoin(StyleMusical, StyleMusical.id_style == AvoirStyle.id_style)
-        )
+        requete = (requete.outerjoin(Participer, Participer.id_evenement == Evenement.id_evenement).outerjoin(
+            Groupe,
+            Groupe.id_groupe == Participer.id_groupe).outerjoin(AvoirStyle,
+                                                                AvoirStyle.id_groupe == Groupe.id_groupe).outerjoin(
+                                                                    StyleMusical,
+                                                                    StyleMusical.id_style == AvoirStyle.id_style))
 
     if recherche:
         motif = f"%{recherche}%"
@@ -68,13 +76,10 @@ def getEvenements():
                 Evenement.type_evenement.ilike(motif),
                 Groupe.nom_groupe.ilike(motif),
                 StyleMusical.libelle_style.ilike(motif),
-            )
-        )
+            ))
 
     if style:
-        requete = requete.filter(
-            AvoirStyle.id_style.in_(styles_avec_sous_genres(style))
-        )
+        requete = requete.filter(AvoirStyle.id_style.in_(styles_avec_sous_genres(style)))
 
     if prix in ('gratuit', 'payant'):
         requete = requete.filter(Evenement.est_gratuit == (prix == 'gratuit'))
@@ -83,9 +88,7 @@ def getEvenements():
     if lieu:
         requete = requete.filter(Evenement.id_lieu == lieu)
 
-    les_evenements = requete.distinct().order_by(
-        Evenement.date_jour, Evenement.date_heure_debut
-    ).all()
+    les_evenements = requete.distinct().order_by(Evenement.date_jour, Evenement.date_heure_debut).all()
 
     groupes_par_jour = []
     index_jours = {}

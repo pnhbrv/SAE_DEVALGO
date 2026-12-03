@@ -4,15 +4,25 @@ from genres import ArbreGenres
 # (nom du genre, nom de son parent)
 GENRES = [
     ("Rock", None),
-    ("Folk rock", "Rock"), ("Folk punk", "Folk rock"),
-    ("Garage rock", "Rock"), ("Garage punk", "Garage rock"),
-    ("Punk rock", "Rock"), ("Hardcore punk", "Punk rock"), ("Pop punk", "Punk rock"),
+    ("Folk rock", "Rock"),
+    ("Folk punk", "Folk rock"),
+    ("Garage rock", "Rock"),
+    ("Garage punk", "Garage rock"),
+    ("Punk rock", "Rock"),
+    ("Hardcore punk", "Punk rock"),
+    ("Pop punk", "Punk rock"),
     ("Hip-hop", None),
-    ("Trap", "Hip-hop"), ("Cloud rap", "Trap"), ("Drill", "Hip-hop"),
+    ("Trap", "Hip-hop"),
+    ("Cloud rap", "Trap"),
+    ("Drill", "Hip-hop"),
     ("Électro", None),
-    ("Techno", "Électro"), ("Minimal techno", "Techno"),
-    ("House", "Électro"), ("Deep house", "House"),
-    ("Pop", None), ("Synth-pop", "Pop"), ("New wave", "Synth-pop"),
+    ("Techno", "Électro"),
+    ("Minimal techno", "Techno"),
+    ("House", "Électro"),
+    ("Deep house", "House"),
+    ("Pop", None),
+    ("Synth-pop", "Pop"),
+    ("New wave", "Synth-pop"),
 ]
 
 # nom du genre -> son id (1, 2, 3... dans l'ordre de la liste)

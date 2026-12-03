@@ -66,7 +66,14 @@ class Groupe(db.Model):
     date_heure_arrivee = db.Column(db.DateTime)
     date_heure_depart = db.Column(db.DateTime)
 
-    def __init__(self, nom_groupe=None, description=None, liens_photos=None, liens_reseaux_sociaux=None, liens_videos=None, date_heure_arrivee=None, date_heure_depart=None):
+    def __init__(self,
+                 nom_groupe=None,
+                 description=None,
+                 liens_photos=None,
+                 liens_reseaux_sociaux=None,
+                 liens_videos=None,
+                 date_heure_arrivee=None,
+                 date_heure_depart=None):
         self.nom_groupe = nom_groupe
         self.description = description
         self.liens_photos = liens_photos
@@ -355,7 +362,17 @@ class Evenement(db.Model):
     journee = db.relationship("Journee", backref=db.backref("evenements", lazy="dynamic"))
     lieu = db.relationship("Lieu", backref=db.backref("evenements", lazy="dynamic"))
 
-    def __init__(self, titre=None, type_evenement=None, date_heure_debut=None, duree=None, temps_montage=None, temps_demontage=None, est_gratuit=None, est_public=None, date_jour=None, id_lieu=None):
+    def __init__(self,
+                 titre=None,
+                 type_evenement=None,
+                 date_heure_debut=None,
+                 duree=None,
+                 temps_montage=None,
+                 temps_demontage=None,
+                 est_gratuit=None,
+                 est_public=None,
+                 date_jour=None,
+                 id_lieu=None):
         self.titre = titre
         self.type_evenement = type_evenement
         self.date_heure_debut = date_heure_debut
@@ -508,7 +525,7 @@ class Jouer(db.Model):
         self.id_instrument = id_instrument
 
     def __repr__(self):
-        return "<Jouer %s>" % ([self.id_membre, self.id_instrument],)
+        return "<Jouer %s>" % ([self.id_membre, self.id_instrument], )
 
 
 class Composer(db.Model):
@@ -523,7 +540,7 @@ class Composer(db.Model):
         self.id_groupe = id_groupe
 
     def __repr__(self):
-        return "<Composer %s>" % ([self.id_membre, self.id_groupe],)
+        return "<Composer %s>" % ([self.id_membre, self.id_groupe], )
 
 
 class EstSimilaire(db.Model):
@@ -536,7 +553,7 @@ class EstSimilaire(db.Model):
         self.id_groupe_similaire = id_groupe_similaire
 
     def __repr__(self):
-        return "<EstSimilaire %s>" % ([self.id_groupe, self.id_groupe_similaire],)
+        return "<EstSimilaire %s>" % ([self.id_groupe, self.id_groupe_similaire], )
 
 
 class AvoirStyle(db.Model):
@@ -551,7 +568,7 @@ class AvoirStyle(db.Model):
         self.id_style = id_style
 
     def __repr__(self):
-        return "<AvoirStyle %s>" % ([self.id_groupe, self.id_style],)
+        return "<AvoirStyle %s>" % ([self.id_groupe, self.id_style], )
 
 
 class MettreEnFavori(db.Model):
@@ -566,7 +583,7 @@ class MettreEnFavori(db.Model):
         self.id_groupe = id_groupe
 
     def __repr__(self):
-        return "<MettreEnFavori %s>" % ([self.id_spectateur, self.id_groupe],)
+        return "<MettreEnFavori %s>" % ([self.id_spectateur, self.id_groupe], )
 
 
 class Acheter(db.Model):
@@ -586,7 +603,7 @@ class Acheter(db.Model):
         self.date_jour_choisi = date_jour_choisi
 
     def __repr__(self):
-        return "<Acheter %s>" % ([self.id_spectateur, self.id_type_billet, self.date_achat],)
+        return "<Acheter %s>" % ([self.id_spectateur, self.id_type_billet, self.date_achat], )
 
 
 class DonnerAcces(db.Model):
@@ -601,7 +618,7 @@ class DonnerAcces(db.Model):
         self.date_jour = date_jour
 
     def __repr__(self):
-        return "<DonnerAcces %s>" % ([self.id_type_billet, self.date_jour],)
+        return "<DonnerAcces %s>" % ([self.id_type_billet, self.date_jour], )
 
 
 class PreInscrire(db.Model):
@@ -616,7 +633,7 @@ class PreInscrire(db.Model):
         self.id_evenement = id_evenement
 
     def __repr__(self):
-        return "<PreInscrire %s>" % ([self.id_spectateur, self.id_evenement],)
+        return "<PreInscrire %s>" % ([self.id_spectateur, self.id_evenement], )
 
 
 class Participer(db.Model):
@@ -631,7 +648,7 @@ class Participer(db.Model):
         self.id_evenement = id_evenement
 
     def __repr__(self):
-        return "<Participer %s>" % ([self.id_groupe, self.id_evenement],)
+        return "<Participer %s>" % ([self.id_groupe, self.id_evenement], )
 
 
 class Loger(db.Model):
@@ -650,13 +667,13 @@ class Loger(db.Model):
         self.nb_places_necessaires = nb_places_necessaires
 
     def __repr__(self):
-        return "<Loger %s>" % ([self.id_groupe, self.id_hebergement, self.date_nuit, self.nb_places_necessaires],)
+        return "<Loger %s>" % ([self.id_groupe, self.id_hebergement, self.date_nuit, self.nb_places_necessaires], )
 
 
 class PreferenceStyle(db.Model):
     __tablename__ = "preference_style"
     # comme dans Creation.sql : une note de -5 à +5, jamais 0 (pas de ligne = pas de préférence)
-    __table_args__ = (db.CheckConstraint("note BETWEEN -5 AND 5 AND note <> 0", name="ck_preference_note"),)
+    __table_args__ = (db.CheckConstraint("note BETWEEN -5 AND 5 AND note <> 0", name="ck_preference_note"), )
     id_spectateur = db.Column(db.Integer, db.ForeignKey("spectateur.id_spectateur"), primary_key=True)
     id_style = db.Column(db.Integer, db.ForeignKey("style_musical.id_style"), primary_key=True)
     note = db.Column(db.Integer, nullable=False)
@@ -669,7 +686,7 @@ class PreferenceStyle(db.Model):
         self.note = note
 
     def __repr__(self):
-        return "<PreferenceStyle %s>" % ([self.id_spectateur, self.id_style, self.note],)
+        return "<PreferenceStyle %s>" % ([self.id_spectateur, self.id_style, self.note], )
 
 
 @login_manager.user_loader

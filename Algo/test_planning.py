@@ -66,7 +66,11 @@ def test_trajet_entre_deux_lieux_differents():
     assert score_incompatible == 5.0
 
     # c3 commence à 17h30 sur Scène B : 30 min d'écart, compatible avec 20 min de marche
-    c3 = Concert(id=3, debut=datetime(2026, 7, 10, 17, 30), fin=datetime(2026, 7, 10, 18, 30), score=5.0, lieu="Scène B")
+    c3 = Concert(id=3,
+                 debut=datetime(2026, 7, 10, 17, 30),
+                 fin=datetime(2026, 7, 10, 18, 30),
+                 score=5.0,
+                 lieu="Scène B")
     selection_compatible, score_compatible = planifier_concerts([c1, c3], trajets=20)
     assert selection_compatible == [c1, c3]
     assert score_compatible == 9.0
@@ -184,12 +188,10 @@ def test_fonctions_utilitaires_planning():
 
 def test_journee_complete_14h_a_4h_sans_chevauchement():
     concerts = [
-        Concert(c.id, c.debut, c.fin, c.genres, score=float((c.id % 5) + 1), lieu=c.lieu)
-        for c in PROGRAMMATION_JOURNEE
+        Concert(c.id, c.debut, c.fin, c.genres, score=float((c.id % 5) + 1), lieu=c.lieu) for c in PROGRAMMATION_JOURNEE
     ]
     selection, score = planifier_concerts(concerts, trajets=15)
     assert len(selection) > 0
     assert score > 0
     for i in range(len(selection) - 1):
         assert sont_compatibles(selection[i], selection[i + 1], trajet=15)
-

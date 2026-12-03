@@ -47,11 +47,18 @@ def getArtistes():
     if current_user.is_authenticated and not (recherche or style or prix or jour or lieu):
         lesSuggestions = suggestions_groupes(current_user.id_spectateur)
 
-    return render_template('artistes_list.html', title="Artistes", groupes=lesGroupes, suggestions=lesSuggestions,
-                        styles=StyleMusical.query.order_by(StyleMusical.id_style).all(),
-                        journees=Journee.query.order_by(Journee.date_jour).all(),
-                        lieux=Lieu.query.order_by(Lieu.nom_lieu).all(),
-                        recherche=recherche, style=style, prix=prix, jour=jour, lieu=lieu)
+    return render_template('artistes_list.html',
+                           title="Artistes",
+                           groupes=lesGroupes,
+                           suggestions=lesSuggestions,
+                           styles=StyleMusical.query.order_by(StyleMusical.id_style).all(),
+                           journees=Journee.query.order_by(Journee.date_jour).all(),
+                           lieux=Lieu.query.order_by(Lieu.nom_lieu).all(),
+                           recherche=recherche,
+                           style=style,
+                           prix=prix,
+                           jour=jour,
+                           lieu=lieu)
 
 
 def lien_video_integree(lien):
@@ -74,23 +81,29 @@ def getArtiste(id_groupe):
             instruments.append(unJouer.instrument.libelle_instrument)
         lesMembres.append((uneComposition.membre, instruments))
 
-    lesConcerts = Evenement.query.join(Participer, Participer.id_evenement == Evenement.id_evenement)                                  .filter(Participer.id_groupe == id_groupe)                                  .order_by(Evenement.date_heure_debut).all()
+    lesConcerts = Evenement.query.join(Participer, Participer.id_evenement == Evenement.id_evenement).filter(
+        Participer.id_groupe == id_groupe).order_by(Evenement.date_heure_debut).all()
 
     est_favori = False
     if current_user.is_authenticated:
         est_favori = trouver_favori(current_user.id_spectateur, id_groupe) is not None
 
-    return render_template('artiste_fiche.html', title=unGroupe.nom_groupe, groupe=unGroupe, membres=lesMembres,
-                           concerts=lesConcerts, similaires=groupes_similaires(unGroupe),
+    return render_template('artiste_fiche.html',
+                           title=unGroupe.nom_groupe,
+                           groupe=unGroupe,
+                           membres=lesMembres,
+                           concerts=lesConcerts,
+                           similaires=groupes_similaires(unGroupe),
                            video=lien_video_integree(unGroupe.liens_videos),
-                           est_favori=est_favori, form_favori=FavoriForm())
+                           est_favori=est_favori,
+                           form_favori=FavoriForm())
 
 
 def trouver_favori(id_spectateur, id_groupe):
     return MettreEnFavori.query.filter_by(id_spectateur=id_spectateur, id_groupe=id_groupe).first()
 
 
-@artiste_bp.route('/artistes/<int:id_groupe>/favori/', methods=("POST",))
+@artiste_bp.route('/artistes/<int:id_groupe>/favori/', methods=("POST", ))
 @login_required
 def changerFavori(id_groupe):
     """Ajoute le groupe aux favoris du spectateur, ou l'en retire s'il y est déjà."""

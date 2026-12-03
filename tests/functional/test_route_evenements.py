@@ -21,16 +21,34 @@ def ajouter_donnees_evenements(testapp):
             AvoirStyle(id_groupe=1, id_style=3),
             AvoirStyle(id_groupe=2, id_style=1),
             Evenement(
-                "Concert d'hommage", "Concert", datetime(2026, 10, 14, 19, 30), 180,
-                est_gratuit=False, est_public=True, date_jour=date(2026, 10, 14), id_lieu=1,
+                "Concert d'hommage",
+                "Concert",
+                datetime(2026, 10, 14, 19, 30),
+                180,
+                est_gratuit=False,
+                est_public=True,
+                date_jour=date(2026, 10, 14),
+                id_lieu=1,
             ),
             Evenement(
-                "Show Metal", "Concert", datetime(2026, 10, 15, 21, 0), 90,
-                est_gratuit=True, est_public=True, date_jour=date(2026, 10, 15), id_lieu=2,
+                "Show Metal",
+                "Concert",
+                datetime(2026, 10, 15, 21, 0),
+                90,
+                est_gratuit=True,
+                est_public=True,
+                date_jour=date(2026, 10, 15),
+                id_lieu=2,
             ),
             Evenement(
-                "Balance privée", "Balance", datetime(2026, 10, 14, 16, 0), 30,
-                est_gratuit=True, est_public=False, date_jour=date(2026, 10, 14), id_lieu=1,
+                "Balance privée",
+                "Balance",
+                datetime(2026, 10, 14, 16, 0),
+                30,
+                est_gratuit=True,
+                est_public=False,
+                date_jour=date(2026, 10, 14),
+                id_lieu=1,
             ),
         ])
         db.session.commit()
@@ -136,8 +154,14 @@ def test_evenements_conseilles_spectateur_connecte(client, testapp):
     with testapp.app_context():
         for i in range(6):
             ev = Evenement(
-                f"Concert extra {i}", "Concert", datetime(2026, 10, 14, 14 + i, 0), 45,
-                est_gratuit=True, est_public=True, date_jour=date(2026, 10, 14), id_lieu=1,
+                f"Concert extra {i}",
+                "Concert",
+                datetime(2026, 10, 14, 14 + i, 0),
+                45,
+                est_gratuit=True,
+                est_public=True,
+                date_jour=date(2026, 10, 14),
+                id_lieu=1,
             )
             db.session.add(ev)
             db.session.flush()

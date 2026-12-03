@@ -1,7 +1,7 @@
 import datetime
 from monApp.app import db
-from monApp.models import (AvoirStyle, Evenement, Groupe, Journee, Lieu, Participer, PreferenceStyle,
-                           Spectateur, StyleMusical)
+from monApp.models import (AvoirStyle, Evenement, Groupe, Journee, Lieu, Participer, PreferenceStyle, Spectateur,
+                           StyleMusical)
 from monApp.recommandation import cache, concerts_conseilles, preferences_du_spectateur, suggestions_groupes
 
 JOUR = datetime.date(2026, 10, 10)
@@ -21,9 +21,14 @@ def ajouter_groupe(id_groupe, nom, id_style):
 
 
 def ajouter_concert(id_evenement, id_groupe, heure, duree):
-    unEvenement = Evenement(titre="Concert %d" % id_evenement, type_evenement="Concert",
-                            date_heure_debut=datetime.datetime(2026, 10, 10, heure, 0), duree=duree,
-                            est_gratuit=False, est_public=True, date_jour=JOUR, id_lieu=1)
+    unEvenement = Evenement(titre="Concert %d" % id_evenement,
+                            type_evenement="Concert",
+                            date_heure_debut=datetime.datetime(2026, 10, 10, heure, 0),
+                            duree=duree,
+                            est_gratuit=False,
+                            est_public=True,
+                            date_jour=JOUR,
+                            id_lieu=1)
     unEvenement.set_id_evenement(id_evenement)
     db.session.add(unEvenement)
     db.session.add(Participer(id_groupe=id_groupe, id_evenement=id_evenement))
@@ -41,8 +46,10 @@ def remplir_base(testapp):
         ajouter_groupe(3, "Groupe pop", 3)
         ajouter_groupe(4, "Groupe jazz", 4)
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe="x"))
-        db.session.add(Journee(date_jour=JOUR, heure_debut_officielle=datetime.time(14, 0),
-                               heure_fin_officielle=datetime.time(4, 0)))
+        db.session.add(
+            Journee(date_jour=JOUR,
+                    heure_debut_officielle=datetime.time(14, 0),
+                    heure_fin_officielle=datetime.time(4, 0)))
         unLieu = Lieu(nom_lieu="Scène", adresse="Orléans", jauge_max=100)
         unLieu.set_id_lieu(1)
         db.session.add(unLieu)
@@ -85,10 +92,10 @@ def test_pas_de_suggestion_sans_preference(testapp):
 def test_concerts_conseilles_sans_chevauchement(testapp):
     remplir_base(testapp)
     with testapp.app_context():
-        ajouter_concert(1, 1, 18, 60)     # rock 18h-19h
-        ajouter_concert(2, 2, 18, 90)     # punk 18h-19h30 : chevauche le rock, moins bon score
-        ajouter_concert(3, 3, 20, 60)     # pop : refusée
-        ajouter_concert(4, 4, 21, 60)     # jazz : neutre, mais rien d'autre à cette heure
+        ajouter_concert(1, 1, 18, 60)  # rock 18h-19h
+        ajouter_concert(2, 2, 18, 90)  # punk 18h-19h30 : chevauche le rock, moins bon score
+        ajouter_concert(3, 3, 20, 60)  # pop : refusée
+        ajouter_concert(4, 4, 21, 60)  # jazz : neutre, mais rien d'autre à cette heure
         db.session.commit()
         evenements, score = concerts_conseilles(1)
         ids = []

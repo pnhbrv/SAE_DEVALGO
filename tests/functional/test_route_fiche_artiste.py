@@ -7,7 +7,8 @@ from monApp.recommandation import groupes_similaires
 
 
 def ajouter_groupe(id_groupe, nom, id_style):
-    unGroupe = Groupe(nom_groupe=nom, description="Description de " + nom,
+    unGroupe = Groupe(nom_groupe=nom,
+                      description="Description de " + nom,
                       liens_videos="https://www.youtube.com/watch?v=abc123",
                       liens_reseaux_sociaux="https://www.instagram.com/" + nom)
     unGroupe.set_id_groupe(id_groupe)
@@ -36,14 +37,21 @@ def remplir_base(testapp):
         db.session.add(Jouer(id_membre=1, id_instrument=1))
 
         jour = datetime.date(2026, 10, 10)
-        db.session.add(Journee(date_jour=jour, heure_debut_officielle=datetime.time(14, 0),
-                               heure_fin_officielle=datetime.time(4, 0)))
+        db.session.add(
+            Journee(date_jour=jour,
+                    heure_debut_officielle=datetime.time(14, 0),
+                    heure_fin_officielle=datetime.time(4, 0)))
         unLieu = Lieu(nom_lieu="Zénith", adresse="Orléans", jauge_max=100)
         unLieu.set_id_lieu(1)
         db.session.add(unLieu)
-        unEvenement = Evenement(titre="Concert Muse", type_evenement="Concert",
-                                date_heure_debut=datetime.datetime(2026, 10, 10, 21, 0), duree=90,
-                                est_gratuit=False, est_public=True, date_jour=jour, id_lieu=1)
+        unEvenement = Evenement(titre="Concert Muse",
+                                type_evenement="Concert",
+                                date_heure_debut=datetime.datetime(2026, 10, 10, 21, 0),
+                                duree=90,
+                                est_gratuit=False,
+                                est_public=True,
+                                date_jour=jour,
+                                id_lieu=1)
         unEvenement.set_id_evenement(1)
         db.session.add(unEvenement)
         db.session.add(Participer(id_groupe=1, id_evenement=1))

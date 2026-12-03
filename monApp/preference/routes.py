@@ -31,7 +31,10 @@ def enregistrer_note(id_spectateur, id_style, note):
         unePreference.note = note
 
 
-@preference_bp.route("/mes-styles/", methods=("GET", "POST",))
+@preference_bp.route("/mes-styles/", methods=(
+    "GET",
+    "POST",
+))
 @login_required
 def mesStyles():
     unForm = PreferencesForm()
@@ -55,8 +58,13 @@ def mesStyles():
         while parent is not None:
             ouverts.add(parent)
             parent = parents.get(parent)
-    return render_template("mes_styles.html", title="Mes styles préférés", form=unForm, styles=lesStyles,
-                           prefs=prefs, notes=NOTES, ouverts=ouverts)
+    return render_template("mes_styles.html",
+                           title="Mes styles préférés",
+                           form=unForm,
+                           styles=lesStyles,
+                           prefs=prefs,
+                           notes=NOTES,
+                           ouverts=ouverts)
 
 
 @preference_bp.route("/mes-concerts-conseilles/")
@@ -65,8 +73,10 @@ def mesConcertsConseilles():
     id_spectateur = current_user.id_spectateur
     lesEvenements, score_total = concerts_conseilles(id_spectateur)
     a_des_preferences = len(preferences_du_spectateur(id_spectateur)) > 0
-    return render_template("mes_concerts_conseilles.html", title="Mes concerts conseillés",
-                           evenements=lesEvenements, a_des_preferences=a_des_preferences)
+    return render_template("mes_concerts_conseilles.html",
+                           title="Mes concerts conseillés",
+                           evenements=lesEvenements,
+                           a_des_preferences=a_des_preferences)
 
 
 def programme_des_favoris(id_spectateur):
@@ -88,9 +98,17 @@ def programme_des_favoris(id_spectateur):
 def monEspace():
     id_spectateur = current_user.id_spectateur
     lesAchats = Acheter.query.filter_by(id_spectateur=id_spectateur).order_by(Acheter.date_achat).all()
-    lesConcerts = Evenement.query.join(PreInscrire, PreInscrire.id_evenement == Evenement.id_evenement)                                  .filter(PreInscrire.id_spectateur == id_spectateur)                                  .order_by(Evenement.date_heure_debut).all()
-    lesPreferences = PreferenceStyle.query.filter_by(id_spectateur=id_spectateur)                                           .order_by(PreferenceStyle.note.desc()).all()
-    lesFavoris = Groupe.query.join(MettreEnFavori, MettreEnFavori.id_groupe == Groupe.id_groupe)                              .filter(MettreEnFavori.id_spectateur == id_spectateur)                              .order_by(Groupe.nom_groupe).all()
-    return render_template("mon_espace.html", title="Mon espace", achats=lesAchats, concerts=lesConcerts,
-                           preferences=lesPreferences, favoris=lesFavoris, date_en_francais=date_en_francais,
+    lesConcerts = Evenement.query.join(PreInscrire, PreInscrire.id_evenement == Evenement.id_evenement).filter(
+        PreInscrire.id_spectateur == id_spectateur).order_by(Evenement.date_heure_debut).all()
+    lesPreferences = PreferenceStyle.query.filter_by(id_spectateur=id_spectateur).order_by(
+        PreferenceStyle.note.desc()).all()
+    lesFavoris = Groupe.query.join(MettreEnFavori, MettreEnFavori.id_groupe == Groupe.id_groupe).filter(
+        MettreEnFavori.id_spectateur == id_spectateur).order_by(Groupe.nom_groupe).all()
+    return render_template("mon_espace.html",
+                           title="Mon espace",
+                           achats=lesAchats,
+                           concerts=lesConcerts,
+                           preferences=lesPreferences,
+                           favoris=lesFavoris,
+                           date_en_francais=date_en_francais,
                            journees=programme_des_favoris(id_spectateur))

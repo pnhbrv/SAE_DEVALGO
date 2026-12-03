@@ -11,6 +11,7 @@ Complexité : le tri est en O(n log n), puis deux boucles imbriquées en O(n²).
 La complexité globale est en O(n²).
 """
 
+
 def vers_minutes(a, b):
     """Calcule la différence en minutes entre deux datetime (a - b)."""
     return (a - b).total_seconds() / 60

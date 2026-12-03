@@ -3,8 +3,8 @@ from scoring import SCORE_NEUTRE, score_concert, score_genre
 
 arbre = creer_arbre()
 
-
 # un seul genre (1.3)
+
 
 def test_preference_directe():
     prefs = {ID["Rock"]: 5}
@@ -13,8 +13,8 @@ def test_preference_directe():
 
 def test_preference_heritee_du_parent():
     prefs = {ID["Rock"]: 5}
-    assert round(score_genre(arbre, prefs, ID["Folk rock"]), 2) == 2.5    # 5 / (1+1)
-    assert round(score_genre(arbre, prefs, ID["Folk punk"]), 2) == 1.67   # 5 / (1+2)
+    assert round(score_genre(arbre, prefs, ID["Folk rock"]), 2) == 2.5  # 5 / (1+1)
+    assert round(score_genre(arbre, prefs, ID["Folk punk"]), 2) == 1.67  # 5 / (1+2)
 
 
 def test_le_rock_sauf_le_garage_rock():
@@ -28,8 +28,8 @@ def test_le_rock_sauf_le_garage_rock():
 def test_la_preference_la_plus_proche_gagne():
     prefs = {ID["Rock"]: -2, ID["Punk rock"]: 4}
     assert score_genre(arbre, prefs, ID["Punk rock"]) == 4
-    assert score_genre(arbre, prefs, ID["Pop punk"]) == 2          # 4 / (1+1)
-    assert score_genre(arbre, prefs, ID["Folk rock"]) is None      # hérite de Rock = -2
+    assert score_genre(arbre, prefs, ID["Pop punk"]) == 2  # 4 / (1+1)
+    assert score_genre(arbre, prefs, ID["Folk rock"]) is None  # hérite de Rock = -2
 
 
 def test_une_preference_negative_ecarte_tout_le_sous_arbre():
@@ -44,8 +44,8 @@ def test_aucune_preference_donne_le_score_neutre():
 
 
 def test_le_score_neutre_est_plus_petit_qu_une_vraie_preference():
-    prefs = {ID["Rock"]: 1}   # la plus petite note positive
-    assert score_genre(arbre, prefs, ID["Folk punk"]) > SCORE_NEUTRE   # 1/3 > 0.05
+    prefs = {ID["Rock"]: 1}  # la plus petite note positive
+    assert score_genre(arbre, prefs, ID["Folk punk"]) > SCORE_NEUTRE  # 1/3 > 0.05
 
 
 def test_un_genre_proche_passe_avant_un_genre_lointain():
@@ -58,6 +58,7 @@ def test_genre_inconnu_donne_le_score_neutre():
 
 
 # plusieurs genres (1.4)
+
 
 def test_un_genre_negatif_ecarte_le_concert():
     prefs = {ID["Rock"]: 5, ID["Garage rock"]: -3}
@@ -79,7 +80,7 @@ def test_tous_les_genres_negatifs():
 
 def test_strategie_max():
     prefs = {ID["Rock"]: 5}
-    genres = [ID["Rock"], ID["Punk rock"]]    # scores 5 et 2.5
+    genres = [ID["Rock"], ID["Punk rock"]]  # scores 5 et 2.5
     assert score_concert(arbre, prefs, genres, "max") == 5
 
 

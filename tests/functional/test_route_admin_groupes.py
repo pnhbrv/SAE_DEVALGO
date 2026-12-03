@@ -7,8 +7,12 @@ from tests.functional import login
 def remplir_base(testapp):
     with testapp.app_context():
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe=hacher("emma")))
-        db.session.add(Spectateur(nom="Festiuto", prenom="Admin", email="admin@mail.com",
-                                  mot_de_passe=hacher("admin"), est_admin=True))
+        db.session.add(
+            Spectateur(nom="Festiuto",
+                       prenom="Admin",
+                       email="admin@mail.com",
+                       mot_de_passe=hacher("admin"),
+                       est_admin=True))
         unStyle = StyleMusical(libelle_style="Rock")
         unStyle.set_id_style(1)
         db.session.add(unStyle)

@@ -31,8 +31,8 @@ def ajouter_hebergement(testapp):
         db.session.add(unHebergement)
         db.session.add(DateNuit(date_nuit=datetime.date(2026, 10, 10)))
         db.session.commit()
-        db.session.add(Loger(id_groupe=1, id_hebergement=1, date_nuit=datetime.date(2026, 10, 10),
-                             nb_places_necessaires=4))
+        db.session.add(
+            Loger(id_groupe=1, id_hebergement=1, date_nuit=datetime.date(2026, 10, 10), nb_places_necessaires=4))
         db.session.commit()
 
 
@@ -95,7 +95,11 @@ def test_insert_hebergement_champs_invalides(client, testapp):
     login(client, "admin@mail.com", "admin", "")
     response = client.post(
         '/admin/hebergement/insert/',
-        data={"nom_hebergement": "", "adresse": "", "capacite_places_par_jour": "0"},
+        data={
+            "nom_hebergement": "",
+            "adresse": "",
+            "capacite_places_par_jour": "0"
+        },
         follow_redirects=True,
     )
     assert response.status_code == 200

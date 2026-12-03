@@ -131,8 +131,13 @@ def concerts_conseilles(id_spectateur):
         concerts = []
         for unEvenement in Evenement.query.filter_by(type_evenement="Concert", est_public=True).all():
             concerts.append(concert_depuis_evenement(unEvenement))
-        selection, score_total = recommander(id_spectateur, arbre_des_styles(), prefs, concerts, cache=cache,
-                                             version_prog=VERSION_PROGRAMMATION, trajets=TEMPS_TRAJET)
+        selection, score_total = recommander(id_spectateur,
+                                             arbre_des_styles(),
+                                             prefs,
+                                             concerts,
+                                             cache=cache,
+                                             version_prog=VERSION_PROGRAMMATION,
+                                             trajets=TEMPS_TRAJET)
 
     evenements = []
     for unConcert in selection:

@@ -141,7 +141,12 @@ def test_selectionner_quantite_via_popup(client, testapp):
 
     ajouter_journees(testapp)
     connecter_spectateur(client, testapp)
-    response = client.post('/billeterie/selection/1/', data={"quantite": "3", "jour": "2026-10-11"}, follow_redirects=True)
+    response = client.post('/billeterie/selection/1/',
+                           data={
+                               "quantite": "3",
+                               "jour": "2026-10-11"
+                           },
+                           follow_redirects=True)
     assert response.status_code == 200
     assert "Quantité sélectionnée pour Pass 1 jour : 3.".encode() in response.data
     assert "Pass sélectionné (x3)".encode() in response.data
@@ -163,8 +168,11 @@ def test_selectionner_quantite_invalide(client, testapp):
 
 def ajouter_pass(testapp):
     with testapp.app_context():
-        db.session.add_all([TypeBillet(libelle="Pass 1 jour", prix=19.99), TypeBillet(libelle="Pass 2 jours", prix=34.99),
-                            TypeBillet(libelle="Pass festival", prix=79.99)])
+        db.session.add_all([
+            TypeBillet(libelle="Pass 1 jour", prix=19.99),
+            TypeBillet(libelle="Pass 2 jours", prix=34.99),
+            TypeBillet(libelle="Pass festival", prix=79.99)
+        ])
         db.session.commit()
 
 
@@ -187,11 +195,21 @@ def test_pass_festival_sans_choix_de_jour(client, testapp):
 
 def test_pass_2_jours_ne_peut_pas_commencer_le_dernier_jour(client, testapp):
     ajouter_pass(testapp)
-    ajouter_journees(testapp, 3)    # 10, 11 et 12 octobre
+    ajouter_journees(testapp, 3)  # 10, 11 et 12 octobre
     connecter_spectateur(client, testapp)
-    response = client.post('/billeterie/selection/2/', data={"quantite": "1", "jour": "2026-10-12"}, follow_redirects=True)
+    response = client.post('/billeterie/selection/2/',
+                           data={
+                               "quantite": "1",
+                               "jour": "2026-10-12"
+                           },
+                           follow_redirects=True)
     assert "Choisissez le jour de votre Pass 2 jours.".encode() in response.data
-    response = client.post('/billeterie/selection/2/', data={"quantite": "1", "jour": "2026-10-11"}, follow_redirects=True)
+    response = client.post('/billeterie/selection/2/',
+                           data={
+                               "quantite": "1",
+                               "jour": "2026-10-11"
+                           },
+                           follow_redirects=True)
     assert "À partir du Dimanche 11 Octobre".encode() in response.data
 
 
@@ -200,5 +218,5 @@ def test_billeterie_propose_les_jours_du_festival(client, testapp):
     ajouter_journees(testapp, 3)
     connecter_spectateur(client, testapp)
     page = client.get('/billeterie/').data
-    assert page.count(b'name="jour"') == 2                 # Pass 1 jour et Pass 2 jours, pas le pass festival
-    assert b'value="2026-10-12"' in page                   # proposé pour le pass 1 jour
+    assert page.count(b'name="jour"') == 2  # Pass 1 jour et Pass 2 jours, pas le pass festival
+    assert b'value="2026-10-12"' in page  # proposé pour le pass 1 jour

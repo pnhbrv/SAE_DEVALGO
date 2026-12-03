@@ -33,8 +33,8 @@ def test_par_artiste(client, donnees):
 
 
 def test_par_style(client, donnees):
-    assert b"Migos" in client.get('/programmation/?vue=style&choix=3').data       # HipHop
-    assert b"Migos" not in client.get('/programmation/?vue=style&choix=1').data   # Rock
+    assert b"Migos" in client.get('/programmation/?vue=style&choix=3').data  # HipHop
+    assert b"Migos" not in client.get('/programmation/?vue=style&choix=1').data  # Rock
     assert client.get('/programmation/?vue=style').status_code == 200
 
 
@@ -100,7 +100,8 @@ def acheter_et_s_inscrire(client, testapp, libelle, jour_choisi, id_evenement):
 
 def test_billet_du_13_ne_permet_pas_de_s_inscrire_le_12(client, testapp, donnees):
     from datetime import date
-    reponse, nb = acheter_et_s_inscrire(client, testapp, "Pass 1 jour", date(2026, 10, 13), 13)   # l'événement 13 est le 12/10
+    reponse, nb = acheter_et_s_inscrire(client, testapp, "Pass 1 jour", date(2026, 10, 13),
+                                        13)  # l'événement 13 est le 12/10
     assert nb == 0 and b"aucun billet" in reponse.data
 
 
@@ -112,7 +113,7 @@ def test_billet_du_jour_permet_de_s_inscrire(client, testapp, donnees):
 
 def test_pass_2_jours_couvre_le_jour_choisi_et_le_suivant(client, testapp, donnees):
     from datetime import date
-    _, nb = acheter_et_s_inscrire(client, testapp, "Pass 2 jours", date(2026, 10, 11), 13)         # 11 et 12 octobre
+    _, nb = acheter_et_s_inscrire(client, testapp, "Pass 2 jours", date(2026, 10, 11), 13)  # 11 et 12 octobre
     assert nb == 1
 
 
@@ -126,10 +127,21 @@ def test_groupe_sans_photo_n_affiche_pas_d_image_cassee(client, testapp):
     from monApp.app import db
     from monApp.models import Evenement, Groupe, Journee, Lieu, Participer
     with testapp.app_context():
-        db.session.add_all([Journee(date(2026, 10, 10), time(14), time(4)), Lieu("Salle", "Orléans", 100), Groupe(nom_groupe="Sans Photo")])
+        db.session.add_all([
+            Journee(date(2026, 10, 10), time(14), time(4)),
+            Lieu("Salle", "Orléans", 100),
+            Groupe(nom_groupe="Sans Photo")
+        ])
         db.session.commit()
-        db.session.add(Evenement("Concert", "Concert", datetime(2026, 10, 10, 20), 60, est_gratuit=True, est_public=True,
-                                 date_jour=date(2026, 10, 10), id_lieu=1))
+        db.session.add(
+            Evenement("Concert",
+                      "Concert",
+                      datetime(2026, 10, 10, 20),
+                      60,
+                      est_gratuit=True,
+                      est_public=True,
+                      date_jour=date(2026, 10, 10),
+                      id_lieu=1))
         db.session.commit()
         db.session.add(Participer(id_groupe=1, id_evenement=1))
         db.session.commit()

@@ -25,15 +25,15 @@ def preferences(notes_par_nom):
 
 
 # les profils de la base
-EMMA = preferences({"Rock": 5, "Garage rock": -3, "Hip-hop": 2})   # le rock sauf le garage rock
-LOUIS = preferences({"Électro": 4, "Techno": -4})                  # l'électro mais pas la techno
-CHLOE = preferences({"Hip-hop": 5, "Pop": -2})                     # le hip-hop mais pas la pop
-THOMAS = preferences({"Punk rock": 5})                             # seulement le punk rock
+EMMA = preferences({"Rock": 5, "Garage rock": -3, "Hip-hop": 2})  # le rock sauf le garage rock
+LOUIS = preferences({"Électro": 4, "Techno": -4})  # l'électro mais pas la techno
+CHLOE = preferences({"Hip-hop": 5, "Pop": -2})  # le hip-hop mais pas la pop
+THOMAS = preferences({"Punk rock": 5})  # seulement le punk rock
 
 # cas limites
 SANS_PREFERENCE = {}
-FAN_DE_TOUT = {}    # +5 sur chacun des 13 genres
-REFUSE_TOUT = {}    # -1 sur chacun des 13 genres
+FAN_DE_TOUT = {}  # +5 sur chacun des 13 genres
+REFUSE_TOUT = {}  # -1 sur chacun des 13 genres
 for id_style, nom, parent in LIGNES:
     if parent is None:
         FAN_DE_TOUT[id_style] = 5

@@ -11,8 +11,10 @@ from monApp.artiste.routes import styles_avec_sous_genres
 from monApp.programmation.forms import FormInscription
 
 JOURS = ["Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi", "Dimanche"]
-MOIS = ["Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août",
-        "Septembre", "Octobre", "Novembre", "Décembre"]
+MOIS = [
+    "Janvier", "Février", "Mars", "Avril", "Mai", "Juin", "Juillet", "Août", "Septembre", "Octobre", "Novembre",
+    "Décembre"
+]
 
 
 def date_en_francais(une_date):
@@ -69,8 +71,13 @@ def getProgrammation():
             if unEvenement.date_jour.isoformat() == choix:
                 lesEvenements.append(unEvenement)
 
-    return render_template("programmation.html", title="Programmation", vue=vue, choix=choix, options=options,
-                           evenements=evenements_publics(lesEvenements), date_en_francais=date_en_francais,
+    return render_template("programmation.html",
+                           title="Programmation",
+                           vue=vue,
+                           choix=choix,
+                           options=options,
+                           evenements=evenements_publics(lesEvenements),
+                           date_en_francais=date_en_francais,
                            inscriptionForm=FormInscription())
 
 
@@ -86,7 +93,8 @@ def verifier_pre_inscription(unSpectateur, unEvenement):
         # un billet acheté pour un jour précis ne donne accès qu'à ses jours
         # shortcut: un achat sans jour (pass festival, ancien achat) donne accès à toute la période, à resserrer si on migre les anciens achats
         if unAchat.date_jour_choisi is not None:
-            dernier = unAchat.date_jour_choisi + datetime.timedelta(days=JOURS_PAR_PASS.get(unAchat.type_billet.libelle, 1) - 1)
+            dernier = unAchat.date_jour_choisi + datetime.timedelta(
+                days=JOURS_PAR_PASS.get(unAchat.type_billet.libelle, 1) - 1)
             if not unAchat.date_jour_choisi <= unEvenement.date_jour <= dernier:
                 continue
         if DonnerAcces.query.filter_by(id_type_billet=unAchat.id_type_billet,
@@ -111,7 +119,7 @@ def verifier_pre_inscription(unSpectateur, unEvenement):
     return None
 
 
-@programmation_bp.route('/inscription/insert/', methods=("POST",))
+@programmation_bp.route('/inscription/insert/', methods=("POST", ))
 @login_required
 def insertInscription():
     # [Source : TP 5 — vue POST ; TP 6 — login_required ; Festival.pdf §1 — pré-inscription]

@@ -12,6 +12,7 @@ def jour_valide(libelle, jour):
     # le jour choisi et les suivants compris dans le pass doivent être des journées du festival
     return all(db.session.get(Journee, jour + timedelta(days=i)) for i in range(JOURS_PAR_PASS[libelle]))
 
+
 # Descriptions associées aux formules de billets selon la maquette
 DESCRIPTIONS_BILLETS = {
     "Pass 1 jour": "Accès aux concerts du jour sélectionné",
@@ -73,8 +74,7 @@ def billeterie():
 
     billets_disponibles = {billet["id_type_billet"] for billet in billets}
     billets_selectionnes = [
-        id_billet for id_billet in session.get("selected_ticket_ids", [])
-        if id_billet in billets_disponibles
+        id_billet for id_billet in session.get("selected_ticket_ids", []) if id_billet in billets_disponibles
     ]
     session["selected_ticket_ids"] = billets_selectionnes
     jours_choisis = session.get("selected_ticket_days", {})
@@ -89,9 +89,15 @@ def billeterie():
         billets=billets,
         billets_selectionnes=billets_selectionnes,
         quantites_billets=quantites_billets,
-        jours_possibles={libelle: lesJournees[:len(lesJournees) - nb + 1] for libelle, nb in JOURS_PAR_PASS.items()},
+        jours_possibles={
+            libelle: lesJournees[:len(lesJournees) - nb + 1]
+            for libelle, nb in JOURS_PAR_PASS.items()
+        },
         jours_choisis=jours_choisis,
-        jours_libelles={id_billet: date_en_francais(date.fromisoformat(jour)) for id_billet, jour in jours_choisis.items()},
+        jours_libelles={
+            id_billet: date_en_francais(date.fromisoformat(jour))
+            for id_billet, jour in jours_choisis.items()
+        },
         jours_par_pass=JOURS_PAR_PASS,
         date_en_francais=date_en_francais,
     )
@@ -108,12 +114,10 @@ def selectionner(id_type_billet):
 
     types = TypeBillet.query.all()
     if types:
-        billet = next((type_billet for type_billet in types
-                       if type_billet.id_type_billet == id_type_billet), None)
+        billet = next((type_billet for type_billet in types if type_billet.id_type_billet == id_type_billet), None)
         nom_billet = billet.libelle if billet else None
     else:
-        billet = next((formule for formule in FORMULES_DEFAUT
-                       if formule["id_type_billet"] == id_type_billet), None)
+        billet = next((formule for formule in FORMULES_DEFAUT if formule["id_type_billet"] == id_type_billet), None)
         nom_billet = billet["libelle"] if billet else None
 
     if nom_billet is None:

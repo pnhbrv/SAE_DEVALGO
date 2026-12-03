@@ -7,8 +7,7 @@ from monApp.admin.forms import (FormAjoutBillet, FormEvenement, FormGroupe, Form
                                 FormSupprBillet)
 from monApp.app import db
 from monApp.models import (Acheter, AvoirStyle, DateAchat, DateNuit, Composer, EstSimilaire, Evenement, Groupe,
-                           Hebergement, Journee, Loger, MettreEnFavori, Participer, PreInscrire, Spectateur,
-                           TypeBillet)
+                           Hebergement, Journee, Loger, MettreEnFavori, Participer, PreInscrire, Spectateur, TypeBillet)
 
 from monApp.recommandation import cache
 
@@ -27,8 +26,12 @@ def tableauDeBord():
     nbEvenements = Evenement.query.count()
     nbSpectateurs = Spectateur.query.filter_by(est_admin=False).count()
     nbBillets = Acheter.query.count()
-    return render_template("tableau_de_bord.html", title="Espace Administrateur", nbGroupes=nbGroupes,
-                           nbEvenements=nbEvenements, nbSpectateurs=nbSpectateurs, nbBillets=nbBillets)
+    return render_template("tableau_de_bord.html",
+                           title="Espace Administrateur",
+                           nbGroupes=nbGroupes,
+                           nbEvenements=nbEvenements,
+                           nbSpectateurs=nbSpectateurs,
+                           nbBillets=nbBillets)
 
 
 @admin_bp.route('/admin/billets/')
@@ -36,14 +39,17 @@ def tableauDeBord():
 def getStatsBillets():
     verifier_admin()
     # un type de billet sans vente apparaît quand même, avec 0 vendu (jointure externe)
-    lesStats = (db.session.query(TypeBillet, func.count(Acheter.id_spectateur))
-                .outerjoin(Acheter, Acheter.id_type_billet == TypeBillet.id_type_billet)
-                .group_by(TypeBillet.id_type_billet).order_by(TypeBillet.prix).all())
+    lesStats = (db.session.query(TypeBillet, func.count(Acheter.id_spectateur)).outerjoin(
+        Acheter, Acheter.id_type_billet == TypeBillet.id_type_billet).group_by(TypeBillet.id_type_billet).order_by(
+            TypeBillet.prix).all())
     lesLignes = [(unType, nb, unType.prix * nb) for unType, nb in lesStats]
     totalVendus = sum(nb for _, nb, _ in lesLignes)
     totalRecettes = sum(recette for _, _, recette in lesLignes)
-    return render_template("billets_stats.html", title="Statistiques des billets", lignes=lesLignes,
-                           totalVendus=totalVendus, totalRecettes=totalRecettes)
+    return render_template("billets_stats.html",
+                           title="Statistiques des billets",
+                           lignes=lesLignes,
+                           totalVendus=totalVendus,
+                           totalRecettes=totalRecettes)
 
 
 @admin_bp.route('/admin/billets/spectateurs/')
@@ -54,11 +60,12 @@ def rechercherSpectateurs():
     lesSpectateurs = []
     if recherche:
         motif = '%' + recherche + '%'
-        lesSpectateurs = (Spectateur.query.filter_by(est_admin=False)
-                          .filter(or_(Spectateur.nom.ilike(motif), Spectateur.prenom.ilike(motif),
-                                      Spectateur.email.ilike(motif)))
-                          .order_by(Spectateur.nom, Spectateur.prenom).all())
-    return render_template("billets_spectateurs.html", title="Billets par spectateur", recherche=recherche,
+        lesSpectateurs = (Spectateur.query.filter_by(est_admin=False).filter(
+            or_(Spectateur.nom.ilike(motif), Spectateur.prenom.ilike(motif),
+                Spectateur.email.ilike(motif))).order_by(Spectateur.nom, Spectateur.prenom).all())
+    return render_template("billets_spectateurs.html",
+                           title="Billets par spectateur",
+                           recherche=recherche,
                            spectateurs=lesSpectateurs)
 
 
@@ -75,12 +82,15 @@ def getBilletsSpectateur(idS):
     verifier_admin()
     unSpectateur = charger_spectateur(idS)
     lesAchats = unSpectateur.achats.order_by(Acheter.date_achat).all()
-    return render_template("billets_spectateur.html", title="Billets de " + unSpectateur.prenom,
-                           spectateur=unSpectateur, achats=lesAchats, ajoutForm=FormAjoutBillet(),
+    return render_template("billets_spectateur.html",
+                           title="Billets de " + unSpectateur.prenom,
+                           spectateur=unSpectateur,
+                           achats=lesAchats,
+                           ajoutForm=FormAjoutBillet(),
                            supprForm=FormSupprBillet())
 
 
-@admin_bp.route('/admin/billets/spectateurs/<int:idS>/ajouter/', methods=("POST",))
+@admin_bp.route('/admin/billets/spectateurs/<int:idS>/ajouter/', methods=("POST", ))
 @login_required
 def ajouterBillet(idS):
     verifier_admin()
@@ -92,8 +102,8 @@ def ajouterBillet(idS):
         while db.session.get(DateAchat, dateAchat) is not None:
             dateAchat += timedelta(seconds=1)
         db.session.add(DateAchat(date_achat=dateAchat))
-        db.session.add(Acheter(id_spectateur=idS, id_type_billet=unForm.type_billet.data.id_type_billet,
-                               date_achat=dateAchat))
+        db.session.add(
+            Acheter(id_spectateur=idS, id_type_billet=unForm.type_billet.data.id_type_billet, date_achat=dateAchat))
         db.session.commit()
         flash("Le billet " + unForm.type_billet.data.libelle + " a été ajouté.", "succes")
     else:
@@ -101,7 +111,7 @@ def ajouterBillet(idS):
     return redirect(url_for('admin.getBilletsSpectateur', idS=idS))
 
 
-@admin_bp.route('/admin/billets/spectateurs/<int:idS>/supprimer/', methods=("POST",))
+@admin_bp.route('/admin/billets/spectateurs/<int:idS>/supprimer/', methods=("POST", ))
 @login_required
 def supprimerBillet(idS):
     verifier_admin()
@@ -137,7 +147,7 @@ def createGroupe():
     return render_template("groupe_create.html", title="Ajouter un groupe", createForm=unForm)
 
 
-@admin_bp.route('/admin/groupe/insert/', methods=("POST",))
+@admin_bp.route('/admin/groupe/insert/', methods=("POST", ))
 @login_required
 def insertGroupe():
     verifier_admin()
@@ -150,11 +160,13 @@ def insertGroupe():
         if arrivee is not None and depart is not None and depart < arrivee:
             unForm.date_heure_depart.errors.append("Le départ doit être après l'arrivée.")
             return render_template("groupe_create.html", title="Ajouter un groupe", createForm=unForm)
-        insertedGroupe = Groupe(nom_groupe=unForm.nom_groupe.data, description=unForm.description.data,
+        insertedGroupe = Groupe(nom_groupe=unForm.nom_groupe.data,
+                                description=unForm.description.data,
                                 liens_photos=unForm.liens_photos.data,
                                 liens_reseaux_sociaux=unForm.liens_reseaux_sociaux.data,
                                 liens_videos=unForm.liens_videos.data,
-                                date_heure_arrivee=arrivee, date_heure_depart=depart)
+                                date_heure_arrivee=arrivee,
+                                date_heure_depart=depart)
         db.session.add(insertedGroupe)
         db.session.commit()
         #le style est enregistré dans AVOIR_STYLE, une fois que le groupe a son identifiant
@@ -173,15 +185,18 @@ def updateGroupe(idG):
     unGroupe = db.session.get(Groupe, idG)
     if unGroupe is None:
         abort(404)
-    unForm = FormGroupe(id_groupe=unGroupe.id_groupe, nom_groupe=unGroupe.nom_groupe,
-                        description=unGroupe.description, liens_photos=unGroupe.liens_photos,
-                        liens_reseaux_sociaux=unGroupe.liens_reseaux_sociaux, liens_videos=unGroupe.liens_videos,
-                        date_heure_arrivee=unGroupe.date_heure_arrivee, date_heure_depart=unGroupe.date_heure_depart)
-    return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=unGroupe,
-                           updateForm=unForm)
+    unForm = FormGroupe(id_groupe=unGroupe.id_groupe,
+                        nom_groupe=unGroupe.nom_groupe,
+                        description=unGroupe.description,
+                        liens_photos=unGroupe.liens_photos,
+                        liens_reseaux_sociaux=unGroupe.liens_reseaux_sociaux,
+                        liens_videos=unGroupe.liens_videos,
+                        date_heure_arrivee=unGroupe.date_heure_arrivee,
+                        date_heure_depart=unGroupe.date_heure_depart)
+    return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=unGroupe, updateForm=unForm)
 
 
-@admin_bp.route('/admin/groupe/save/', methods=("POST",))
+@admin_bp.route('/admin/groupe/save/', methods=("POST", ))
 @login_required
 def saveGroupe():
     verifier_admin()
@@ -198,7 +213,9 @@ def saveGroupe():
         #le groupe ne peut pas repartir avant d'être arrivé
         if arrivee is not None and depart is not None and depart < arrivee:
             unForm.date_heure_depart.errors.append("Le départ doit être après l'arrivée.")
-            return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=updatedGroupe,
+            return render_template("groupe_update.html",
+                                   title="Modifier un groupe",
+                                   selectedGroupe=updatedGroupe,
                                    updateForm=unForm)
         updatedGroupe.nom_groupe = unForm.nom_groupe.data
         updatedGroupe.description = unForm.description.data
@@ -216,7 +233,9 @@ def saveGroupe():
         cache.invalider()
         flash("Le groupe " + updatedGroupe.nom_groupe + " a été modifié.", "succes")
         return redirect(url_for('admin.getGroupes'))
-    return render_template("groupe_update.html", title="Modifier un groupe", selectedGroupe=updatedGroupe,
+    return render_template("groupe_update.html",
+                           title="Modifier un groupe",
+                           selectedGroupe=updatedGroupe,
                            updateForm=unForm)
 
 
@@ -228,11 +247,13 @@ def deleteGroupe(idG):
     if unGroupe is None:
         abort(404)
     unForm = FormGroupe(id_groupe=unGroupe.id_groupe, nom_groupe=unGroupe.nom_groupe)
-    return render_template("groupe_delete.html", title="Supprimer un groupe", selectedGroupe=unGroupe,
+    return render_template("groupe_delete.html",
+                           title="Supprimer un groupe",
+                           selectedGroupe=unGroupe,
                            deleteForm=unForm)
 
 
-@admin_bp.route('/admin/groupe/erase/', methods=("POST",))
+@admin_bp.route('/admin/groupe/erase/', methods=("POST", ))
 @login_required
 def eraseGroupe():
     verifier_admin()
@@ -273,7 +294,7 @@ def createHebergement():
     return render_template("hebergement_create.html", title="Ajouter un hébergement", createForm=unForm)
 
 
-@admin_bp.route('/admin/hebergement/insert/', methods=("POST",))
+@admin_bp.route('/admin/hebergement/insert/', methods=("POST", ))
 @login_required
 def insertHebergement():
     verifier_admin()
@@ -298,13 +319,14 @@ def deleteHebergement(idH):
     unHebergement = db.session.get(Hebergement, idH)
     if unHebergement is None:
         abort(404)
-    unForm = FormHebergement(id_hebergement=unHebergement.id_hebergement,
-                             nom_hebergement=unHebergement.nom_hebergement)
-    return render_template("hebergement_delete.html", title="Supprimer un hébergement",
-                           selectedHebergement=unHebergement, deleteForm=unForm)
+    unForm = FormHebergement(id_hebergement=unHebergement.id_hebergement, nom_hebergement=unHebergement.nom_hebergement)
+    return render_template("hebergement_delete.html",
+                           title="Supprimer un hébergement",
+                           selectedHebergement=unHebergement,
+                           deleteForm=unForm)
 
 
-@admin_bp.route('/admin/hebergement/erase/', methods=("POST",))
+@admin_bp.route('/admin/hebergement/erase/', methods=("POST", ))
 @login_required
 def eraseHebergement():
     verifier_admin()
@@ -344,11 +366,14 @@ def createLogement(idH):
     if unHebergement is None:
         abort(404)
     unForm = FormLogement(id_hebergement=unHebergement.id_hebergement)
-    return render_template("logement_create.html", title="Attribuer un hébergement",
-                           selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
+    return render_template("logement_create.html",
+                           title="Attribuer un hébergement",
+                           selectedHebergement=unHebergement,
+                           createForm=unForm,
+                           nuits=remplissage(idH))
 
 
-@admin_bp.route('/admin/logement/insert/', methods=("POST",))
+@admin_bp.route('/admin/logement/insert/', methods=("POST", ))
 @login_required
 def insertLogement():
     verifier_admin()
@@ -366,27 +391,39 @@ def insertLogement():
         #le groupe ne peut pas être logé deux fois au même endroit la même nuit
         if db.session.get(Loger, (unGroupe.id_groupe, idH, nuit)) is not None:
             unForm.groupe.errors.append("Ce groupe est déjà logé ici cette nuit-là.")
-            return render_template("logement_create.html", title="Attribuer un hébergement",
-                                   selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
+            return render_template("logement_create.html",
+                                   title="Attribuer un hébergement",
+                                   selectedHebergement=unHebergement,
+                                   createForm=unForm,
+                                   nuits=remplissage(idH))
         #on ne dépasse pas le nombre de places de l'hébergement pour cette nuit
         placesLibres = unHebergement.capacite_places_par_jour - places_occupees(idH, nuit)
         if places > placesLibres:
             unForm.nb_places_necessaires.errors.append("Il ne reste que " + str(placesLibres) +
                                                        " place(s) libre(s) cette nuit-là.")
-            return render_template("logement_create.html", title="Attribuer un hébergement",
-                                   selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
+            return render_template("logement_create.html",
+                                   title="Attribuer un hébergement",
+                                   selectedHebergement=unHebergement,
+                                   createForm=unForm,
+                                   nuits=remplissage(idH))
         #la nuit doit exister dans DATE_NUIT pour respecter la clé étrangère
         if db.session.get(DateNuit, nuit) is None:
             db.session.add(DateNuit(date_nuit=nuit))
-        insertedLogement = Loger(id_groupe=unGroupe.id_groupe, id_hebergement=idH, date_nuit=nuit,
+        insertedLogement = Loger(id_groupe=unGroupe.id_groupe,
+                                 id_hebergement=idH,
+                                 date_nuit=nuit,
                                  nb_places_necessaires=places)
         db.session.add(insertedLogement)
         db.session.commit()
-        flash("Le groupe " + unGroupe.nom_groupe + " est logé à " + unHebergement.nom_hebergement +
-              " la nuit du " + nuit.strftime('%d/%m/%Y') + ".", "succes")
+        flash(
+            "Le groupe " + unGroupe.nom_groupe + " est logé à " + unHebergement.nom_hebergement + " la nuit du " +
+            nuit.strftime('%d/%m/%Y') + ".", "succes")
         return redirect(url_for('admin.getHebergements'))
-    return render_template("logement_create.html", title="Attribuer un hébergement",
-                           selectedHebergement=unHebergement, createForm=unForm, nuits=remplissage(idH))
+    return render_template("logement_create.html",
+                           title="Attribuer un hébergement",
+                           selectedHebergement=unHebergement,
+                           createForm=unForm,
+                           nuits=remplissage(idH))
 
 
 def journee_de(debut):
@@ -396,8 +433,8 @@ def journee_de(debut):
     if debut.time() < time(4, 0):
         date_jour = date_jour - timedelta(days=1)
     if db.session.get(Journee, date_jour) is None:
-        db.session.add(Journee(date_jour=date_jour, heure_debut_officielle=time(14, 0),
-                               heure_fin_officielle=time(4, 0)))
+        db.session.add(Journee(date_jour=date_jour, heure_debut_officielle=time(14, 0), heure_fin_officielle=time(4,
+                                                                                                                  0)))
         db.session.commit()
     return date_jour
 
@@ -434,9 +471,8 @@ def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
         if idE is not None and unExistant.id_evenement == idE:
             continue
         existant_debut = unExistant.date_heure_debut - timedelta(minutes=unExistant.temps_montage or 0)
-        existant_fin = unExistant.date_heure_debut + timedelta(
-            minutes=unExistant.duree + (unExistant.temps_demontage or 0)
-        )
+        existant_fin = unExistant.date_heure_debut + timedelta(minutes=unExistant.duree +
+                                                               (unExistant.temps_demontage or 0))
         if debut_occ < existant_fin and fin_occ > existant_debut:
             unForm.lieu.errors.append("Un autre événement occupe déjà ce lieu sur ce créneau.")
             valide = False
@@ -449,13 +485,11 @@ def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
         # 2. Le groupe doit être arrivé avant le début et repartir après la fin
         if unGroupe.date_heure_arrivee is not None and unGroupe.date_heure_arrivee > debut:
             unForm.date_heure_debut.errors.append(
-                f"Le groupe {unGroupe.nom_groupe} n'est pas encore arrivé à cette heure."
-            )
+                f"Le groupe {unGroupe.nom_groupe} n'est pas encore arrivé à cette heure.")
             valide = False
         if unGroupe.date_heure_depart is not None and unGroupe.date_heure_depart < fin_concert:
             unForm.date_heure_debut.errors.append(
-                f"Le groupe {unGroupe.nom_groupe} repart avant la fin de l'événement."
-            )
+                f"Le groupe {unGroupe.nom_groupe} repart avant la fin de l'événement.")
             valide = False
 
         # 3. Assez de temps entre deux concerts d'un même groupe (démontage + montage compris)
@@ -464,26 +498,22 @@ def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
                 continue
             existant = unePart.evenement
             if existant.date_heure_debut <= debut:
-                fin_repos = existant.date_heure_debut + timedelta(
-                    minutes=existant.duree + (existant.temps_demontage or 0) + montage
-                )
+                fin_repos = existant.date_heure_debut + timedelta(minutes=existant.duree +
+                                                                  (existant.temps_demontage or 0) + montage)
                 conflit = fin_repos > debut
             else:
-                fin_repos = debut + timedelta(
-                    minutes=duree + demontage + (existant.temps_montage or 0)
-                )
+                fin_repos = debut + timedelta(minutes=duree + demontage + (existant.temps_montage or 0))
                 conflit = fin_repos > existant.date_heure_debut
             if conflit:
                 unForm.date_heure_debut.errors.append(
-                    f"Le groupe {unGroupe.nom_groupe} n'a pas assez de temps entre deux événements."
-                )
+                    f"Le groupe {unGroupe.nom_groupe} n'a pas assez de temps entre deux événements.")
                 valide = False
                 break
 
     return valide
 
 
-@admin_bp.route('/admin/evenement/insert/', methods=("POST",))
+@admin_bp.route('/admin/evenement/insert/', methods=("POST", ))
 @login_required
 def insertEvenement():
     verifier_admin()
@@ -510,8 +540,8 @@ def insertEvenement():
         db.session.commit()
 
         if unForm.groupe.data is not None:
-            db.session.add(Participer(id_groupe=unForm.groupe.data.id_groupe,
-                                      id_evenement=insertedEvenement.id_evenement))
+            db.session.add(
+                Participer(id_groupe=unForm.groupe.data.id_groupe, id_evenement=insertedEvenement.id_evenement))
             db.session.commit()
         #la programmation a changé : les recommandations déjà calculées ne sont plus à jour
         cache.invalider()
@@ -534,15 +564,23 @@ def updateEvenement(idE):
     public = '0'
     if unEvenement.est_public:
         public = '1'
-    unForm = FormEvenement(id_evenement=unEvenement.id_evenement, titre=unEvenement.titre,
-                           type_evenement=unEvenement.type_evenement, date_heure_debut=unEvenement.date_heure_debut,
-                           duree=unEvenement.duree, lieu=unEvenement.lieu, est_gratuit=gratuit, est_public=public,
-                           temps_montage=unEvenement.temps_montage, temps_demontage=unEvenement.temps_demontage)
-    return render_template("evenement_update.html", title="Modifier un événement", selectedEvenement=unEvenement,
+    unForm = FormEvenement(id_evenement=unEvenement.id_evenement,
+                           titre=unEvenement.titre,
+                           type_evenement=unEvenement.type_evenement,
+                           date_heure_debut=unEvenement.date_heure_debut,
+                           duree=unEvenement.duree,
+                           lieu=unEvenement.lieu,
+                           est_gratuit=gratuit,
+                           est_public=public,
+                           temps_montage=unEvenement.temps_montage,
+                           temps_demontage=unEvenement.temps_demontage)
+    return render_template("evenement_update.html",
+                           title="Modifier un événement",
+                           selectedEvenement=unEvenement,
                            updateForm=unForm)
 
 
-@admin_bp.route('/admin/evenement/save/', methods=("POST",))
+@admin_bp.route('/admin/evenement/save/', methods=("POST", ))
 @login_required
 def saveEvenement():
     verifier_admin()
@@ -556,8 +594,10 @@ def saveEvenement():
     if unForm.validate_on_submit():
         groupes_actuels = [p.groupe for p in updatedEvenement.participations.all()]
         if not verifier_programmation_evenement(unForm, idE=idE, groupes_existants=groupes_actuels):
-            return render_template("evenement_update.html", title="Modifier un événement",
-                                   selectedEvenement=updatedEvenement, updateForm=unForm)
+            return render_template("evenement_update.html",
+                                   title="Modifier un événement",
+                                   selectedEvenement=updatedEvenement,
+                                   updateForm=unForm)
         updatedEvenement.titre = unForm.titre.data
         updatedEvenement.type_evenement = unForm.type_evenement.data
         updatedEvenement.date_heure_debut = unForm.date_heure_debut.data
@@ -577,7 +617,9 @@ def saveEvenement():
         cache.invalider()
         flash("L'événement " + updatedEvenement.titre + " a été modifié.", "succes")
         return redirect(url_for('admin.getEvenements'))
-    return render_template("evenement_update.html", title="Modifier un événement", selectedEvenement=updatedEvenement,
+    return render_template("evenement_update.html",
+                           title="Modifier un événement",
+                           selectedEvenement=updatedEvenement,
                            updateForm=unForm)
 
 
@@ -589,11 +631,13 @@ def deleteEvenement(idE):
     if unEvenement is None:
         abort(404)
     unForm = FormEvenement(id_evenement=unEvenement.id_evenement, titre=unEvenement.titre)
-    return render_template("evenement_delete.html", title="Supprimer un événement",
-                           selectedEvenement=unEvenement, deleteForm=unForm)
+    return render_template("evenement_delete.html",
+                           title="Supprimer un événement",
+                           selectedEvenement=unEvenement,
+                           deleteForm=unForm)
 
 
-@admin_bp.route('/admin/evenement/erase/', methods=("POST",))
+@admin_bp.route('/admin/evenement/erase/', methods=("POST", ))
 @login_required
 def eraseEvenement():
     verifier_admin()
@@ -616,11 +660,10 @@ def eraseEvenement():
 @login_required
 def getPreinscriptions():
     verifier_admin()
-    lesPreinscriptions = (PreInscrire.query
-                          .join(Evenement, PreInscrire.id_evenement == Evenement.id_evenement)
-                          .join(Spectateur, PreInscrire.id_spectateur == Spectateur.id_spectateur)
-                          .order_by(Evenement.date_heure_debut, Spectateur.nom, Spectateur.prenom)
-                          .all())
-    return render_template("preinscriptions_list.html", title="Liste des pré-inscrits",
+    lesPreinscriptions = (PreInscrire.query.join(Evenement, PreInscrire.id_evenement == Evenement.id_evenement).join(
+        Spectateur,
+        PreInscrire.id_spectateur == Spectateur.id_spectateur).order_by(Evenement.date_heure_debut, Spectateur.nom,
+                                                                        Spectateur.prenom).all())
+    return render_template("preinscriptions_list.html",
+                           title="Liste des pré-inscrits",
                            preinscriptions=lesPreinscriptions)
-

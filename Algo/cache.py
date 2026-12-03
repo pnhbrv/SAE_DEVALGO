@@ -9,6 +9,7 @@ from scoring import score_concert
 
 
 class CacheRecommandations:
+
     def __init__(self):
         # id_spectateur -> dict avec :
         #   version_prog : version de la programmation lors du calcul
@@ -61,9 +62,16 @@ class CacheRecommandations:
             del self.entrees[id_spectateur]
 
 
-def recommander(id_spectateur, arbre, prefs, tous_les_concerts,
-                cache=None, version_prog=1, date_prefs=None, trajets=None,
-                strategie="max", ecarter_si_negatif=True):
+def recommander(id_spectateur,
+                arbre,
+                prefs,
+                tous_les_concerts,
+                cache=None,
+                version_prog=1,
+                date_prefs=None,
+                trajets=None,
+                strategie="max",
+                ecarter_si_negatif=True):
     """Fonction principale de recommandation pour un festivalier.
 
     1. Regarde d'abord dans le cache
@@ -80,9 +88,7 @@ def recommander(id_spectateur, arbre, prefs, tous_les_concerts,
     # 2. calcul des scores pour ce festivalier
     candidats = []
     for c in tous_les_concerts:
-        score = score_concert(arbre, prefs, c.genres,
-                              strategie=strategie,
-                              ecarter_si_negatif=ecarter_si_negatif)
+        score = score_concert(arbre, prefs, c.genres, strategie=strategie, ecarter_si_negatif=ecarter_si_negatif)
         if score is not None and score > 0:
             # copie légère du concert avec le score calculé pour ce spectateur
             candidat = Concert(c.id, c.debut, c.fin, c.genres, score=score, lieu=c.lieu)

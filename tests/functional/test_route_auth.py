@@ -54,8 +54,14 @@ def test_inscription_get(client):
 
 
 def test_inscription_post(client, testapp):
-    response = client.post('/inscription/', data={"nom": "Faure", "prenom": "Louis", "email": "louis@mail.com",
-                                                   "mot_de_passe": "louis"}, follow_redirects=True)
+    response = client.post('/inscription/',
+                           data={
+                               "nom": "Faure",
+                               "prenom": "Louis",
+                               "email": "louis@mail.com",
+                               "mot_de_passe": "louis"
+                           },
+                           follow_redirects=True)
     assert response.request.path == "/connexion/"
     with testapp.app_context():
         unSpectateur = Spectateur.query.filter_by(email="louis@mail.com").first()
@@ -66,8 +72,13 @@ def test_inscription_post(client, testapp):
 
 def test_inscription_email_existant(client, testapp):
     ajouter_comptes(testapp)
-    response = client.post('/inscription/', data={"nom": "X", "prenom": "Y", "email": "emma@mail.com",
-                                                   "mot_de_passe": "z"})
+    response = client.post('/inscription/',
+                           data={
+                               "nom": "X",
+                               "prenom": "Y",
+                               "email": "emma@mail.com",
+                               "mot_de_passe": "z"
+                           })
     assert response.status_code == 200
     assert "Ce mail est déjà utilisé.".encode() in response.data
 

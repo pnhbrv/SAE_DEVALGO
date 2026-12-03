@@ -22,13 +22,13 @@ def liste_ids(selection):
         ids.append(concert.id)
     return ids
 
+
 # programmation d'essai
 CONCERTS = [
     Concert(id=1, debut=datetime(2026, 7, 10, 16, 0), fin=datetime(2026, 7, 10, 17, 30), genres=[ID["Rock"]]),
     Concert(id=2, debut=datetime(2026, 7, 10, 17, 0), fin=datetime(2026, 7, 10, 18, 30), genres=[ID["Hip-hop"]]),
     Concert(id=3, debut=datetime(2026, 7, 10, 19, 0), fin=datetime(2026, 7, 10, 20, 30), genres=[ID["Techno"]]),
 ]
-
 
 
 def test_le_cache_renvoie_directement_sans_recalculer():
@@ -131,9 +131,7 @@ def test_le_cache_evite_vraiment_le_recalcul():
 
 def test_cache_avec_resultat_vide():
     cache = CacheRecommandations()
-    res, score = recommander(
-        1, arbre, PROFIL_REFUSE_TOUT, PROGRAMMATION_JOURNEE, cache=cache, version_prog=1
-    )
+    res, score = recommander(1, arbre, PROFIL_REFUSE_TOUT, PROGRAMMATION_JOURNEE, cache=cache, version_prog=1)
     assert res == []
     assert score == 0.0
     assert cache.est_valide(1, version_prog_actuelle=1) is True
@@ -166,44 +164,46 @@ def test_recommander_journee_realiste_plusieurs_profils():
     cache = CacheRecommandations()
 
     # Profil Rock (sauf Garage rock) avec 15 min de trajet entre scènes
-    res_rock, score_rock = recommander(
-        1, arbre, PROFIL_ROCK, PROGRAMMATION_JOURNEE, cache=cache, version_prog=1, trajets=15
-    )
+    res_rock, score_rock = recommander(1,
+                                       arbre,
+                                       PROFIL_ROCK,
+                                       PROGRAMMATION_JOURNEE,
+                                       cache=cache,
+                                       version_prog=1,
+                                       trajets=15)
     ids_rock = liste_ids(res_rock)
-    assert 5 not in ids_rock   # Rock + Garage rock -> écarté par défaut
+    assert 5 not in ids_rock  # Rock + Garage rock -> écarté par défaut
     assert 15 not in ids_rock  # Garage punk -> hérite de Garage rock (-3) -> écarté
     assert score_rock > 0
     for i in range(len(res_rock) - 1):
         assert sont_compatibles(res_rock[i], res_rock[i + 1], trajet=15)
 
     # Sans écarter sur un genre négatif, le concert 5 devient candidat
-    res_rock_souple, _ = recommander(
-        2, arbre, PROFIL_ROCK, PROGRAMMATION_JOURNEE, ecarter_si_negatif=False, trajets=15
-    )
+    res_rock_souple, _ = recommander(2, arbre, PROFIL_ROCK, PROGRAMMATION_JOURNEE, ecarter_si_negatif=False, trajets=15)
     assert 5 in liste_ids(res_rock_souple)
 
     # Profil Électro (sauf Techno)
-    res_electro, _ = recommander(
-        3, arbre, PROFIL_ELECTRO, PROGRAMMATION_JOURNEE, cache=cache, version_prog=1, trajets=15
-    )
+    res_electro, _ = recommander(3,
+                                 arbre,
+                                 PROFIL_ELECTRO,
+                                 PROGRAMMATION_JOURNEE,
+                                 cache=cache,
+                                 version_prog=1,
+                                 trajets=15)
     ids_electro = liste_ids(res_electro)
     assert 12 not in ids_electro  # Techno / Minimal techno -> écarté
-    assert 14 in ids_electro      # House / Deep house après minuit
-    assert 16 in ids_electro      # Électro / House jusqu'à 4h
+    assert 14 in ids_electro  # House / Deep house après minuit
+    assert 16 in ids_electro  # Électro / House jusqu'à 4h
 
     # Profil Rap (sauf Pop)
-    res_rap, _ = recommander(
-        4, arbre, PROFIL_RAP, PROGRAMMATION_JOURNEE, cache=cache, version_prog=1, trajets=15
-    )
+    res_rap, _ = recommander(4, arbre, PROFIL_RAP, PROGRAMMATION_JOURNEE, cache=cache, version_prog=1, trajets=15)
     ids_rap = liste_ids(res_rap)
-    assert 2 not in ids_rap   # Pop / Synth-pop -> écarté
-    assert 9 not in ids_rap   # New wave / Synth-pop -> écarté
-    assert 13 in ids_rap      # Hip-hop / Cloud rap après minuit
+    assert 2 not in ids_rap  # Pop / Synth-pop -> écarté
+    assert 9 not in ids_rap  # New wave / Synth-pop -> écarté
+    assert 13 in ids_rap  # Hip-hop / Cloud rap après minuit
 
     # Profil sans préférence : propose un planning complet avec score neutre (0.05 par concert)
-    res_neutre, score_neutre = recommander(
-        5, arbre, PROFIL_SANS_PREFERENCE, PROGRAMMATION_JOURNEE, trajets=15
-    )
+    res_neutre, score_neutre = recommander(5, arbre, PROFIL_SANS_PREFERENCE, PROGRAMMATION_JOURNEE, trajets=15)
     assert len(res_neutre) > 0
     assert score_neutre == round(0.05 * len(res_neutre), 4)
 
@@ -213,4 +213,3 @@ def test_recommander_journee_realiste_plusieurs_profils():
     assert score_fan > score_neutre
     assert res_refus == []
     assert score_refus == 0.0
-

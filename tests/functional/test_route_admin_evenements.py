@@ -37,8 +37,15 @@ def ajouter_evenement(testapp):
     with testapp.app_context():
         jour = datetime(2026, 10, 14).date()
         db.session.add(Journee(date_jour=jour, heure_debut_officielle=time(14, 0), heure_fin_officielle=time(4, 0)))
-        unEvenement = Evenement(titre="Show Rock", type_evenement="Concert", date_heure_debut=datetime(2026, 10, 14, 21, 0),
-                                duree=60, temps_montage=30, est_gratuit=True, est_public=True, date_jour=jour, id_lieu=1)
+        unEvenement = Evenement(titre="Show Rock",
+                                type_evenement="Concert",
+                                date_heure_debut=datetime(2026, 10, 14, 21, 0),
+                                duree=60,
+                                temps_montage=30,
+                                est_gratuit=True,
+                                est_public=True,
+                                date_jour=jour,
+                                id_lieu=1)
         unEvenement.set_id_evenement(1)
         db.session.add(unEvenement)
         db.session.add(Participer(id_groupe=1, id_evenement=1))
@@ -144,16 +151,17 @@ def test_liste_et_suppression_evenement_after_login(client, testapp):
     assert "Liste des événements".encode() in response.data
     assert "Aucun événement trouvé.".encode() in response.data
 
-    client.post('/admin/evenement/insert/', data={
-        "groupe": "1",
-        "titre": "Show Rock",
-        "type_evenement": "Concert",
-        "date_heure_debut": "2026-10-14T21:00",
-        "duree": "60",
-        "lieu": "1",
-        "est_gratuit": "0",
-        "est_public": "1",
-    })
+    client.post('/admin/evenement/insert/',
+                data={
+                    "groupe": "1",
+                    "titre": "Show Rock",
+                    "type_evenement": "Concert",
+                    "date_heure_debut": "2026-10-14T21:00",
+                    "duree": "60",
+                    "lieu": "1",
+                    "est_gratuit": "0",
+                    "est_public": "1",
+                })
 
     response = client.get('/admin/evenements/')
     assert response.status_code == 200

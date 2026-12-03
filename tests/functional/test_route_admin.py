@@ -7,8 +7,12 @@ from tests.functional import login
 def ajouter_comptes(testapp):
     with testapp.app_context():
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe=hacher("emma")))
-        db.session.add(Spectateur(nom="Festiuto", prenom="Admin", email="admin@mail.com",
-                                  mot_de_passe=hacher("admin"), est_admin=True))
+        db.session.add(
+            Spectateur(nom="Festiuto",
+                       prenom="Admin",
+                       email="admin@mail.com",
+                       mot_de_passe=hacher("admin"),
+                       est_admin=True))
         db.session.add(Groupe(nom_groupe="Muse"))
         db.session.commit()
 
@@ -92,6 +96,10 @@ def test_billets_spectateur_recherche_ajout_suppression(client, testapp):
         dateAchat = unAchat.date_achat.isoformat()
     assert b"Pass 1 jour" in client.get(f'/admin/billets/spectateurs/{idEmma}/').data
     assert b"<progress" in client.get('/admin/billets/').data
-    client.post(f'/admin/billets/spectateurs/{idEmma}/supprimer/', data={"id_type_billet": "1", "date_achat": dateAchat})
+    client.post(f'/admin/billets/spectateurs/{idEmma}/supprimer/',
+                data={
+                    "id_type_billet": "1",
+                    "date_achat": dateAchat
+                })
     with testapp.app_context():
         assert Acheter.query.filter_by(id_spectateur=idEmma).count() == 0

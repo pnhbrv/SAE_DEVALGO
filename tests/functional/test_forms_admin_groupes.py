@@ -1,18 +1,24 @@
 import datetime
 from monApp.app import db
-from monApp.models import (AvoirStyle, Composer, EstSimilaire, Evenement, Groupe, Journee, Lieu, Membre,
-                           MettreEnFavori, Participer, StyleMusical)
+from monApp.models import (AvoirStyle, Composer, EstSimilaire, Evenement, Groupe, Journee, Lieu, Membre, MettreEnFavori,
+                           Participer, StyleMusical)
 from monApp.recommandation import cache
 from tests.functional import login
 from tests.functional.test_forms_admin_evenements import remplir_cache
 from tests.functional.test_route_admin_groupes import remplir_base
 
+
 def test_insert_groupe_success(client, testapp):
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/insert/",
-                           data={"nom_groupe": "Indochine", "style": "1", "description": "Groupe de rock",
-                                 "date_heure_arrivee": "2026-10-10T10:00", "date_heure_depart": "2026-10-11T12:00"},
+                           data={
+                               "nom_groupe": "Indochine",
+                               "style": "1",
+                               "description": "Groupe de rock",
+                               "date_heure_arrivee": "2026-10-10T10:00",
+                               "date_heure_depart": "2026-10-11T12:00"
+                           },
                            follow_redirects=True)
     # redirection vers la liste avec un message
     assert response.request.path == "/admin/groupes/"
@@ -40,8 +46,11 @@ def test_insert_groupe_depart_avant_arrivee(client, testapp):
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/insert/",
-                           data={"nom_groupe": "Indochine", "date_heure_arrivee": "2026-10-11T10:00",
-                                 "date_heure_depart": "2026-10-10T10:00"},
+                           data={
+                               "nom_groupe": "Indochine",
+                               "date_heure_arrivee": "2026-10-11T10:00",
+                               "date_heure_depart": "2026-10-10T10:00"
+                           },
                            follow_redirects=True)
     assert "Le départ doit être après".encode() in response.data
     with testapp.app_context():
@@ -57,8 +66,12 @@ def test_save_groupe_success(client, testapp):
         db.session.commit()
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/save/",
-                           data={"id_groupe": "1", "nom_groupe": "Muse (UK)", "style": "2",
-                                 "description": "Groupe anglais"},
+                           data={
+                               "id_groupe": "1",
+                               "nom_groupe": "Muse (UK)",
+                               "style": "2",
+                               "description": "Groupe anglais"
+                           },
                            follow_redirects=True)
     assert response.request.path == "/admin/groupes/"
     assert "Le groupe Muse (UK) a été modifié".encode() in response.data
@@ -94,8 +107,12 @@ def test_save_groupe_depart_avant_arrivee(client, testapp):
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/save/",
-                           data={"id_groupe": "1", "nom_groupe": "Muse", "date_heure_arrivee": "2026-10-11T10:00",
-                                 "date_heure_depart": "2026-10-10T10:00"},
+                           data={
+                               "id_groupe": "1",
+                               "nom_groupe": "Muse",
+                               "date_heure_arrivee": "2026-10-11T10:00",
+                               "date_heure_depart": "2026-10-10T10:00"
+                           },
                            follow_redirects=True)
     assert "Le départ doit être après".encode() in response.data
     with testapp.app_context():
@@ -122,17 +139,28 @@ def test_erase_groupe_success(client, testapp):
         jour = datetime.date(2026, 10, 10)
         unLieu = Lieu(nom_lieu="Zénith", adresse="Orléans", jauge_max=100)
         unLieu.set_id_lieu(1)
-        db.session.add_all([unAutre, unMembre, unLieu,
-                            Journee(date_jour=jour, heure_debut_officielle=datetime.time(14, 0),
-                                    heure_fin_officielle=datetime.time(4, 0))])
-        unEvenement = Evenement(titre="Concert Muse", type_evenement="Concert",
-                                date_heure_debut=datetime.datetime(2026, 10, 10, 21, 0), duree=90,
-                                est_gratuit=False, est_public=True, date_jour=jour, id_lieu=1)
+        db.session.add_all([
+            unAutre, unMembre, unLieu,
+            Journee(date_jour=jour,
+                    heure_debut_officielle=datetime.time(14, 0),
+                    heure_fin_officielle=datetime.time(4, 0))
+        ])
+        unEvenement = Evenement(titre="Concert Muse",
+                                type_evenement="Concert",
+                                date_heure_debut=datetime.datetime(2026, 10, 10, 21, 0),
+                                duree=90,
+                                est_gratuit=False,
+                                est_public=True,
+                                date_jour=jour,
+                                id_lieu=1)
         unEvenement.set_id_evenement(1)
         db.session.add(unEvenement)
-        db.session.add_all([Participer(id_groupe=1, id_evenement=1), Composer(id_membre=1, id_groupe=1),
-                            MettreEnFavori(id_spectateur=1, id_groupe=1),
-                            EstSimilaire(id_groupe=2, id_groupe_similaire=1)])
+        db.session.add_all([
+            Participer(id_groupe=1, id_evenement=1),
+            Composer(id_membre=1, id_groupe=1),
+            MettreEnFavori(id_spectateur=1, id_groupe=1),
+            EstSimilaire(id_groupe=2, id_groupe_similaire=1)
+        ])
         db.session.commit()
 
     login(client, "admin@mail.com", "admin", "")
@@ -158,7 +186,6 @@ def test_erase_interdit_a_un_spectateur(client, testapp):
     assert response.status_code == 403
     with testapp.app_context():
         assert db.session.get(Groupe, 1) is not None
-
 
 
 def test_save_groupe_vide_le_cache(client, testapp):

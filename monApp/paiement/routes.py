@@ -19,7 +19,8 @@ def paiement():
         identifiants = [str(id_billet) for id_billet in session.get('selected_ticket_ids', [])]
     if not current_user.is_authenticated:
         flash("Veuillez vous connecter pour accéder au paiement.", "danger")
-        prochaine_page = url_for('paiement.paiement', id_type_billet=identifiants) if identifiants else url_for('paiement.paiement')
+        prochaine_page = url_for('paiement.paiement',
+                                 id_type_billet=identifiants) if identifiants else url_for('paiement.paiement')
         return redirect(url_for('auth.login', next=prochaine_page))
 
     try:
@@ -36,9 +37,7 @@ def paiement():
 
     billets = []
     if ids_billets:
-        types_billets = TypeBillet.query.filter(
-            TypeBillet.id_type_billet.in_(set(ids_billets))
-        ).all()
+        types_billets = TypeBillet.query.filter(TypeBillet.id_type_billet.in_(set(ids_billets))).all()
         billets_par_id = {billet.id_type_billet: billet for billet in types_billets}
         if any(id_billet not in billets_par_id for id_billet in ids_billets):
             flash("Un ou plusieurs billets ne sont plus disponibles.", "danger")
@@ -61,7 +60,7 @@ def paiement():
     )
 
 
-@paiement_bp.route('/achat/insert/', methods=("POST",))
+@paiement_bp.route('/achat/insert/', methods=("POST", ))
 @login_required
 def insertAchat():
     unForm = PaiementForm()
@@ -102,7 +101,8 @@ def insertAchat():
             date_achat = maintenant + timedelta(seconds=i)
             db.session.add(DateAchat(date_achat=date_achat))
             insertedAchat = Acheter(id_spectateur=current_user.id_spectateur,
-                                    id_type_billet=lesBillets[i].id_type_billet, date_achat=date_achat,
+                                    id_type_billet=lesBillets[i].id_type_billet,
+                                    date_achat=date_achat,
                                     date_jour_choisi=lesJours[i])
             db.session.add(insertedAchat)
         db.session.commit()

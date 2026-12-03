@@ -41,16 +41,36 @@ def ajouter_donnees_filtres(testapp):
     from datetime import date, datetime, time
     from monApp.models import AvoirStyle, Evenement, Journee, Lieu, Participer, StyleMusical
     with testapp.app_context():
-        db.session.add_all([StyleMusical("Rock"), StyleMusical("Metal", 1), StyleMusical("Pop"),
-                            Groupe(nom_groupe="Gojira"), Groupe(nom_groupe="Angèle"),
-                            Journee(date(2026, 10, 10), time(14), time(4)), Journee(date(2026, 10, 11), time(14), time(4)),
-                            Lieu("CO'Met", "Orléans", 100), Lieu("Zénith", "Orléans", 100)])
+        db.session.add_all([
+            StyleMusical("Rock"),
+            StyleMusical("Metal", 1),
+            StyleMusical("Pop"),
+            Groupe(nom_groupe="Gojira"),
+            Groupe(nom_groupe="Angèle"),
+            Journee(date(2026, 10, 10), time(14), time(4)),
+            Journee(date(2026, 10, 11), time(14), time(4)),
+            Lieu("CO'Met", "Orléans", 100),
+            Lieu("Zénith", "Orléans", 100)
+        ])
         db.session.commit()
-        db.session.add_all([AvoirStyle(id_groupe=1, id_style=2), AvoirStyle(id_groupe=2, id_style=3),
-                            Evenement("Concert Gojira", "Concert", datetime(2026, 10, 10, 20), 60,
-                                      est_gratuit=True, date_jour=date(2026, 10, 10), id_lieu=1),
-                            Evenement("Concert Angèle", "Concert", datetime(2026, 10, 11, 20), 60,
-                                      est_gratuit=False, date_jour=date(2026, 10, 11), id_lieu=2)])
+        db.session.add_all([
+            AvoirStyle(id_groupe=1, id_style=2),
+            AvoirStyle(id_groupe=2, id_style=3),
+            Evenement("Concert Gojira",
+                      "Concert",
+                      datetime(2026, 10, 10, 20),
+                      60,
+                      est_gratuit=True,
+                      date_jour=date(2026, 10, 10),
+                      id_lieu=1),
+            Evenement("Concert Angèle",
+                      "Concert",
+                      datetime(2026, 10, 11, 20),
+                      60,
+                      est_gratuit=False,
+                      date_jour=date(2026, 10, 11),
+                      id_lieu=2)
+        ])
         db.session.commit()
         db.session.add_all([Participer(id_groupe=1, id_evenement=1), Participer(id_groupe=2, id_evenement=2)])
         db.session.commit()

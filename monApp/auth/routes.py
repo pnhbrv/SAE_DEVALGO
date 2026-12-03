@@ -12,7 +12,10 @@ def compte():
     return render_template("compte.html", title="Mon compte")
 
 
-@auth_bp.route("/connexion/", methods=("GET", "POST",))
+@auth_bp.route("/connexion/", methods=(
+    "GET",
+    "POST",
+))
 def login():
     unForm = LoginForm()
     unUser = None
@@ -27,14 +30,19 @@ def login():
     return render_template("login.html", title="Connexion", form=unForm)
 
 
-@auth_bp.route("/inscription/", methods=("GET", "POST",))
+@auth_bp.route("/inscription/", methods=(
+    "GET",
+    "POST",
+))
 def inscription():
     unForm = InscriptionForm()
     if unForm.validate_on_submit():
         if Spectateur.query.filter_by(email=unForm.email.data).first() is not None:
             unForm.email.errors.append("Ce mail est déjà utilisé.")
         else:
-            unSpectateur = Spectateur(nom=unForm.nom.data, prenom=unForm.prenom.data, email=unForm.email.data,
+            unSpectateur = Spectateur(nom=unForm.nom.data,
+                                      prenom=unForm.prenom.data,
+                                      email=unForm.email.data,
                                       mot_de_passe=hacher(unForm.mot_de_passe.data))
             db.session.add(unSpectateur)
             db.session.commit()
