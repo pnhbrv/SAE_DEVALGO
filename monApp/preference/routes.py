@@ -21,6 +21,7 @@ def lire_note(valeur):
 
 
 def enregistrer_note(id_spectateur, id_style, note):
+    """Ajoute, modifie ou retire la note d'un style."""
     unePreference = PreferenceStyle.query.filter_by(id_spectateur=id_spectateur, id_style=id_style).first()
     if note is None:
         if unePreference is not None:
@@ -37,6 +38,7 @@ def enregistrer_note(id_spectateur, id_style, note):
 ))
 @login_required
 def mesStyles():
+    """Affiche et enregistre les styles préférés."""
     unForm = PreferencesForm()
     id_spectateur = current_user.id_spectateur
     lesStyles = StyleMusical.query.order_by(StyleMusical.id_style).all()
@@ -70,8 +72,9 @@ def mesStyles():
 @preference_bp.route("/mes-concerts-conseilles/")
 @login_required
 def mesConcertsConseilles():
+    """Affiche les concerts conseillés au spectateur."""
     id_spectateur = current_user.id_spectateur
-    lesEvenements, score_total = concerts_conseilles(id_spectateur)
+    lesEvenements, _ = concerts_conseilles(id_spectateur)
     a_des_preferences = len(preferences_du_spectateur(id_spectateur)) > 0
     return render_template("mes_concerts_conseilles.html",
                            title="Mes concerts conseillés",
@@ -96,6 +99,7 @@ def programme_des_favoris(id_spectateur):
 @preference_bp.route("/mon-espace/")
 @login_required
 def monEspace():
+    """Affiche l'espace personnel du spectateur."""
     id_spectateur = current_user.id_spectateur
     lesAchats = Acheter.query.filter_by(id_spectateur=id_spectateur).order_by(Acheter.date_achat).all()
     lesConcerts = Evenement.query.join(PreInscrire, PreInscrire.id_evenement == Evenement.id_evenement).filter(

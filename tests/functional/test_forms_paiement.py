@@ -5,6 +5,7 @@ from tests.functional.test_route_paiement import connecter_spectateur
 
 
 def ajouter_types_billet(testapp):
+    """Ajoute les types de billets et les journées."""
     with testapp.app_context():
         db.session.add_all([
             TypeBillet(libelle="Pass 1 jour", prix=35.00),
@@ -18,6 +19,7 @@ def ajouter_types_billet(testapp):
 
 
 def test_confirmer_le_paiement_enregistre_les_billets(client, testapp):
+    """Vérifie l'enregistrement des billets payés."""
     ajouter_types_billet(testapp)
     connecter_spectateur(client, testapp)
     client.get('/billeterie/selection/1/?jour=2026-10-10')
@@ -44,6 +46,7 @@ def test_confirmer_le_paiement_enregistre_les_billets(client, testapp):
 
 
 def test_confirmer_sans_billet_ou_avec_un_billet_inconnu(client, testapp):
+    """Vérifie le refus sans billet valide."""
     ajouter_types_billet(testapp)
     connecter_spectateur(client, testapp)
 
@@ -57,6 +60,7 @@ def test_confirmer_sans_billet_ou_avec_un_billet_inconnu(client, testapp):
 
 
 def test_confirmer_demande_une_connexion(client, testapp):
+    """Vérifie que l'achat exige une connexion."""
     ajouter_types_billet(testapp)
     response = client.post('/achat/insert/', data={"id_type_billet": ["1"]}, follow_redirects=True)
     assert response.request.path == "/connexion/"
@@ -65,6 +69,7 @@ def test_confirmer_demande_une_connexion(client, testapp):
 
 
 def test_confirmer_refuse_un_jour_manquant_ou_invalide(client, testapp):
+    """Vérifie le refus d'un jour absent ou invalide."""
     ajouter_types_billet(testapp)
     connecter_spectateur(client, testapp)
     for donnees in ({
@@ -86,6 +91,7 @@ def test_confirmer_refuse_un_jour_manquant_ou_invalide(client, testapp):
 
 
 def test_pass_festival_ignore_le_jour_envoye(client, testapp):
+    """Vérifie que le pass festival n'a pas de jour choisi."""
     ajouter_types_billet(testapp)
     connecter_spectateur(client, testapp)
     client.post('/achat/insert/', data={"id_type_billet": ["3"], "date_jour": ["2026-10-10"]}, follow_redirects=True)

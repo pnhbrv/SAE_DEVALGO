@@ -14,6 +14,7 @@ from .forms import PaiementForm
 
 @paiement_bp.route('/paiement/')
 def paiement():
+    """Affiche le récapitulatif des billets à payer."""
     identifiants = request.args.getlist('id_type_billet')
     if not identifiants:
         identifiants = [str(id_billet) for id_billet in session.get('selected_ticket_ids', [])]
@@ -63,6 +64,7 @@ def paiement():
 @paiement_bp.route('/achat/insert/', methods=("POST", ))
 @login_required
 def insertAchat():
+    """Enregistre l'achat des billets."""
     unForm = PaiementForm()
     if unForm.validate_on_submit():
         #recherche des billets affichés sur la page de paiement

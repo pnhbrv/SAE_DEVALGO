@@ -1,8 +1,11 @@
+# fixtures pytest : demandées en paramètre pour préparer la base
+# pylint: disable=unused-argument
 from monApp.app import db
 from monApp.models import Groupe
 
 
 def ajouter_groupes(testapp):
+    """Ajoute deux groupes à la base de test."""
     with testapp.app_context():
         db.session.add(Groupe(nom_groupe="Angèle"))
         db.session.add(Groupe(nom_groupe="Adele"))
@@ -10,6 +13,7 @@ def ajouter_groupes(testapp):
 
 
 def test_artistes_sans_recherche(client, testapp):
+    """Vérifie la liste complète."""
     ajouter_groupes(testapp)
     response = client.get('/artistes/')
     assert response.status_code == 200
@@ -19,6 +23,7 @@ def test_artistes_sans_recherche(client, testapp):
 
 
 def test_artistes_recherche_vide(client, testapp):
+    """Vérifie qu'une recherche vide montre tout."""
     ajouter_groupes(testapp)
     response = client.get('/artistes/?recherche=')
     assert "Angèle".encode() in response.data
@@ -26,6 +31,7 @@ def test_artistes_recherche_vide(client, testapp):
 
 
 def test_artistes_recherche(client, testapp):
+    """Vérifie la recherche par nom."""
     ajouter_groupes(testapp)
     response = client.get('/artistes/?recherche=ang')
     assert "Angèle".encode() in response.data
@@ -33,11 +39,13 @@ def test_artistes_recherche(client, testapp):
 
 
 def test_artistes_aucun(client, testapp):
+    """Vérifie le message sans résultat."""
     response = client.get('/artistes/?recherche=zzz')
     assert "Aucun artiste trouvé".encode() in response.data
 
 
 def ajouter_donnees_filtres(testapp):
+    """Ajoute les données utilisées par les filtres."""
     from datetime import date, datetime, time
     from monApp.models import AvoirStyle, Evenement, Journee, Lieu, Participer, StyleMusical
     with testapp.app_context():
@@ -77,6 +85,7 @@ def ajouter_donnees_filtres(testapp):
 
 
 def test_artistes_filtres_affiches(client, testapp):
+    """Vérifie l'affichage des filtres."""
     ajouter_donnees_filtres(testapp)
     response = client.get('/artistes/')
     for texte in ["Filtres", "Style", "Prix", "Date", "Lieu", "Rock", "Gratuit", "10/10/2026", "Zénith"]:
@@ -85,6 +94,7 @@ def test_artistes_filtres_affiches(client, testapp):
 
 
 def test_artistes_filtre_style_sous_genres(client, testapp):
+    """Vérifie que le filtre de style inclut les sous-genres."""
     ajouter_donnees_filtres(testapp)
     response = client.get('/artistes/?style=1')
     assert b"Gojira" in response.data
@@ -92,6 +102,7 @@ def test_artistes_filtre_style_sous_genres(client, testapp):
 
 
 def test_artistes_filtres_prix_date_lieu(client, testapp):
+    """Vérifie les filtres de prix, date et lieu."""
     ajouter_donnees_filtres(testapp)
     response = client.get('/artistes/?prix=gratuit')
     assert b"Gojira" in response.data and "Angèle".encode() not in response.data
@@ -102,11 +113,13 @@ def test_artistes_filtres_prix_date_lieu(client, testapp):
 
 
 def test_artistes_filtre_invalide(client, testapp):
+    """Vérifie qu'un filtre invalide ne fait pas planter la page."""
     response = client.get('/artistes/?date=nimporte&lieu=abc')
     assert response.status_code == 200
 
 
 def test_artistes_plusieurs_filtres(client, testapp):
+    """Vérifie la combinaison de filtres."""
     ajouter_donnees_filtres(testapp)
     response = client.get('/artistes/?style=1&prix=gratuit')
     assert b"Gojira" in response.data and "Angèle".encode() not in response.data
@@ -115,6 +128,7 @@ def test_artistes_plusieurs_filtres(client, testapp):
 
 
 def test_artistes_liens_gardent_les_filtres(client, testapp):
+    """Vérifie que les liens conservent les filtres."""
     ajouter_donnees_filtres(testapp)
     response = client.get('/artistes/?style=1')
     assert b'href="/artistes/?style=1&amp;prix=gratuit"' in response.data

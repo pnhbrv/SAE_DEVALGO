@@ -12,6 +12,7 @@ for id_style, nom, parent in LIGNES:
 
 
 def creer_arbre():
+    """Construit l'arbre des 101 styles."""
     return construire_arbre(LIGNES)
 
 
@@ -19,8 +20,8 @@ def preferences(notes_par_nom):
     """Écrit un profil avec les noms des styles au lieu des ids.
     Exemple : {"Rock": 5} devient {1: 5} (1 est l'id de Rock)."""
     resultat = {}
-    for nom, note in notes_par_nom.items():
-        resultat[ID[nom]] = note
+    for nomStyle, note in notes_par_nom.items():
+        resultat[ID[nomStyle]] = note
     return resultat
 
 

@@ -52,6 +52,7 @@ def preparer_evenement(un_evenement):
 
 @evenement_bp.route('/evenements/')
 def getEvenements():
+    """Affiche les événements publics selon la recherche et les filtres."""
     recherche = request.args.get('recherche', '').strip()
     style = request.args.get('style', type=int)
     prix = request.args.get('prix')

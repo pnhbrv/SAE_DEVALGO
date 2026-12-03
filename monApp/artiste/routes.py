@@ -10,6 +10,7 @@ from monApp.recommandation import groupes_similaires, suggestions_groupes
 
 
 def styles_avec_sous_genres(id_style):
+    """Renvoie l'id d'un style et ceux de tous ses sous-genres."""
     lesIds = [id_style]
     for unEnfant in StyleMusical.query.filter_by(id_style_parent=id_style).all():
         lesIds = lesIds + styles_avec_sous_genres(unEnfant.id_style)
@@ -18,6 +19,7 @@ def styles_avec_sous_genres(id_style):
 
 @artiste_bp.route('/artistes/')
 def getArtistes():
+    """Affiche les artistes selon la recherche et les filtres."""
     recherche = request.args.get('recherche', '').strip()
     style = request.args.get('style', type=int)
     prix = request.args.get('prix')
@@ -71,6 +73,7 @@ def lien_video_integree(lien):
 
 @artiste_bp.route('/artistes/<int:id_groupe>/')
 def getArtiste(id_groupe):
+    """Affiche la fiche d'un groupe."""
     unGroupe = Groupe.query.filter_by(id_groupe=id_groupe).first_or_404()
 
     # chaque membre avec la liste de ses instruments
@@ -100,6 +103,7 @@ def getArtiste(id_groupe):
 
 
 def trouver_favori(id_spectateur, id_groupe):
+    """Renvoie le favori liant ce spectateur à ce groupe, ou None."""
     return MettreEnFavori.query.filter_by(id_spectateur=id_spectateur, id_groupe=id_groupe).first()
 
 

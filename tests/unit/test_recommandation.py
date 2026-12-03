@@ -8,12 +8,14 @@ JOUR = datetime.date(2026, 10, 10)
 
 
 def ajouter_style(id_style, libelle, id_parent=None):
+    """Ajoute un style à la session."""
     unStyle = StyleMusical(libelle_style=libelle, id_style_parent=id_parent)
     unStyle.set_id_style(id_style)
     db.session.add(unStyle)
 
 
 def ajouter_groupe(id_groupe, nom, id_style):
+    """Ajoute un groupe et son style à la session."""
     unGroupe = Groupe(nom_groupe=nom)
     unGroupe.set_id_groupe(id_groupe)
     db.session.add(unGroupe)
@@ -21,6 +23,7 @@ def ajouter_groupe(id_groupe, nom, id_style):
 
 
 def ajouter_concert(id_evenement, id_groupe, heure, duree):
+    """Ajoute un concert et sa participation à la session."""
     unEvenement = Evenement(titre="Concert %d" % id_evenement,
                             type_evenement="Concert",
                             date_heure_debut=datetime.datetime(2026, 10, 10, heure, 0),
@@ -35,6 +38,7 @@ def ajouter_concert(id_evenement, id_groupe, heure, duree):
 
 
 def remplir_base(testapp):
+    """Ajoute les styles, groupes et préférences de test."""
     # Rock (1) > Punk (2) ; Pop (3) ; Jazz (4)
     with testapp.app_context():
         ajouter_style(1, "Rock")
@@ -62,6 +66,7 @@ def remplir_base(testapp):
 
 
 def noms(groupes):
+    """Renvoie les noms des groupes."""
     resultat = []
     for unGroupe in groupes:
         resultat.append(unGroupe.nom_groupe)
@@ -69,6 +74,7 @@ def noms(groupes):
 
 
 def test_preferences_du_spectateur(testapp):
+    """Vérifie la lecture des préférences."""
     remplir_base(testapp)
     with testapp.app_context():
         assert preferences_du_spectateur(1) == {1: 5, 3: -2}
@@ -76,6 +82,7 @@ def test_preferences_du_spectateur(testapp):
 
 
 def test_suggestions_du_meilleur_au_moins_bon(testapp):
+    """Vérifie l'ordre des suggestions."""
     remplir_base(testapp)
     with testapp.app_context():
         # rock : 5, punk : 5 / (1+1) = 2.5 ; la pop est refusée et le jazz est neutre
@@ -84,12 +91,14 @@ def test_suggestions_du_meilleur_au_moins_bon(testapp):
 
 
 def test_pas_de_suggestion_sans_preference(testapp):
+    """Vérifie l'absence de suggestion sans préférence."""
     remplir_base(testapp)
     with testapp.app_context():
         assert suggestions_groupes(99) == []
 
 
 def test_concerts_conseilles_sans_chevauchement(testapp):
+    """Vérifie que les concerts conseillés ne se chevauchent pas."""
     remplir_base(testapp)
     with testapp.app_context():
         ajouter_concert(1, 1, 18, 60)  # rock 18h-19h
@@ -106,6 +115,7 @@ def test_concerts_conseilles_sans_chevauchement(testapp):
 
 
 def test_le_cache_est_utilise(testapp):
+    """Vérifie que le résultat vient du cache."""
     remplir_base(testapp)
     with testapp.app_context():
         ajouter_concert(1, 1, 18, 60)
@@ -114,8 +124,8 @@ def test_le_cache_est_utilise(testapp):
         # un concert ajouté sans vider le cache ne change pas le résultat déjà calculé
         ajouter_concert(2, 2, 20, 60)
         db.session.commit()
-        evenements, score = concerts_conseilles(1)
+        evenements, _ = concerts_conseilles(1)
         assert len(evenements) == 1
         cache.invalider(1)
-        evenements, score = concerts_conseilles(1)
+        evenements, _ = concerts_conseilles(1)
         assert len(evenements) == 2

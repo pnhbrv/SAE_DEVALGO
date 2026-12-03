@@ -5,6 +5,7 @@ from tests.functional import login
 
 
 def remplir_base(testapp):
+    """Ajoute les comptes et un groupe de test."""
     with testapp.app_context():
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe=hacher("emma")))
         db.session.add(
@@ -24,6 +25,7 @@ def remplir_base(testapp):
 
 
 def test_groupes_before_login(client):
+    """Vérifie que la liste exige une connexion."""
     response = client.get('/admin/groupes/')
     # vérifier redirection vers page Login
     assert response.status_code == 302
@@ -31,6 +33,7 @@ def test_groupes_before_login(client):
 
 
 def test_groupes_interdit_a_un_spectateur(client, testapp):
+    """Vérifie que les pages sont interdites à un spectateur."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     assert client.get('/admin/groupes/').status_code == 403
@@ -40,6 +43,7 @@ def test_groupes_interdit_a_un_spectateur(client, testapp):
 
 
 def test_groupes_after_login(client, testapp):
+    """Vérifie la liste des groupes."""
     remplir_base(testapp)
     response = login(client, "admin@mail.com", "admin", "/admin/groupes/")
     assert response.status_code == 200
@@ -51,6 +55,7 @@ def test_groupes_after_login(client, testapp):
 
 
 def test_update_groupe_after_login(client, testapp):
+    """Vérifie le formulaire de modification."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/groupes/1/update/')
@@ -64,6 +69,7 @@ def test_update_groupe_after_login(client, testapp):
 
 
 def test_create_groupe_after_login(client, testapp):
+    """Vérifie le formulaire d'ajout."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/groupe/')
@@ -75,6 +81,7 @@ def test_create_groupe_after_login(client, testapp):
 
 
 def test_delete_groupe_after_login(client, testapp):
+    """Vérifie la page de suppression."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/groupes/1/delete/')

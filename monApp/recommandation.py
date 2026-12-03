@@ -27,6 +27,7 @@ cache = CacheRecommandations()
 
 
 def arbre_des_styles():
+    """Construit l'arbre des styles depuis la base."""
     lignes = []
     for unStyle in StyleMusical.query.all():
         lignes.append((unStyle.id_style, unStyle.libelle_style, unStyle.id_style_parent))
@@ -42,6 +43,7 @@ def preferences_du_spectateur(id_spectateur):
 
 
 def styles_du_groupe(unGroupe):
+    """Renvoie les ids des styles d'un groupe."""
     ids = []
     for unLien in unGroupe.styles:
         ids.append(unLien.id_style)

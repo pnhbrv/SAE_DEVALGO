@@ -7,6 +7,7 @@ from tests.functional import login
 
 
 def remplir_base(testapp):
+    """Ajoute les données de base de l'espace personnel."""
     with testapp.app_context():
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe=hacher("emma")))
         unStyle = StyleMusical(libelle_style="Rock")
@@ -42,6 +43,7 @@ def remplir_base(testapp):
 
 
 def remplir_espace_d_emma(testapp):
+    """Ajoute les achats, inscriptions et préférences d'Emma."""
     with testapp.app_context():
         db.session.add(Acheter(id_spectateur=1, id_type_billet=1, date_achat=datetime.datetime(2026, 6, 1, 9, 0)))
         db.session.add(PreInscrire(id_spectateur=1, id_evenement=1))
@@ -51,11 +53,13 @@ def remplir_espace_d_emma(testapp):
 
 
 def test_mon_espace_demande_une_connexion(client):
+    """Vérifie que l'espace exige une connexion."""
     response = client.get('/mon-espace/', follow_redirects=True)
     assert response.request.path == "/connexion/"
 
 
 def test_mon_espace_vide(client, testapp):
+    """Vérifie un espace sans contenu."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     page = client.get('/mon-espace/').data.decode()
@@ -68,6 +72,7 @@ def test_mon_espace_vide(client, testapp):
 
 
 def test_mon_espace_rempli(client, testapp):
+    """Vérifie un espace rempli."""
     remplir_base(testapp)
     remplir_espace_d_emma(testapp)
     login(client, "emma@mail.com", "emma", "")
@@ -81,6 +86,7 @@ def test_mon_espace_rempli(client, testapp):
 
 
 def test_ma_journee_au_festival(client, testapp):
+    """Vérifie le programme des favoris par journée."""
     remplir_base(testapp)
     remplir_espace_d_emma(testapp)
     with testapp.app_context():
@@ -124,6 +130,7 @@ def test_ma_journee_au_festival(client, testapp):
 
 
 def test_le_lien_mon_espace_dans_le_menu(client, testapp):
+    """Vérifie le lien dans le menu."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/artistes/')
@@ -131,6 +138,7 @@ def test_le_lien_mon_espace_dans_le_menu(client, testapp):
 
 
 def test_ajouter_puis_retirer_un_favori(client, testapp):
+    """Vérifie l'ajout et le retrait d'un favori."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     page = client.get('/artistes/2/').data.decode()
@@ -149,6 +157,7 @@ def test_ajouter_puis_retirer_un_favori(client, testapp):
 
 
 def test_pas_de_bouton_favori_si_deconnecte(client, testapp):
+    """Vérifie l'absence de favori sans connexion."""
     remplir_base(testapp)
     page = client.get('/artistes/2/').data.decode()
     assert "Ajouter à mes favoris" not in page

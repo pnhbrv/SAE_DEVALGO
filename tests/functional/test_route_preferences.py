@@ -6,6 +6,7 @@ from tests.functional import login
 
 
 def remplir_base(testapp):
+    """Ajoute les styles, groupes et spectateur de test."""
     with testapp.app_context():
         for id_style, libelle in [(1, "Rock"), (2, "Pop")]:
             unStyle = StyleMusical(libelle_style=libelle)
@@ -22,11 +23,13 @@ def remplir_base(testapp):
 
 
 def test_mes_styles_demande_une_connexion(client):
+    """Vérifie que la page exige une connexion."""
     response = client.get('/mes-styles/', follow_redirects=True)
     assert response.request.path == "/connexion/"
 
 
 def test_mes_styles_affiche_les_styles(client, testapp):
+    """Vérifie l'affichage des styles."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/mes-styles/')
@@ -36,6 +39,7 @@ def test_mes_styles_affiche_les_styles(client, testapp):
 
 
 def test_enregistrer_puis_modifier_puis_retirer_une_note(client, testapp):
+    """Vérifie le cycle de vie d'une note."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.post('/mes-styles/', data={"note_1": "5", "note_2": "-2"}, follow_redirects=True)
@@ -51,6 +55,7 @@ def test_enregistrer_puis_modifier_puis_retirer_une_note(client, testapp):
 
 
 def test_une_note_invalide_n_est_pas_enregistree(client, testapp):
+    """Vérifie le rejet d'une note invalide."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     client.post('/mes-styles/', data={"note_1": "0", "note_2": "12"})
@@ -59,6 +64,7 @@ def test_une_note_invalide_n_est_pas_enregistree(client, testapp):
 
 
 def test_suggestions_sur_la_page_artistes(client, testapp):
+    """Vérifie les suggestions après notation."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/artistes/')
@@ -77,6 +83,7 @@ def test_suggestions_sur_la_page_artistes(client, testapp):
 
 
 def test_mes_concerts_conseilles_sans_preference(client, testapp):
+    """Vérifie la page sans préférence."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/mes-concerts-conseilles/')
@@ -85,6 +92,7 @@ def test_mes_concerts_conseilles_sans_preference(client, testapp):
 
 
 def test_sous_styles_replies_sauf_s_ils_sont_notes(client, testapp):
+    """Vérifie le dépliage des sous-styles notés."""
     remplir_base(testapp)
     with testapp.app_context():
         for id_style, libelle, parent in [(3, "Grunge", 1), (4, "Post-grunge", 3)]:

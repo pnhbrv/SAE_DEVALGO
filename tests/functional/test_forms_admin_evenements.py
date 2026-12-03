@@ -8,6 +8,7 @@ from tests.functional.test_route_admin_groupes import remplir_base
 
 
 def donnees_evenement(titre, debut):
+    """Renvoie les champs du formulaire d'un événement."""
     return {
         "id_evenement": "1",
         "titre": titre,
@@ -22,6 +23,7 @@ def donnees_evenement(titre, debut):
 
 
 def test_save_evenement_success(client, testapp):
+    """Vérifie la modification d'un événement."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     with testapp.app_context():
@@ -49,6 +51,7 @@ def test_save_evenement_success(client, testapp):
 
 
 def test_save_evenement_sans_groupe_garde_les_groupes(client, testapp):
+    """Vérifie que les groupes sont conservés sans choix."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -60,6 +63,7 @@ def test_save_evenement_sans_groupe_garde_les_groupes(client, testapp):
 
 
 def test_save_evenement_apres_minuit_dans_la_journee_de_la_veille(client, testapp):
+    """Vérifie le rattachement à la veille après minuit."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -72,6 +76,7 @@ def test_save_evenement_apres_minuit_dans_la_journee_de_la_veille(client, testap
 
 
 def test_save_evenement_sans_titre(client, testapp):
+    """Vérifie le refus d'un événement sans titre."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -84,6 +89,7 @@ def test_save_evenement_sans_titre(client, testapp):
 
 
 def test_save_evenement_inconnu(client, testapp):
+    """Vérifie la modification d'un événement inconnu."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -93,6 +99,7 @@ def test_save_evenement_inconnu(client, testapp):
 
 
 def test_insert_evenement_chevauchement_lieu(client, testapp):
+    """Vérifie le refus de deux événements simultanés au même lieu."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     with testapp.app_context():
@@ -122,6 +129,7 @@ def test_insert_evenement_chevauchement_lieu(client, testapp):
 
 
 def test_insert_evenement_arrivee_depart_groupe(client, testapp):
+    """Vérifie le respect de l'arrivée et du départ du groupe."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     with testapp.app_context():
@@ -161,6 +169,7 @@ def test_insert_evenement_arrivee_depart_groupe(client, testapp):
 
 
 def test_insert_et_save_evenement_temps_repos_groupe(client, testapp):
+    """Vérifie le temps de repos d'un groupe entre deux événements."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     with testapp.app_context():
@@ -209,6 +218,7 @@ def test_insert_et_save_evenement_temps_repos_groupe(client, testapp):
 
 
 def remplir_cache(testapp):
+    """Calcule des recommandations pour remplir le cache."""
     #Emma aime le rock : ses concerts conseillés sont calculés puis gardés dans le cache
     with testapp.app_context():
         db.session.add(PreferenceStyle(id_spectateur=1, id_style=1, note=5))
@@ -219,6 +229,7 @@ def remplir_cache(testapp):
 
 
 def test_insert_evenement_vide_le_cache(client, testapp):
+    """Vérifie que l'ajout vide le cache."""
     remplir_base(testapp)
     ajouter_lieu(testapp)
     remplir_cache(testapp)
@@ -229,12 +240,13 @@ def test_insert_evenement_vide_le_cache(client, testapp):
     assert cache.obtenir(1) is None
     with testapp.app_context():
         # le nouveau concert est conseillé à Emma au prochain calcul
-        evenements, score = concerts_conseilles(1)
+        evenements, _ = concerts_conseilles(1)
         assert len(evenements) == 1
         assert evenements[0].titre == "Show Muse"
 
 
 def test_save_evenement_vide_le_cache(client, testapp):
+    """Vérifie que la modification vide le cache."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     remplir_cache(testapp)
@@ -246,6 +258,7 @@ def test_save_evenement_vide_le_cache(client, testapp):
 
 
 def test_save_evenement_sans_titre_garde_le_cache(client, testapp):
+    """Vérifie qu'une modification refusée garde le cache."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     remplir_cache(testapp)
@@ -256,6 +269,7 @@ def test_save_evenement_sans_titre_garde_le_cache(client, testapp):
 
 
 def test_erase_evenement_vide_le_cache(client, testapp):
+    """Vérifie que la suppression vide le cache."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     remplir_cache(testapp)
@@ -264,5 +278,5 @@ def test_erase_evenement_vide_le_cache(client, testapp):
     assert cache.obtenir(1) is None
     with testapp.app_context():
         # le concert supprimé n'est plus conseillé
-        evenements, score = concerts_conseilles(1)
+        evenements, _ = concerts_conseilles(1)
         assert evenements == []

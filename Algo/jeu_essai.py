@@ -34,10 +34,11 @@ for nom, parent in GENRES:
 
 
 def creer_arbre():
+    """Construit l'arbre des genres d'essai."""
     arbre = ArbreGenres()
-    for nom, parent in GENRES:
-        if parent is None:
-            arbre.ajouter(ID[nom], nom)
+    for nomGenre, nomParent in GENRES:
+        if nomParent is None:
+            arbre.ajouter(ID[nomGenre], nomGenre)
         else:
-            arbre.ajouter(ID[nom], nom, ID[parent])
+            arbre.ajouter(ID[nomGenre], nomGenre, ID[nomParent])
     return arbre

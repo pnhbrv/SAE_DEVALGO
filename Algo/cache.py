@@ -11,6 +11,7 @@ from scoring import score_concert
 class CacheRecommandations:
 
     def __init__(self):
+        """Crée un cache vide."""
         # id_spectateur -> dict avec :
         #   version_prog : version de la programmation lors du calcul
         #   date_prefs   : date/version des préférences du spectateur

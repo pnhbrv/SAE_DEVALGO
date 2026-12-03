@@ -9,10 +9,12 @@ directement le parent, comme la colonne id_style_parent de la base.
 class ArbreGenres:
 
     def __init__(self):
+        """Crée un arbre de genres vide."""
         self.parent = {}  # id_genre -> id_parent (None si c'est une racine)
         self.libelle = {}  # id_genre -> nom du genre
 
     def ajouter(self, id_genre, libelle, id_parent=None):
+        """Ajoute un genre et le rattache à son parent."""
         self.parent[id_genre] = id_parent
         self.libelle[id_genre] = libelle
 

@@ -1,9 +1,10 @@
-from monApp.models import *
+from monApp.models import (Evenement, Groupe, Journee, Lieu, Spectateur, StyleMusical, TypeBillet)
 from monApp.commands import hacher
 from monApp.app import db
 
 
 def test_loaddb_command(runner, testapp):
+    """Vérifie le chargement du jeu de données."""
     file = "monApp/data/data.yml"
     result = runner.invoke(args=["loaddb", file])
     assert result.exit_code == 0
@@ -21,5 +22,6 @@ def test_loaddb_command(runner, testapp):
 
 
 def test_syncdb_command(runner):
+    """Vérifie la commande syncdb."""
     result = runner.invoke(args=["syncdb"])
     assert result.exit_code == 0

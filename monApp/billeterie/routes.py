@@ -9,6 +9,7 @@ from monApp.programmation.routes import date_en_francais
 
 
 def jour_valide(libelle, jour):
+    """Vérifie que tous les jours couverts par le pass existent au festival."""
     # le jour choisi et les suivants compris dans le pass doivent être des journées du festival
     return all(db.session.get(Journee, jour + timedelta(days=i)) for i in range(JOURS_PAR_PASS[libelle]))
 
@@ -53,6 +54,7 @@ FORMULES_DEFAUT = [
 @billeterie_bp.route('/billetterie/')
 @billeterie_bp.route('/billeterie/')
 def billeterie():
+    """Affiche les formules de billets."""
     if not current_user.is_authenticated:
         flash("Veuillez vous connecter pour accéder à la billetterie.", "danger")
         return redirect(url_for('auth.login', next=url_for('billeterie.billeterie')))
@@ -105,6 +107,7 @@ def billeterie():
 
 @billeterie_bp.route('/billeterie/selection/<int:id_type_billet>/', methods=("GET", "POST"))
 def selectionner(id_type_billet):
+    """Ajoute le billet choisi à la sélection."""
     if not current_user.is_authenticated:
         flash("Veuillez vous connecter pour réserver votre billet.", "danger")
         return redirect(url_for(

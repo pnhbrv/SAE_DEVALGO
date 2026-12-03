@@ -5,6 +5,7 @@ from tests.functional import login
 
 
 def ajouter_comptes(testapp):
+    """Ajoute un spectateur et un administrateur."""
     with testapp.app_context():
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe=hacher("emma")))
         db.session.add(
@@ -18,6 +19,7 @@ def ajouter_comptes(testapp):
 
 
 def test_admin_before_login(client):
+    """Vérifie la redirection vers la connexion."""
     response = client.get('/admin/')
     # vérifier redirection vers page Login
     assert response.status_code == 302
@@ -25,6 +27,7 @@ def test_admin_before_login(client):
 
 
 def test_admin_interdit_a_un_spectateur(client, testapp):
+    """Vérifie que l'espace est interdit à un spectateur."""
     ajouter_comptes(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/admin/')
@@ -32,6 +35,7 @@ def test_admin_interdit_a_un_spectateur(client, testapp):
 
 
 def test_admin_after_login(client, testapp):
+    """Vérifie le tableau de bord de l'administrateur."""
     ajouter_comptes(testapp)
     response = login(client, "admin@mail.com", "admin", "/admin/")
     assert response.status_code == 200
@@ -43,6 +47,7 @@ def test_admin_after_login(client, testapp):
 
 
 def test_lien_espace_admin_seulement_pour_l_admin(client, testapp):
+    """Vérifie que le lien d'administration est réservé à l'admin."""
     ajouter_comptes(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.get('/artistes/')
@@ -55,6 +60,7 @@ def test_lien_espace_admin_seulement_pour_l_admin(client, testapp):
 
 
 def test_stats_billets_acces(client, testapp):
+    """Vérifie l'accès aux statistiques des billets."""
     from tests.functional.test_route_admin_groupes import remplir_base
     assert client.get('/admin/billets/').status_code == 302
     remplir_base(testapp)
@@ -68,6 +74,7 @@ def test_stats_billets_acces(client, testapp):
 
 
 def test_billets_spectateur_recherche_ajout_suppression(client, testapp):
+    """Vérifie la recherche, l'ajout et la suppression de billets."""
     from monApp.models import Acheter, TypeBillet
     from tests.functional.test_route_admin_groupes import remplir_base
     remplir_base(testapp)

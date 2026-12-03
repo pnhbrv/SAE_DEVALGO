@@ -9,6 +9,7 @@ from monApp.models import Spectateur
 
 @auth_bp.route("/compte/")
 def compte():
+    """Affiche la page du compte."""
     return render_template("compte.html", title="Mon compte")
 
 
@@ -17,6 +18,7 @@ def compte():
     "POST",
 ))
 def login():
+    """Affiche et traite le formulaire de connexion."""
     unForm = LoginForm()
     unUser = None
     if not unForm.is_submitted():
@@ -25,8 +27,8 @@ def login():
         unUser = unForm.get_authenticated_user()
         if unUser:
             login_user(unUser)
-            next = unForm.next.data or url_for("menu.index")
-            return redirect(next)
+            pageSuivante = unForm.next.data or url_for("menu.index")
+            return redirect(pageSuivante)
     return render_template("login.html", title="Connexion", form=unForm)
 
 
@@ -35,6 +37,7 @@ def login():
     "POST",
 ))
 def inscription():
+    """Affiche et traite le formulaire d'inscription."""
     unForm = InscriptionForm()
     if unForm.validate_on_submit():
         if Spectateur.query.filter_by(email=unForm.email.data).first() is not None:
@@ -52,5 +55,6 @@ def inscription():
 
 @auth_bp.route("/deconnexion/")
 def logout():
+    """Déconnecte l'utilisateur."""
     logout_user()
     return redirect(url_for('menu.index'))

@@ -1,4 +1,5 @@
 def test_index(client):
+    """Vérifie la page d'accueil."""
     response = client.get('/')
     assert response.status_code == 200
     assert "Le Festival phare d'Orléans".encode() in response.data
@@ -7,6 +8,7 @@ def test_index(client):
 
 
 def test_index_connecte(client, testapp):
+    """Vérifie l'accueil d'un spectateur connecté."""
     from monApp.app import db
     from monApp.commands import hacher
     from monApp.models import Spectateur
@@ -21,11 +23,13 @@ def test_index_connecte(client, testapp):
 
 
 def test_index_slash(client):
+    """Vérifie l'adresse /index/."""
     response = client.get('/index/')
     assert response.status_code == 200
 
 
 def test_index_lien_artistes(client, testapp):
+    """Vérifie le lien vers les artistes."""
     from monApp.app import db
     from monApp.commands import hacher
     from monApp.models import Spectateur

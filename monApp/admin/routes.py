@@ -21,6 +21,7 @@ def verifier_admin():
 @admin_bp.route('/admin/')
 @login_required
 def tableauDeBord():
+    """Affiche le tableau de bord de l'administrateur."""
     verifier_admin()
     nbGroupes = Groupe.query.count()
     nbEvenements = Evenement.query.count()
@@ -37,6 +38,7 @@ def tableauDeBord():
 @admin_bp.route('/admin/billets/')
 @login_required
 def getStatsBillets():
+    """Affiche les ventes et les recettes par type de billet."""
     verifier_admin()
     # un type de billet sans vente apparaît quand même, avec 0 vendu (jointure externe)
     lesStats = (db.session.query(TypeBillet, func.count(Acheter.id_spectateur)).outerjoin(
@@ -55,6 +57,7 @@ def getStatsBillets():
 @admin_bp.route('/admin/billets/spectateurs/')
 @login_required
 def rechercherSpectateurs():
+    """Cherche des spectateurs par nom, prénom ou email."""
     verifier_admin()
     recherche = request.args.get('recherche', '').strip()
     lesSpectateurs = []
@@ -70,6 +73,7 @@ def rechercherSpectateurs():
 
 
 def charger_spectateur(idS):
+    """Renvoie le spectateur demandé, ou une erreur 404 s'il est absent ou administrateur."""
     unSpectateur = db.session.get(Spectateur, idS)
     if unSpectateur is None or unSpectateur.est_admin:
         abort(404)
@@ -79,6 +83,7 @@ def charger_spectateur(idS):
 @admin_bp.route('/admin/billets/spectateurs/<int:idS>/')
 @login_required
 def getBilletsSpectateur(idS):
+    """Affiche les billets d'un spectateur."""
     verifier_admin()
     unSpectateur = charger_spectateur(idS)
     lesAchats = unSpectateur.achats.order_by(Acheter.date_achat).all()
@@ -93,11 +98,13 @@ def getBilletsSpectateur(idS):
 @admin_bp.route('/admin/billets/spectateurs/<int:idS>/ajouter/', methods=("POST", ))
 @login_required
 def ajouterBillet(idS):
+    """Ajoute un billet à un spectateur."""
     verifier_admin()
-    unSpectateur = charger_spectateur(idS)
+    charger_spectateur(idS)
     unForm = FormAjoutBillet()
     if unForm.validate_on_submit():
-        #même principe qu'au paiement : la date d'achat fait partie de la clé, on décale d'une seconde si elle existe déjà
+        # même principe qu'au paiement : la date d'achat fait partie de la clé,
+        # on décale d'une seconde si elle existe déjà
         dateAchat = datetime.now().replace(microsecond=0)
         while db.session.get(DateAchat, dateAchat) is not None:
             dateAchat += timedelta(seconds=1)
@@ -114,6 +121,7 @@ def ajouterBillet(idS):
 @admin_bp.route('/admin/billets/spectateurs/<int:idS>/supprimer/', methods=("POST", ))
 @login_required
 def supprimerBillet(idS):
+    """Supprime un billet d'un spectateur."""
     verifier_admin()
     charger_spectateur(idS)
     unForm = FormSupprBillet()
@@ -134,6 +142,7 @@ def supprimerBillet(idS):
 @admin_bp.route('/admin/groupes/')
 @login_required
 def getGroupes():
+    """Affiche la liste des groupes."""
     verifier_admin()
     lesGroupes = Groupe.query.order_by(Groupe.nom_groupe).all()
     return render_template("groupes_list.html", title="Liste des artistes", groupes=lesGroupes)
@@ -142,6 +151,7 @@ def getGroupes():
 @admin_bp.route('/admin/groupe/')
 @login_required
 def createGroupe():
+    """Affiche le formulaire d'ajout d'un groupe."""
     verifier_admin()
     unForm = FormGroupe()
     return render_template("groupe_create.html", title="Ajouter un groupe", createForm=unForm)
@@ -150,6 +160,7 @@ def createGroupe():
 @admin_bp.route('/admin/groupe/insert/', methods=("POST", ))
 @login_required
 def insertGroupe():
+    """Enregistre un nouveau groupe."""
     verifier_admin()
     insertedGroupe = None
     unForm = FormGroupe()
@@ -181,6 +192,7 @@ def insertGroupe():
 @admin_bp.route('/admin/groupes/<int:idG>/update/')
 @login_required
 def updateGroupe(idG):
+    """Affiche le formulaire de modification d'un groupe."""
     verifier_admin()
     unGroupe = db.session.get(Groupe, idG)
     if unGroupe is None:
@@ -199,6 +211,7 @@ def updateGroupe(idG):
 @admin_bp.route('/admin/groupe/save/', methods=("POST", ))
 @login_required
 def saveGroupe():
+    """Enregistre les modifications d'un groupe."""
     verifier_admin()
     updatedGroupe = None
     unForm = FormGroupe()
@@ -242,6 +255,7 @@ def saveGroupe():
 @admin_bp.route('/admin/groupes/<int:idG>/delete/')
 @login_required
 def deleteGroupe(idG):
+    """Affiche la confirmation de suppression d'un groupe."""
     verifier_admin()
     unGroupe = db.session.get(Groupe, idG)
     if unGroupe is None:
@@ -256,6 +270,7 @@ def deleteGroupe(idG):
 @admin_bp.route('/admin/groupe/erase/', methods=("POST", ))
 @login_required
 def eraseGroupe():
+    """Supprime un groupe et ses liaisons."""
     verifier_admin()
     deletedGroupe = None
     unForm = FormGroupe()
@@ -281,6 +296,7 @@ def eraseGroupe():
 @admin_bp.route('/admin/hebergements/')
 @login_required
 def getHebergements():
+    """Affiche la liste des hébergements."""
     verifier_admin()
     lesHebergements = Hebergement.query.order_by(Hebergement.nom_hebergement).all()
     return render_template("hebergements_list.html", title="Liste des hébergements", hebergements=lesHebergements)
@@ -289,6 +305,7 @@ def getHebergements():
 @admin_bp.route('/admin/hebergement/')
 @login_required
 def createHebergement():
+    """Affiche le formulaire d'ajout d'un hébergement."""
     verifier_admin()
     unForm = FormHebergement()
     return render_template("hebergement_create.html", title="Ajouter un hébergement", createForm=unForm)
@@ -297,6 +314,7 @@ def createHebergement():
 @admin_bp.route('/admin/hebergement/insert/', methods=("POST", ))
 @login_required
 def insertHebergement():
+    """Enregistre un nouvel hébergement."""
     verifier_admin()
     unForm = FormHebergement()
     if unForm.validate_on_submit():
@@ -315,6 +333,7 @@ def insertHebergement():
 @admin_bp.route('/admin/hebergements/<int:idH>/delete/')
 @login_required
 def deleteHebergement(idH):
+    """Affiche la confirmation de suppression d'un hébergement."""
     verifier_admin()
     unHebergement = db.session.get(Hebergement, idH)
     if unHebergement is None:
@@ -329,6 +348,7 @@ def deleteHebergement(idH):
 @admin_bp.route('/admin/hebergement/erase/', methods=("POST", ))
 @login_required
 def eraseHebergement():
+    """Supprime un hébergement et ses logements."""
     verifier_admin()
     unForm = FormHebergement()
     idH = int(unForm.id_hebergement.data)
@@ -361,6 +381,7 @@ def remplissage(idH):
 @admin_bp.route('/admin/hebergements/<int:idH>/logement/')
 @login_required
 def createLogement(idH):
+    """Affiche le formulaire d'attribution d'un hébergement."""
     verifier_admin()
     unHebergement = db.session.get(Hebergement, idH)
     if unHebergement is None:
@@ -376,6 +397,7 @@ def createLogement(idH):
 @admin_bp.route('/admin/logement/insert/', methods=("POST", ))
 @login_required
 def insertLogement():
+    """Enregistre le logement d'un groupe pour une nuit."""
     verifier_admin()
     insertedLogement = None
     unForm = FormLogement()
@@ -442,6 +464,7 @@ def journee_de(debut):
 @admin_bp.route('/admin/evenements/')
 @login_required
 def getEvenements():
+    """Affiche la liste des événements."""
     verifier_admin()
     lesEvenements = Evenement.query.order_by(Evenement.date_heure_debut).all()
     return render_template("admin_evenements_list.html", title="Liste des événements", evenements=lesEvenements)
@@ -450,6 +473,7 @@ def getEvenements():
 @admin_bp.route('/admin/evenement/')
 @login_required
 def createEvenement():
+    """Affiche le formulaire d'ajout d'un événement."""
     verifier_admin()
     unForm = FormEvenement()
     return render_template("evenement_create.html", title="Ajouter un événement", createForm=unForm)
@@ -516,6 +540,7 @@ def verifier_programmation_evenement(unForm, idE=None, groupes_existants=None):
 @admin_bp.route('/admin/evenement/insert/', methods=("POST", ))
 @login_required
 def insertEvenement():
+    """Enregistre un nouvel événement."""
     verifier_admin()
     unForm = FormEvenement()
     if unForm.validate_on_submit():
@@ -554,6 +579,7 @@ def insertEvenement():
 @admin_bp.route('/admin/evenements/<int:idE>/update/')
 @login_required
 def updateEvenement(idE):
+    """Affiche le formulaire de modification d'un événement."""
     verifier_admin()
     unEvenement = db.session.get(Evenement, idE)
     if unEvenement is None:
@@ -583,6 +609,7 @@ def updateEvenement(idE):
 @admin_bp.route('/admin/evenement/save/', methods=("POST", ))
 @login_required
 def saveEvenement():
+    """Enregistre les modifications d'un événement."""
     verifier_admin()
     updatedEvenement = None
     unForm = FormEvenement()
@@ -626,6 +653,7 @@ def saveEvenement():
 @admin_bp.route('/admin/evenements/<int:idE>/delete/')
 @login_required
 def deleteEvenement(idE):
+    """Affiche la confirmation de suppression d'un événement."""
     verifier_admin()
     unEvenement = db.session.get(Evenement, idE)
     if unEvenement is None:
@@ -640,6 +668,7 @@ def deleteEvenement(idE):
 @admin_bp.route('/admin/evenement/erase/', methods=("POST", ))
 @login_required
 def eraseEvenement():
+    """Supprime un événement et ses liaisons."""
     verifier_admin()
     unForm = FormEvenement()
     idE = int(unForm.id_evenement.data)
@@ -659,6 +688,7 @@ def eraseEvenement():
 @admin_bp.route('/admin/preinscriptions/')
 @login_required
 def getPreinscriptions():
+    """Affiche la liste des pré-inscriptions."""
     verifier_admin()
     lesPreinscriptions = (PreInscrire.query.join(Evenement, PreInscrire.id_evenement == Evenement.id_evenement).join(
         Spectateur,

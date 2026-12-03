@@ -7,6 +7,7 @@ COMMONS = 'https://upload.wikimedia.org/wikipedia/commons'
 
 
 def test_vignette_reduit_les_photos():
+    """Vérifie la réduction des adresses de photos."""
     assert vignette('https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/960px-X.jpg?utm_source=a') \
         == 'https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/X.jpg/250px-X.jpg'
     assert vignette(COMMONS + '/a/ab/X.jpg', 500) == COMMONS + '/thumb/a/ab/X.jpg/500px-X.jpg'
@@ -15,6 +16,7 @@ def test_vignette_reduit_les_photos():
 
 
 def test_liste_artistes_charge_les_vignettes_a_la_demande(client, testapp):
+    """Vérifie le chargement différé des vignettes."""
     with testapp.app_context():
         db.session.add(Groupe(nom_groupe="Muse", liens_photos=COMMONS + "/a/ab/L'X.jpg"))
         db.session.commit()
@@ -25,6 +27,7 @@ def test_liste_artistes_charge_les_vignettes_a_la_demande(client, testapp):
 
 
 def test_similaires_le_meme_sous_style_passe_devant(testapp):
+    """Vérifie la priorité au même sous-style."""
     with testapp.app_context():
         for id_style, nom, parent in [(1, "Rock", None), (2, "Grunge", 1)]:
             unStyle = StyleMusical(libelle_style=nom, id_style_parent=parent)

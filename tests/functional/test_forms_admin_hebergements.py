@@ -7,6 +7,7 @@ from tests.functional.test_route_admin_hebergements import ajouter_hebergement
 
 
 def ajouter_groupe(testapp):
+    """Ajoute un second groupe à la base de test."""
     with testapp.app_context():
         unGroupe = Groupe(nom_groupe="Indochine")
         unGroupe.set_id_groupe(2)
@@ -15,6 +16,7 @@ def ajouter_groupe(testapp):
 
 
 def test_insert_logement_success(client, testapp):
+    """Vérifie l'attribution d'un logement."""
     remplir_base(testapp)
     ajouter_hebergement(testapp)
     ajouter_groupe(testapp)
@@ -38,6 +40,7 @@ def test_insert_logement_success(client, testapp):
 
 
 def test_insert_logement_capacite_depassee(client, testapp):
+    """Vérifie le refus au-delà de la capacité."""
     remplir_base(testapp)
     ajouter_hebergement(testapp)
     ajouter_groupe(testapp)
@@ -56,6 +59,7 @@ def test_insert_logement_capacite_depassee(client, testapp):
 
 
 def test_insert_logement_autre_nuit_capacite_entiere(client, testapp):
+    """Vérifie que la capacité est comptée par nuit."""
     remplir_base(testapp)
     ajouter_hebergement(testapp)
     ajouter_groupe(testapp)
@@ -74,6 +78,7 @@ def test_insert_logement_autre_nuit_capacite_entiere(client, testapp):
 
 
 def test_insert_logement_groupe_deja_loge(client, testapp):
+    """Vérifie le refus d'un groupe déjà logé."""
     remplir_base(testapp)
     ajouter_hebergement(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -91,6 +96,7 @@ def test_insert_logement_groupe_deja_loge(client, testapp):
 
 
 def test_insert_logement_champs_manquants(client, testapp):
+    """Vérifie le refus d'un formulaire incomplet."""
     remplir_base(testapp)
     ajouter_hebergement(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -106,6 +112,7 @@ def test_insert_logement_champs_manquants(client, testapp):
 
 
 def test_insert_logement_hebergement_inconnu(client, testapp):
+    """Vérifie le cas d'un hébergement inconnu."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/logement/insert/",

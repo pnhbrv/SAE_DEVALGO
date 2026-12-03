@@ -6,6 +6,7 @@ from .app import db
 
 
 def hacher(mot_de_passe):
+    """Renvoie l'empreinte SHA-256 du mot de passe."""
     m = sha256()
     m.update(mot_de_passe.encode())
     return m.hexdigest()
@@ -15,6 +16,7 @@ def hacher(mot_de_passe):
 @click.argument('filename')
 @with_appcontext
 def loaddb(filename):
+    """Recrée la base et la remplit depuis un fichier YAML."""
 
     db.drop_all()
     db.create_all()
@@ -134,10 +136,12 @@ def loaddb(filename):
 @click.command('syncdb')
 @with_appcontext
 def syncdb():
+    """Crée les tables manquantes de la base."""
     db.create_all()
     lg.warning('Database synchronized!')
 
 
 def register_commands(app):
+    """Ajoute les commandes à l'interface Flask."""
     app.cli.add_command(loaddb)
     app.cli.add_command(syncdb)

@@ -11,6 +11,7 @@ class LoginForm(FlaskForm):
     next = HiddenField()
 
     def get_authenticated_user(self):
+        """Renvoie le spectateur si l'email et le mot de passe sont corrects, sinon None."""
         unUser = Spectateur.query.filter_by(email=self.Login.data).first()
         if unUser is None:
             return None

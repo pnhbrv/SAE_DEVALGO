@@ -17,6 +17,7 @@ arbre = creer_arbre()
 
 
 def liste_ids(selection):
+    """Renvoie les ids des concerts sélectionnés."""
     ids = []
     for concert in selection:
         ids.append(concert.id)
@@ -32,6 +33,7 @@ CONCERTS = [
 
 
 def test_le_cache_renvoie_directement_sans_recalculer():
+    """Vérifie que le cache rend le résultat déjà calculé."""
     cache = CacheRecommandations()
     prefs = {ID["Rock"]: 5}
 
@@ -50,6 +52,7 @@ def test_le_cache_renvoie_directement_sans_recalculer():
 
 
 def test_le_cache_est_invalide_si_la_programmation_change():
+    """Vérifie qu'une nouvelle programmation invalide le cache."""
     cache = CacheRecommandations()
     prefs = {ID["Rock"]: 5}
 
@@ -62,6 +65,7 @@ def test_le_cache_est_invalide_si_la_programmation_change():
 
 
 def test_le_cache_est_invalide_si_les_preferences_changent():
+    """Vérifie que de nouvelles préférences invalident le cache."""
     cache = CacheRecommandations()
     prefs_v1 = {ID["Rock"]: 5}
 
@@ -74,6 +78,7 @@ def test_le_cache_est_invalide_si_les_preferences_changent():
 
 
 def test_invalidation_manuelle_du_cache():
+    """Vérifie l'invalidation d'un spectateur."""
     cache = CacheRecommandations()
     prefs = {ID["Rock"]: 5}
 
@@ -91,6 +96,7 @@ def test_invalidation_manuelle_du_cache():
 
 
 def test_recommander_fonctionne_sans_cache():
+    """Vérifie la recommandation sans cache."""
     prefs = {ID["Rock"]: 5}
     res, score = recommander(1, arbre, prefs, CONCERTS, cache=None)
     assert len(res) > 0
@@ -98,6 +104,7 @@ def test_recommander_fonctionne_sans_cache():
 
 
 def test_deux_spectateurs_ont_chacun_leur_recommandation():
+    """Vérifie que chaque spectateur a sa propre entrée."""
     cache = CacheRecommandations()
     prefs_rock = {ID["Rock"]: 5, ID["Hip-hop"]: -5}
     prefs_rap = {ID["Hip-hop"]: 5, ID["Rock"]: -5}
@@ -115,6 +122,7 @@ def test_deux_spectateurs_ont_chacun_leur_recommandation():
 
 
 def test_le_cache_evite_vraiment_le_recalcul():
+    """Vérifie qu'un second appel ne recalcule pas."""
     cache = CacheRecommandations()
     prefs = {ID["Rock"]: 5}
 
@@ -130,6 +138,7 @@ def test_le_cache_evite_vraiment_le_recalcul():
 
 
 def test_cache_avec_resultat_vide():
+    """Vérifie qu'un résultat vide est aussi mis en cache."""
     cache = CacheRecommandations()
     res, score = recommander(1, arbre, PROFIL_REFUSE_TOUT, PROGRAMMATION_JOURNEE, cache=cache, version_prog=1)
     assert res == []
@@ -139,6 +148,7 @@ def test_cache_avec_resultat_vide():
 
 
 def test_cache_date_prefs_cas_limites():
+    """Vérifie les cas limites sur la date des préférences."""
     cache = CacheRecommandations()
     prefs = {ID["Rock"]: 5}
 
@@ -155,12 +165,14 @@ def test_cache_date_prefs_cas_limites():
 
 
 def test_invalider_spectateur_inconnu_ne_plante_pas():
+    """Vérifie qu'invalider un inconnu est sans effet."""
     cache = CacheRecommandations()
     cache.invalider(999)
     assert cache.obtenir(999) is None
 
 
 def test_recommander_journee_realiste_plusieurs_profils():
+    """Vérifie la recommandation sur une journée pour plusieurs profils."""
     cache = CacheRecommandations()
 
     # Profil Rock (sauf Garage rock) avec 15 min de trajet entre scènes

@@ -6,6 +6,7 @@ from tests.functional.test_route_admin_groupes import remplir_base
 
 
 def test_hebergement_admin_before_login(client):
+    """Vérifie que les pages exigent une connexion."""
     assert client.get('/admin/hebergements/').status_code == 302
     response = client.get('/admin/hebergement/')
     assert response.status_code == 302
@@ -13,6 +14,7 @@ def test_hebergement_admin_before_login(client):
 
 
 def test_hebergement_admin_interdit_a_un_spectateur(client, testapp):
+    """Vérifie que les pages sont interdites à un spectateur."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     assert client.get('/admin/hebergements/').status_code == 403
@@ -25,6 +27,7 @@ def test_hebergement_admin_interdit_a_un_spectateur(client, testapp):
 
 
 def ajouter_hebergement(testapp):
+    """Ajoute un hébergement, des nuits et un logement."""
     with testapp.app_context():
         unHebergement = Hebergement("Camping Loire", "Quai du Roi", 10)
         unHebergement.set_id_hebergement(1)
@@ -37,6 +40,7 @@ def ajouter_hebergement(testapp):
 
 
 def test_create_logement_after_login(client, testapp):
+    """Vérifie le formulaire d'attribution d'un logement."""
     remplir_base(testapp)
     ajouter_hebergement(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -58,6 +62,7 @@ def test_create_logement_after_login(client, testapp):
 
 
 def test_create_hebergement_after_login(client, testapp):
+    """Vérifie le formulaire d'ajout."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/hebergement/')
@@ -69,6 +74,7 @@ def test_create_hebergement_after_login(client, testapp):
 
 
 def test_insert_hebergement_success(client, testapp):
+    """Vérifie l'ajout d'un hébergement."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post(
@@ -91,6 +97,7 @@ def test_insert_hebergement_success(client, testapp):
 
 
 def test_insert_hebergement_champs_invalides(client, testapp):
+    """Vérifie le refus de champs invalides."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post(
@@ -110,6 +117,7 @@ def test_insert_hebergement_champs_invalides(client, testapp):
 
 
 def test_liste_et_suppression_hebergement_after_login(client, testapp):
+    """Vérifie la liste et la suppression d'un hébergement."""
     remplir_base(testapp)
     with testapp.app_context():
         jour = datetime.date(2026, 10, 10)

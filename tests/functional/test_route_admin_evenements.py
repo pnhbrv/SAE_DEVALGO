@@ -6,6 +6,7 @@ from tests.functional.test_route_admin_groupes import remplir_base
 
 
 def ajouter_lieu(testapp):
+    """Ajoute un lieu à la base de test."""
     with testapp.app_context():
         unLieu = Lieu(nom_lieu="Zénith", adresse="Orléans", jauge_max=5000)
         unLieu.set_id_lieu(1)
@@ -14,6 +15,7 @@ def ajouter_lieu(testapp):
 
 
 def test_evenement_admin_before_login(client):
+    """Vérifie que les pages exigent une connexion."""
     response = client.get('/admin/evenement/')
     assert response.status_code == 302
     assert "/connexion/?next=%2Fadmin%2Fevenement%2F" in response.headers["Location"]
@@ -21,6 +23,7 @@ def test_evenement_admin_before_login(client):
 
 
 def test_evenement_admin_interdit_a_un_spectateur(client, testapp):
+    """Vérifie que les pages sont interdites à un spectateur."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     assert client.get('/admin/evenements/').status_code == 403
@@ -33,6 +36,7 @@ def test_evenement_admin_interdit_a_un_spectateur(client, testapp):
 
 
 def ajouter_evenement(testapp):
+    """Ajoute un lieu, une journée et un événement."""
     ajouter_lieu(testapp)
     with testapp.app_context():
         jour = datetime(2026, 10, 14).date()
@@ -53,6 +57,7 @@ def ajouter_evenement(testapp):
 
 
 def test_update_evenement_after_login(client, testapp):
+    """Vérifie le formulaire de modification."""
     remplir_base(testapp)
     ajouter_evenement(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -70,6 +75,7 @@ def test_update_evenement_after_login(client, testapp):
 
 
 def test_create_evenement_after_login(client, testapp):
+    """Vérifie le formulaire d'ajout."""
     remplir_base(testapp)
     ajouter_lieu(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -88,6 +94,7 @@ def test_create_evenement_after_login(client, testapp):
 
 
 def test_insert_evenement_success(client, testapp):
+    """Vérifie l'ajout d'un événement."""
     remplir_base(testapp)
     ajouter_lieu(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -126,6 +133,7 @@ def test_insert_evenement_success(client, testapp):
 
 
 def test_insert_evenement_sans_titre_echoue(client, testapp):
+    """Vérifie le refus d'un événement sans titre."""
     remplir_base(testapp)
     ajouter_lieu(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -142,6 +150,7 @@ def test_insert_evenement_sans_titre_echoue(client, testapp):
 
 
 def test_liste_et_suppression_evenement_after_login(client, testapp):
+    """Vérifie la liste et la suppression d'un événement."""
     remplir_base(testapp)
     ajouter_lieu(testapp)
     login(client, "admin@mail.com", "admin", "")

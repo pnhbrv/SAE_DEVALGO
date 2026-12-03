@@ -1,4 +1,5 @@
 def login(client, username, password, next_path):
+    """Envoie le formulaire de connexion."""
     return client.post("/connexion/",
                        data={
                            "Login": username,

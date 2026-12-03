@@ -18,11 +18,13 @@ MOIS = [
 
 
 def date_en_francais(une_date):
+    """Renvoie la date écrite en français."""
     # ex. « Mardi 13 Octobre » comme sur la maquette
     return JOURS[une_date.weekday()] + " " + str(une_date.day) + " " + MOIS[une_date.month - 1]
 
 
 def evenements_publics(lesEvenements):
+    """Renvoie les événements publics, sans doublon et triés par heure."""
     # seuls les événements publics apparaissent dans la programmation [Source : Festival.pdf §2 ; EVENEMENT.est_public]
     lesPublics = []
     for unEvenement in lesEvenements:
@@ -33,6 +35,7 @@ def evenements_publics(lesEvenements):
 
 @programmation_bp.route('/programmation/')
 def getProgrammation():
+    """Affiche la programmation par jour, lieu, artiste ou style."""
     vue = request.args.get('vue', 'jour')
     choix = request.args.get('choix')
     lesEvenements = []
@@ -82,16 +85,19 @@ def getProgrammation():
 
 
 def fin_evenement(unEvenement):
+    """Renvoie la date et l'heure de fin d'un événement."""
     return unEvenement.date_heure_debut + datetime.timedelta(minutes=unEvenement.duree)
 
 
 def verifier_pre_inscription(unSpectateur, unEvenement):
+    """Renvoie le motif de refus d'une pré-inscription, ou None si elle est possible."""
     # Règles des triggers BEFORE INSERT ON PRE_INSCRIRE de SQL/Creation.sql, recodées en Python
     # 1. TRG_Check_Droit_PreInscription : un billet acheté donne accès à la journée
     aDroit = False
     for unAchat in Acheter.query.filter_by(id_spectateur=unSpectateur.id_spectateur).all():
         # un billet acheté pour un jour précis ne donne accès qu'à ses jours
-        # shortcut: un achat sans jour (pass festival, ancien achat) donne accès à toute la période, à resserrer si on migre les anciens achats
+        # shortcut: un achat sans jour (pass festival, ancien achat) donne accès à toute la période,
+        # à resserrer si on migre les anciens achats
         if unAchat.date_jour_choisi is not None:
             dernier = unAchat.date_jour_choisi + datetime.timedelta(
                 days=JOURS_PAR_PASS.get(unAchat.type_billet.libelle, 1) - 1)
@@ -122,6 +128,7 @@ def verifier_pre_inscription(unSpectateur, unEvenement):
 @programmation_bp.route('/inscription/insert/', methods=("POST", ))
 @login_required
 def insertInscription():
+    """Enregistre la pré-inscription à un événement."""
     # [Source : TP 5 — vue POST ; TP 6 — login_required ; Festival.pdf §1 — pré-inscription]
     unForm = FormInscription()
     unEvenement = db.session.get(Evenement, int(unForm.id_evenement.data))

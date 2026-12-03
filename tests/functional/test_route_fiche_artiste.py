@@ -7,6 +7,7 @@ from monApp.recommandation import groupes_similaires
 
 
 def ajouter_groupe(id_groupe, nom, id_style):
+    """Ajoute un groupe avec ses liens."""
     unGroupe = Groupe(nom_groupe=nom,
                       description="Description de " + nom,
                       liens_videos="https://www.youtube.com/watch?v=abc123",
@@ -17,6 +18,7 @@ def ajouter_groupe(id_groupe, nom, id_style):
 
 
 def remplir_base(testapp):
+    """Ajoute les styles et les groupes de test."""
     # Rock (1) > Punk (2) ; Jazz (3)
     with testapp.app_context():
         for id_style, libelle, parent in [(1, "Rock", None), (2, "Punk", 1), (3, "Jazz", None)]:
@@ -61,6 +63,7 @@ def remplir_base(testapp):
 
 
 def noms(groupes):
+    """Renvoie les noms des groupes."""
     resultat = []
     for unGroupe in groupes:
         resultat.append(unGroupe.nom_groupe)
@@ -68,6 +71,7 @@ def noms(groupes):
 
 
 def test_fiche_d_un_groupe(client, testapp):
+    """Vérifie le contenu d'une fiche."""
     remplir_base(testapp)
     response = client.get('/artistes/1/')
     assert response.status_code == 200
@@ -83,18 +87,21 @@ def test_fiche_d_un_groupe(client, testapp):
 
 
 def test_fiche_d_un_groupe_inconnu(client, testapp):
+    """Vérifie l'erreur 404 d'un groupe inconnu."""
     remplir_base(testapp)
     response = client.get('/artistes/999/')
     assert response.status_code == 404
 
 
 def test_les_cartes_menent_a_la_fiche(client, testapp):
+    """Vérifie le lien des cartes vers la fiche."""
     remplir_base(testapp)
     response = client.get('/artistes/')
     assert b'href="/artistes/1/"' in response.data
 
 
 def test_groupes_similaires(testapp):
+    """Vérifie les groupes similaires."""
     remplir_base(testapp)
     with testapp.app_context():
         muse = Groupe.query.filter_by(id_groupe=1).first()
@@ -105,6 +112,7 @@ def test_groupes_similaires(testapp):
 
 
 def test_lien_video_integree():
+    """Vérifie la conversion des liens vidéo."""
     assert lien_video_integree("https://www.youtube.com/watch?v=abc123") == "https://www.youtube.com/embed/abc123"
     assert lien_video_integree("https://www.youtube.com/watch?v=abc123&t=10") == "https://www.youtube.com/embed/abc123"
     assert lien_video_integree("https://www.youtube.com/results?search_query=Adele") is None

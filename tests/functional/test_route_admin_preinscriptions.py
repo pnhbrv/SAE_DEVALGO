@@ -6,18 +6,21 @@ from tests.functional.test_route_admin_groupes import remplir_base
 
 
 def test_preinscriptions_admin_before_login(client):
+    """Vérifie que la liste exige une connexion."""
     response = client.get('/admin/preinscriptions/')
     assert response.status_code == 302
     assert "/connexion/?next=%2Fadmin%2Fpreinscriptions%2F" in response.headers["Location"]
 
 
 def test_preinscriptions_admin_interdit_a_un_spectateur(client, testapp):
+    """Vérifie que la liste est interdite à un spectateur."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     assert client.get('/admin/preinscriptions/').status_code == 403
 
 
 def test_liste_preinscriptions_vide(client, testapp):
+    """Vérifie la liste sans pré-inscription."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/preinscriptions/')
@@ -27,6 +30,7 @@ def test_liste_preinscriptions_vide(client, testapp):
 
 
 def test_liste_preinscriptions_after_login(client, testapp):
+    """Vérifie la liste remplie."""
     remplir_base(testapp)
     with testapp.app_context():
         jour = date(2026, 10, 14)

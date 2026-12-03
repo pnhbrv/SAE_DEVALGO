@@ -1,9 +1,12 @@
 import datetime
 import decimal
-from monApp.models import *
+from monApp.models import (Acheter, AvoirStyle, Composer, DateAchat, DateNuit, DonnerAcces, EstSimilaire, Evenement,
+                           Groupe, Hebergement, Instrument, Jouer, Journee, Lieu, Loger, Membre, MettreEnFavori,
+                           Participer, PreInscrire, Spectateur, StyleMusical, TypeBillet, load_user)
 
 
 def test_membre_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de Membre."""
     obj = Membre(nom="Texte", prenom="Texte")
     assert obj.get_nom() == "Texte"
     assert obj.get_prenom() == "Texte"
@@ -17,6 +20,7 @@ def test_membre_init_getters_setters():
 
 
 def test_instrument_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de Instrument."""
     obj = Instrument(libelle_instrument="Texte")
     assert obj.get_libelle_instrument() == "Texte"
     obj.set_id_instrument(5)
@@ -27,6 +31,7 @@ def test_instrument_init_getters_setters():
 
 
 def test_groupe_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de Groupe."""
     obj = Groupe(nom_groupe="Texte",
                  description="Texte long",
                  liens_photos="Texte long",
@@ -61,6 +66,7 @@ def test_groupe_init_getters_setters():
 
 
 def test_stylemusical_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de StyleMusical."""
     obj = StyleMusical(libelle_style="Texte", id_style_parent=5)
     assert obj.get_libelle_style() == "Texte"
     assert obj.get_id_style_parent() == 5
@@ -74,6 +80,7 @@ def test_stylemusical_init_getters_setters():
 
 
 def test_typebillet_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de TypeBillet."""
     obj = TypeBillet(libelle="Texte", prix=decimal.Decimal("19.99"))
     assert obj.get_libelle() == "Texte"
     assert obj.get_prix() == decimal.Decimal("19.99")
@@ -87,6 +94,7 @@ def test_typebillet_init_getters_setters():
 
 
 def test_journee_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de Journee."""
     obj = Journee(date_jour=datetime.date(2026, 10, 10),
                   heure_debut_officielle=datetime.time(14, 0),
                   heure_fin_officielle=datetime.time(14, 0))
@@ -103,6 +111,7 @@ def test_journee_init_getters_setters():
 
 
 def test_lieu_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de Lieu."""
     obj = Lieu(nom_lieu="Texte", adresse="Texte", jauge_max=5)
     assert obj.get_nom_lieu() == "Texte"
     assert obj.get_adresse() == "Texte"
@@ -119,6 +128,7 @@ def test_lieu_init_getters_setters():
 
 
 def test_hebergement_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de Hebergement."""
     obj = Hebergement(nom_hebergement="Texte", adresse="Texte", capacite_places_par_jour=5)
     assert obj.get_nom_hebergement() == "Texte"
     assert obj.get_adresse() == "Texte"
@@ -135,6 +145,7 @@ def test_hebergement_init_getters_setters():
 
 
 def test_dateachat_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de DateAchat."""
     obj = DateAchat(date_achat=datetime.datetime(2026, 10, 10, 14, 0))
     assert obj.get_date_achat() == datetime.datetime(2026, 10, 10, 14, 0)
     obj.set_date_achat(datetime.datetime(2026, 10, 10, 14, 0))
@@ -143,6 +154,7 @@ def test_dateachat_init_getters_setters():
 
 
 def test_datenuit_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de DateNuit."""
     obj = DateNuit(date_nuit=datetime.date(2026, 10, 10))
     assert obj.get_date_nuit() == datetime.date(2026, 10, 10)
     obj.set_date_nuit(datetime.date(2026, 10, 10))
@@ -151,6 +163,7 @@ def test_datenuit_init_getters_setters():
 
 
 def test_evenement_init_getters_setters():
+    """Vérifie le constructeur et les accesseurs de Evenement."""
     obj = Evenement(titre="Texte",
                     type_evenement="Texte",
                     date_heure_debut=datetime.datetime(2026, 10, 10, 14, 0),
@@ -197,6 +210,7 @@ def test_evenement_init_getters_setters():
 
 
 def test_spectateur():
+    """Vérifie les accesseurs de Spectateur."""
     s = Spectateur(nom="Leroy", prenom="Emma", email="emma.leroy@example.com", mot_de_passe="x")
     assert s.get_email() == "emma.leroy@example.com"
     assert s.get_id() == "emma.leroy@example.com"
@@ -212,6 +226,7 @@ def test_spectateur():
 
 
 def test_jouer():
+    """Vérifie les attributs et la représentation de Jouer."""
     obj = Jouer(id_membre=5, id_instrument=5)
     assert obj.id_membre == 5
     assert obj.id_instrument == 5
@@ -219,6 +234,7 @@ def test_jouer():
 
 
 def test_composer():
+    """Vérifie les attributs et la représentation de Composer."""
     obj = Composer(id_membre=5, id_groupe=5)
     assert obj.id_membre == 5
     assert obj.id_groupe == 5
@@ -226,6 +242,7 @@ def test_composer():
 
 
 def test_estsimilaire():
+    """Vérifie les attributs et la représentation de EstSimilaire."""
     obj = EstSimilaire(id_groupe=5, id_groupe_similaire=5)
     assert obj.id_groupe == 5
     assert obj.id_groupe_similaire == 5
@@ -233,6 +250,7 @@ def test_estsimilaire():
 
 
 def test_avoirstyle():
+    """Vérifie les attributs et la représentation de AvoirStyle."""
     obj = AvoirStyle(id_groupe=5, id_style=5)
     assert obj.id_groupe == 5
     assert obj.id_style == 5
@@ -240,6 +258,7 @@ def test_avoirstyle():
 
 
 def test_mettreenfavori():
+    """Vérifie les attributs et la représentation de MettreEnFavori."""
     obj = MettreEnFavori(id_spectateur=5, id_groupe=5)
     assert obj.id_spectateur == 5
     assert obj.id_groupe == 5
@@ -247,6 +266,7 @@ def test_mettreenfavori():
 
 
 def test_acheter():
+    """Vérifie les attributs et la représentation de Acheter."""
     obj = Acheter(id_spectateur=5, id_type_billet=5, date_achat=datetime.datetime(2026, 10, 10, 14, 0))
     assert obj.id_spectateur == 5
     assert obj.id_type_billet == 5
@@ -255,6 +275,7 @@ def test_acheter():
 
 
 def test_donneracces():
+    """Vérifie les attributs et la représentation de DonnerAcces."""
     obj = DonnerAcces(id_type_billet=5, date_jour=datetime.date(2026, 10, 10))
     assert obj.id_type_billet == 5
     assert obj.date_jour == datetime.date(2026, 10, 10)
@@ -262,6 +283,7 @@ def test_donneracces():
 
 
 def test_preinscrire():
+    """Vérifie les attributs et la représentation de PreInscrire."""
     obj = PreInscrire(id_spectateur=5, id_evenement=5)
     assert obj.id_spectateur == 5
     assert obj.id_evenement == 5
@@ -269,6 +291,7 @@ def test_preinscrire():
 
 
 def test_participer():
+    """Vérifie les attributs et la représentation de Participer."""
     obj = Participer(id_groupe=5, id_evenement=5)
     assert obj.id_groupe == 5
     assert obj.id_evenement == 5
@@ -276,6 +299,7 @@ def test_participer():
 
 
 def test_loger():
+    """Vérifie les attributs et la représentation de Loger."""
     obj = Loger(id_groupe=5, id_hebergement=5, date_nuit=datetime.date(2026, 10, 10), nb_places_necessaires=5)
     assert obj.id_groupe == 5
     assert obj.id_hebergement == 5
@@ -285,6 +309,7 @@ def test_loger():
 
 
 def test_load_user(testapp):
+    """Vérifie le chargement d'un utilisateur par email."""
     from monApp.app import db
     with testapp.app_context():
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma.leroy@example.com", mot_de_passe="x"))

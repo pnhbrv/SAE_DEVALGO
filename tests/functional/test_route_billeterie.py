@@ -7,6 +7,7 @@ from tests.functional import login
 
 
 def connecter_spectateur(client, testapp):
+    """Crée un spectateur et le connecte."""
     with testapp.app_context():
         db.session.add(Spectateur(
             nom="Dubois",
@@ -19,12 +20,14 @@ def connecter_spectateur(client, testapp):
 
 
 def ajouter_journees(testapp, nb=2):
+    """Ajoute des journées de festival."""
     with testapp.app_context():
         db.session.add_all([Journee(date(2026, 10, 10 + i), time(14), time(4)) for i in range(nb)])
         db.session.commit()
 
 
 def test_billeterie_demande_connexion(client):
+    """Vérifie que la billetterie exige une connexion."""
     response = client.get('/billeterie/', follow_redirects=True)
     assert response.status_code == 200
     assert response.request.path == "/connexion/"
@@ -32,6 +35,7 @@ def test_billeterie_demande_connexion(client):
 
 
 def test_billeterie_get_defaut(client, testapp):
+    """Vérifie la page sans billet en base."""
     connecter_spectateur(client, testapp)
     response = client.get('/billeterie/')
     assert response.status_code == 200
@@ -56,6 +60,7 @@ def test_billeterie_get_defaut(client, testapp):
 
 
 def test_billeterie_avec_bdd(client, testapp):
+    """Vérifie l'affichage des billets de la base."""
     with testapp.app_context():
         db.session.add(TypeBillet(libelle="Pass 1 jour", prix=19.99))
         db.session.add(TypeBillet(libelle="Pass VIP", prix=99.99))
@@ -70,6 +75,7 @@ def test_billeterie_avec_bdd(client, testapp):
 
 
 def test_billetterie_alias(client, testapp):
+    """Vérifie la seconde adresse de la billetterie."""
     connecter_spectateur(client, testapp)
     response = client.get('/billetterie/')
     assert response.status_code == 200
@@ -77,6 +83,7 @@ def test_billetterie_alias(client, testapp):
 
 
 def test_selectionner_non_connecte(client):
+    """Vérifie que la sélection exige une connexion."""
     response = client.get('/billeterie/selection/1/', follow_redirects=True)
     assert response.status_code == 200
     assert response.request.path == "/connexion/"
@@ -85,6 +92,7 @@ def test_selectionner_non_connecte(client):
 
 
 def test_selectionner_connecte(client, testapp):
+    """Vérifie la sélection d'un billet."""
     with testapp.app_context():
         t = TypeBillet(libelle="Pass 1 jour", prix=19.99)
         db.session.add(t)
@@ -104,6 +112,7 @@ def test_selectionner_connecte(client, testapp):
 
 
 def test_selectionner_pass_selectionne_peut_etre_retire(client, testapp):
+    """Vérifie le retrait d'un pass sélectionné."""
     with testapp.app_context():
         db.session.add(TypeBillet(libelle="Pass 1 jour", prix=19.99))
         db.session.commit()
@@ -119,6 +128,7 @@ def test_selectionner_pass_selectionne_peut_etre_retire(client, testapp):
 
 
 def test_selectionner_billet_inconnu(client, testapp):
+    """Vérifie le refus d'un billet inconnu."""
     connecter_spectateur(client, testapp)
     response = client.get('/billeterie/selection/999/', follow_redirects=True)
     assert response.status_code == 200
@@ -127,6 +137,7 @@ def test_selectionner_billet_inconnu(client, testapp):
 
 
 def test_selectionner_formule_de_demo_sans_bdd(client, testapp):
+    """Vérifie la sélection d'une formule de démonstration."""
     ajouter_journees(testapp)
     connecter_spectateur(client, testapp)
     response = client.get('/billeterie/selection/1/?jour=2026-10-10', follow_redirects=True)
@@ -135,6 +146,7 @@ def test_selectionner_formule_de_demo_sans_bdd(client, testapp):
 
 
 def test_selectionner_quantite_via_popup(client, testapp):
+    """Vérifie le choix de la quantité."""
     with testapp.app_context():
         db.session.add(TypeBillet(libelle="Pass 1 jour", prix=19.99))
         db.session.commit()
@@ -160,6 +172,7 @@ def test_selectionner_quantite_via_popup(client, testapp):
 
 
 def test_selectionner_quantite_invalide(client, testapp):
+    """Vérifie le refus d'une quantité invalide."""
     connecter_spectateur(client, testapp)
     response = client.post('/billeterie/selection/1/', data={"quantite": "abc"}, follow_redirects=True)
     assert response.status_code == 200
@@ -167,6 +180,7 @@ def test_selectionner_quantite_invalide(client, testapp):
 
 
 def ajouter_pass(testapp):
+    """Ajoute trois types de pass."""
     with testapp.app_context():
         db.session.add_all([
             TypeBillet(libelle="Pass 1 jour", prix=19.99),
@@ -177,6 +191,7 @@ def ajouter_pass(testapp):
 
 
 def test_selectionner_exige_un_jour_valide(client, testapp):
+    """Vérifie le refus d'un jour invalide."""
     ajouter_pass(testapp)
     ajouter_journees(testapp)
     connecter_spectateur(client, testapp)
@@ -187,6 +202,7 @@ def test_selectionner_exige_un_jour_valide(client, testapp):
 
 
 def test_pass_festival_sans_choix_de_jour(client, testapp):
+    """Vérifie que le pass festival ne demande pas de jour."""
     ajouter_pass(testapp)
     connecter_spectateur(client, testapp)
     response = client.post('/billeterie/selection/3/', data={"quantite": "1"}, follow_redirects=True)
@@ -194,6 +210,7 @@ def test_pass_festival_sans_choix_de_jour(client, testapp):
 
 
 def test_pass_2_jours_ne_peut_pas_commencer_le_dernier_jour(client, testapp):
+    """Vérifie les jours de départ du pass 2 jours."""
     ajouter_pass(testapp)
     ajouter_journees(testapp, 3)  # 10, 11 et 12 octobre
     connecter_spectateur(client, testapp)
@@ -214,6 +231,7 @@ def test_pass_2_jours_ne_peut_pas_commencer_le_dernier_jour(client, testapp):
 
 
 def test_billeterie_propose_les_jours_du_festival(client, testapp):
+    """Vérifie les jours proposés."""
     ajouter_pass(testapp)
     ajouter_journees(testapp, 3)
     connecter_spectateur(client, testapp)

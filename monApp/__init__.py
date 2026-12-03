@@ -4,6 +4,7 @@ from .app import db, login_manager
 
 
 def create_app(config_class="config.ProductionConfig"):
+    """Crée et configure l'application Flask."""
     app = Flask(__name__)
 
     app.config.from_object(config_class)
@@ -13,7 +14,7 @@ def create_app(config_class="config.ProductionConfig"):
     #vérifie le jeton CSRF de tous les formulaires envoyés en POST
     CSRFProtect(app)
 
-    from . import models
+    from . import models  # pylint: disable=unused-import  # déclare les tables
 
     from monApp.menu import menu_bp
     from monApp.auth import auth_bp

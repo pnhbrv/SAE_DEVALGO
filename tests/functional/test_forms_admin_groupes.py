@@ -9,6 +9,7 @@ from tests.functional.test_route_admin_groupes import remplir_base
 
 
 def test_insert_groupe_success(client, testapp):
+    """Vérifie l'ajout d'un groupe."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/insert/",
@@ -32,6 +33,7 @@ def test_insert_groupe_success(client, testapp):
 
 
 def test_insert_groupe_sans_nom(client, testapp):
+    """Vérifie le refus d'un groupe sans nom."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/insert/", data={"nom_groupe": ""}, follow_redirects=True)
@@ -43,6 +45,7 @@ def test_insert_groupe_sans_nom(client, testapp):
 
 
 def test_insert_groupe_depart_avant_arrivee(client, testapp):
+    """Vérifie le refus d'un départ avant l'arrivée à l'ajout."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/insert/",
@@ -58,6 +61,7 @@ def test_insert_groupe_depart_avant_arrivee(client, testapp):
 
 
 def test_save_groupe_success(client, testapp):
+    """Vérifie la modification d'un groupe."""
     remplir_base(testapp)
     with testapp.app_context():
         unStyle = StyleMusical(libelle_style="Pop")
@@ -85,6 +89,7 @@ def test_save_groupe_success(client, testapp):
 
 
 def test_save_groupe_sans_style_garde_les_styles(client, testapp):
+    """Vérifie que les styles sont conservés sans choix."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     client.post("/admin/groupe/save/", data={"id_groupe": "1", "nom_groupe": "Muse"}, follow_redirects=True)
@@ -93,6 +98,7 @@ def test_save_groupe_sans_style_garde_les_styles(client, testapp):
 
 
 def test_save_groupe_sans_nom(client, testapp):
+    """Vérifie le refus d'une modification sans nom."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/save/", data={"id_groupe": "1", "nom_groupe": ""}, follow_redirects=True)
@@ -104,6 +110,7 @@ def test_save_groupe_sans_nom(client, testapp):
 
 
 def test_save_groupe_depart_avant_arrivee(client, testapp):
+    """Vérifie le refus d'un départ avant l'arrivée à la modification."""
     remplir_base(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.post("/admin/groupe/save/",
@@ -120,6 +127,7 @@ def test_save_groupe_depart_avant_arrivee(client, testapp):
 
 
 def test_save_interdit_a_un_spectateur(client, testapp):
+    """Vérifie qu'un spectateur ne peut pas modifier un groupe."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.post("/admin/groupe/save/", data={"id_groupe": "1", "nom_groupe": "Pirate"})
@@ -129,6 +137,7 @@ def test_save_interdit_a_un_spectateur(client, testapp):
 
 
 def test_erase_groupe_success(client, testapp):
+    """Vérifie la suppression d'un groupe."""
     remplir_base(testapp)
     with testapp.app_context():
         # Muse joue à un concert, a un membre, un fan et un groupe similaire
@@ -180,6 +189,7 @@ def test_erase_groupe_success(client, testapp):
 
 
 def test_erase_interdit_a_un_spectateur(client, testapp):
+    """Vérifie qu'un spectateur ne peut pas supprimer un groupe."""
     remplir_base(testapp)
     login(client, "emma@mail.com", "emma", "")
     response = client.post("/admin/groupe/erase/", data={"id_groupe": "1"})
@@ -189,6 +199,7 @@ def test_erase_interdit_a_un_spectateur(client, testapp):
 
 
 def test_save_groupe_vide_le_cache(client, testapp):
+    """Vérifie que la modification vide le cache."""
     remplir_base(testapp)
     remplir_cache(testapp)
     login(client, "admin@mail.com", "admin", "")
@@ -197,6 +208,7 @@ def test_save_groupe_vide_le_cache(client, testapp):
 
 
 def test_erase_groupe_vide_le_cache(client, testapp):
+    """Vérifie que la suppression vide le cache."""
     remplir_base(testapp)
     remplir_cache(testapp)
     login(client, "admin@mail.com", "admin", "")

@@ -6,18 +6,22 @@ from monApp.models import Groupe, Lieu, StyleMusical, TypeBillet
 
 
 def tous_les_styles():
+    """Renvoie les styles musicaux triés par libellé."""
     return StyleMusical.query.order_by(StyleMusical.libelle_style).all()
 
 
 def tous_les_groupes():
+    """Renvoie les groupes triés par nom."""
     return Groupe.query.order_by(Groupe.nom_groupe).all()
 
 
 def tous_les_lieux():
+    """Renvoie les lieux triés par nom."""
     return Lieu.query.order_by(Lieu.nom_lieu).all()
 
 
 def tous_les_types_billets():
+    """Renvoie les types de billets triés par prix."""
     return TypeBillet.query.order_by(TypeBillet.prix).all()
 
 
