@@ -1,16 +1,19 @@
 # Vues de la billetterie [Source : TP 3 — render_template ; TP 4 — Blueprint ; maquettes — formules disponibles]
+"""Routes de la billetterie."""
 from datetime import date, timedelta
 from flask import flash, redirect, render_template, request, session, url_for
 from flask_login import current_user
 from . import billeterie_bp
 from monApp.app import db
 from monApp.models import JOURS_PAR_PASS, Journee, TypeBillet
-from monApp.programmation.routes import date_en_francais
+from monApp.programmation.routes import dateEnFrancais
 
 
-def jour_valide(libelle, jour):
+def jourValide(libelle, jour):
+    """Vérifie que tous les jours couverts par le pass existent au festival."""
     # le jour choisi et les suivants compris dans le pass doivent être des journées du festival
     return all(db.session.get(Journee, jour + timedelta(days=i)) for i in range(JOURS_PAR_PASS[libelle]))
+
 
 # Descriptions associées aux formules de billets selon la maquette
 DESCRIPTIONS_BILLETS = {
@@ -52,6 +55,7 @@ FORMULES_DEFAUT = [
 @billeterie_bp.route('/billetterie/')
 @billeterie_bp.route('/billeterie/')
 def billeterie():
+    """Affiche les formules de billets."""
     if not current_user.is_authenticated:
         flash("Veuillez vous connecter pour accéder à la billetterie.", "danger")
         return redirect(url_for('auth.login', next=url_for('billeterie.billeterie')))
@@ -71,34 +75,40 @@ def billeterie():
     else:
         billets = FORMULES_DEFAUT
 
-    billets_disponibles = {billet["id_type_billet"] for billet in billets}
-    billets_selectionnes = [
-        id_billet for id_billet in session.get("selected_ticket_ids", [])
-        if id_billet in billets_disponibles
+    billetsDisponibles = {billet["id_type_billet"] for billet in billets}
+    billetsSelectionnes = [
+        idBillet for idBillet in session.get("selected_ticket_ids", []) if idBillet in billetsDisponibles
     ]
-    session["selected_ticket_ids"] = billets_selectionnes
-    jours_choisis = session.get("selected_ticket_days", {})
+    session["selected_ticket_ids"] = billetsSelectionnes
+    joursChoisis = session.get("selected_ticket_days", {})
     lesJournees = Journee.query.order_by(Journee.date_jour).all()
-    quantites_billets = {}
-    for id_billet in billets_selectionnes:
-        quantites_billets[id_billet] = quantites_billets.get(id_billet, 0) + 1
+    quantitesBillets = {}
+    for idBillet in billetsSelectionnes:
+        quantitesBillets[idBillet] = quantitesBillets.get(idBillet, 0) + 1
 
     return render_template(
         "billeterie.html",
         title="Billeterie",
         billets=billets,
-        billets_selectionnes=billets_selectionnes,
-        quantites_billets=quantites_billets,
-        jours_possibles={libelle: lesJournees[:len(lesJournees) - nb + 1] for libelle, nb in JOURS_PAR_PASS.items()},
-        jours_choisis=jours_choisis,
-        jours_libelles={id_billet: date_en_francais(date.fromisoformat(jour)) for id_billet, jour in jours_choisis.items()},
+        billets_selectionnes=billetsSelectionnes,
+        quantites_billets=quantitesBillets,
+        jours_possibles={
+            libelle: lesJournees[:len(lesJournees) - nb + 1]
+            for libelle, nb in JOURS_PAR_PASS.items()
+        },
+        jours_choisis=joursChoisis,
+        jours_libelles={
+            idBillet: dateEnFrancais(date.fromisoformat(jour))
+            for idBillet, jour in joursChoisis.items()
+        },
         jours_par_pass=JOURS_PAR_PASS,
-        date_en_francais=date_en_francais,
+        dateEnFrancais=dateEnFrancais,
     )
 
 
 @billeterie_bp.route('/billeterie/selection/<int:id_type_billet>/', methods=("GET", "POST"))
 def selectionner(id_type_billet):
+    """Ajoute le billet choisi à la sélection."""
     if not current_user.is_authenticated:
         flash("Veuillez vous connecter pour réserver votre billet.", "danger")
         return redirect(url_for(
@@ -108,55 +118,53 @@ def selectionner(id_type_billet):
 
     types = TypeBillet.query.all()
     if types:
-        billet = next((type_billet for type_billet in types
-                       if type_billet.id_type_billet == id_type_billet), None)
-        nom_billet = billet.libelle if billet else None
+        billet = next((type_billet for type_billet in types if type_billet.id_type_billet == id_type_billet), None)
+        nomBillet = billet.libelle if billet else None
     else:
-        billet = next((formule for formule in FORMULES_DEFAUT
-                       if formule["id_type_billet"] == id_type_billet), None)
-        nom_billet = billet["libelle"] if billet else None
+        billet = next((formule for formule in FORMULES_DEFAUT if formule["id_type_billet"] == id_type_billet), None)
+        nomBillet = billet["libelle"] if billet else None
 
-    if nom_billet is None:
+    if nomBillet is None:
         flash("Ce billet n'est pas disponible.", "danger")
         return redirect(url_for('billeterie.billeterie'))
 
-    billets_selectionnes = session.get("selected_ticket_ids", [])
-    jours_choisis = session.get("selected_ticket_days", {})
-    quantite_brute = request.form.get("quantite") or request.args.get("quantite")
+    billetsSelectionnes = session.get("selected_ticket_ids", [])
+    joursChoisis = session.get("selected_ticket_days", {})
+    quantiteBrute = request.form.get("quantite") or request.args.get("quantite")
     quantite = None
-    if quantite_brute is not None:
+    if quantiteBrute is not None:
         try:
-            quantite = max(0, min(20, int(quantite_brute)))
+            quantite = max(0, min(20, int(quantiteBrute)))
         except ValueError:
             flash("Quantité invalide.", "danger")
             return redirect(url_for('billeterie.billeterie'))
 
-    ajout = quantite > 0 if quantite is not None else id_type_billet not in billets_selectionnes
-    if ajout and nom_billet in JOURS_PAR_PASS:
+    ajout = quantite > 0 if quantite is not None else id_type_billet not in billetsSelectionnes
+    if ajout and nomBillet in JOURS_PAR_PASS:
         try:
             jour = date.fromisoformat(request.form.get("jour") or request.args.get("jour") or "")
         except ValueError:
             jour = None
-        if jour is None or not jour_valide(nom_billet, jour):
-            flash(f"Choisissez le jour de votre {nom_billet}.", "danger")
+        if jour is None or not jourValide(nomBillet, jour):
+            flash(f"Choisissez le jour de votre {nomBillet}.", "danger")
             return redirect(url_for('billeterie.billeterie'))
-        jours_choisis[str(id_type_billet)] = jour.isoformat()
+        joursChoisis[str(id_type_billet)] = jour.isoformat()
 
     if quantite is not None:
-        billets_selectionnes = [b for b in billets_selectionnes if b != id_type_billet]
+        billetsSelectionnes = [b for b in billetsSelectionnes if b != id_type_billet]
         if quantite > 0:
-            billets_selectionnes.extend([id_type_billet] * quantite)
-            flash(f"Quantité sélectionnée pour {nom_billet} : {quantite}.", "succes")
+            billetsSelectionnes.extend([id_type_billet] * quantite)
+            flash(f"Quantité sélectionnée pour {nomBillet} : {quantite}.", "succes")
         else:
-            jours_choisis.pop(str(id_type_billet), None)
-            flash(f"Vous avez retiré : {nom_billet}.", "succes")
-    elif id_type_billet in billets_selectionnes:
-        billets_selectionnes = [b for b in billets_selectionnes if b != id_type_billet]
-        jours_choisis.pop(str(id_type_billet), None)
-        flash(f"Vous avez retiré : {nom_billet}.", "succes")
+            joursChoisis.pop(str(id_type_billet), None)
+            flash(f"Vous avez retiré : {nomBillet}.", "succes")
+    elif id_type_billet in billetsSelectionnes:
+        billetsSelectionnes = [b for b in billetsSelectionnes if b != id_type_billet]
+        joursChoisis.pop(str(id_type_billet), None)
+        flash(f"Vous avez retiré : {nomBillet}.", "succes")
     else:
-        billets_selectionnes.append(id_type_billet)
-        flash(f"Vous avez sélectionné : {nom_billet}.", "succes")
-    session["selected_ticket_ids"] = billets_selectionnes
-    session["selected_ticket_days"] = jours_choisis
+        billetsSelectionnes.append(id_type_billet)
+        flash(f"Vous avez sélectionné : {nomBillet}.", "succes")
+    session["selected_ticket_ids"] = billetsSelectionnes
+    session["selected_ticket_days"] = joursChoisis
     return redirect(url_for('billeterie.billeterie'))

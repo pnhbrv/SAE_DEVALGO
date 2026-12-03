@@ -1,8 +1,8 @@
-from profils import (CHLOE, EMMA, FAN_DE_TOUT, ID, LOUIS, REFUSE_TOUT, SANS_PREFERENCE, THOMAS,
-                     creer_arbre, preferences)
-from scoring import SCORE_NEUTRE, score_concert, score_genre
+"""Tests : profils."""
+from profils import (CHLOE, EMMA, FAN_DE_TOUT, ID, LOUIS, REFUSE_TOUT, SANS_PREFERENCE, THOMAS, creerArbre, preferences)
+from scoring import SCORE_NEUTRE, scoreConcert, scoreGenre
 
-arbre = creer_arbre()
+arbre = creerArbre()
 
 
 def classer(profil, concerts):
@@ -10,7 +10,7 @@ def classer(profil, concerts):
     Renvoie les (nom, score) du meilleur au moins bon, sans les concerts écartés."""
     resultat = []
     for nom, genres in concerts:
-        score = score_concert(arbre, profil, genres)
+        score = scoreConcert(arbre, profil, genres)
         if score is not None:
             resultat.append((score, nom))
     resultat.sort(reverse=True)
@@ -23,100 +23,122 @@ def classer(profil, concerts):
 
 # Emma : le rock, sauf le garage rock
 
-def test_emma_aime_le_rock_et_ses_sous_genres():
-    assert score_genre(arbre, EMMA, ID["Rock"]) == 5
-    assert round(score_genre(arbre, EMMA, ID["Rock psychédélique"]), 2) == 2.5   # 5 / (1+1)
-    assert round(score_genre(arbre, EMMA, ID["Pop punk"]), 2) == 1.67       # 5 / (1+2)
+
+def testEmmaAimeLeRockEtSesSousGenres():
+    """Vérifie les scores rock d'Emma."""
+    assert scoreGenre(arbre, EMMA, ID["Rock"]) == 5
+    assert round(scoreGenre(arbre, EMMA, ID["Rock psychédélique"]), 2) == 2.5  # 5 / (1+1)
+    assert round(scoreGenre(arbre, EMMA, ID["Pop punk"]), 2) == 1.67  # 5 / (1+2)
 
 
-def test_emma_refuse_le_garage_rock_et_ses_sous_genres():
-    assert score_genre(arbre, EMMA, ID["Garage rock"]) is None
-    assert score_genre(arbre, EMMA, ID["Garage revival"]) is None
+def testEmmaRefuseLeGarageRockEtSesSousGenres():
+    """Vérifie le refus du garage rock par Emma."""
+    assert scoreGenre(arbre, EMMA, ID["Garage rock"]) is None
+    assert scoreGenre(arbre, EMMA, ID["Garage revival"]) is None
 
 
-def test_emma_aime_un_peu_le_hip_hop():
-    assert score_genre(arbre, EMMA, ID["Trap"]) == 1                 # 2 / (1+1)
-    assert score_genre(arbre, EMMA, ID["Jazz"]) == SCORE_NEUTRE
+def testEmmaAimeUnPeuLeHipHop():
+    """Vérifie le score hip-hop d'Emma."""
+    assert scoreGenre(arbre, EMMA, ID["Trap"]) == 1  # 2 / (1+1)
+    assert scoreGenre(arbre, EMMA, ID["Jazz"]) == SCORE_NEUTRE
 
 
 # Louis : l'électro, mais pas la techno
 
-def test_louis_aime_l_electro_sauf_la_techno():
-    assert score_genre(arbre, LOUIS, ID["House"]) == 2               # 4 / (1+1)
-    assert round(score_genre(arbre, LOUIS, ID["Brostep"]), 2) == 1.33   # 4 / (1+2)
-    assert score_genre(arbre, LOUIS, ID["Techno"]) is None
-    assert score_genre(arbre, LOUIS, ID["Minimal techno"]) is None
+
+def testLouisAimeLElectroSaufLaTechno():
+    """Vérifie les scores électro de Louis."""
+    assert scoreGenre(arbre, LOUIS, ID["House"]) == 2  # 4 / (1+1)
+    assert round(scoreGenre(arbre, LOUIS, ID["Brostep"]), 2) == 1.33  # 4 / (1+2)
+    assert scoreGenre(arbre, LOUIS, ID["Techno"]) is None
+    assert scoreGenre(arbre, LOUIS, ID["Minimal techno"]) is None
 
 
-def test_louis_n_a_pas_de_preference_pour_le_rock():
-    assert score_genre(arbre, LOUIS, ID["Rock"]) == SCORE_NEUTRE
+def testLouisNAPasDePreferencePourLeRock():
+    """Vérifie que le rock est neutre pour Louis."""
+    assert scoreGenre(arbre, LOUIS, ID["Rock"]) == SCORE_NEUTRE
 
 
 # Chloé : le hip-hop, mais pas la pop
 
-def test_chloe_un_seul_genre():
-    assert score_genre(arbre, CHLOE, ID["Trap"]) == 2.5              # 5 / (1+1)
-    assert score_genre(arbre, CHLOE, ID["Indie pop"]) is None
+
+def testChloeUnSeulGenre():
+    """Vérifie les scores de Chloé sur un genre."""
+    assert scoreGenre(arbre, CHLOE, ID["Trap"]) == 2.5  # 5 / (1+1)
+    assert scoreGenre(arbre, CHLOE, ID["Indie pop"]) is None
 
 
-def test_chloe_concert_trap_et_indie_pop():
+def testChloeConcertTrapEtIndiePop():
+    """Vérifie un concert mêlant un genre aimé et un refusé."""
     genres = [ID["Trap"], ID["Indie pop"]]
-    assert score_concert(arbre, CHLOE, genres) is None
-    assert score_concert(arbre, CHLOE, genres, ecarter_si_negatif=False) == 2.5
+    assert scoreConcert(arbre, CHLOE, genres) is None
+    assert scoreConcert(arbre, CHLOE, genres, ecarterSiNegatif=False) == 2.5
 
 
 # Thomas : seulement le punk rock
 
-def test_thomas_aime_le_punk_rock_et_ses_sous_genres():
-    assert score_genre(arbre, THOMAS, ID["Punk rock"]) == 5
-    assert score_genre(arbre, THOMAS, ID["Pop punk"]) == 2.5         # 5 / (1+1)
+
+def testThomasAimeLePunkRockEtSesSousGenres():
+    """Vérifie les scores punk rock de Thomas."""
+    assert scoreGenre(arbre, THOMAS, ID["Punk rock"]) == 5
+    assert scoreGenre(arbre, THOMAS, ID["Pop punk"]) == 2.5  # 5 / (1+1)
 
 
-def test_thomas_n_aime_pas_le_rock_en_general():
+def testThomasNAimePasLeRockEnGeneral():
+    """Vérifie que la note ne remonte pas vers le parent."""
     # la préférence se transmet vers le bas de l'arbre, pas vers le haut
-    assert score_genre(arbre, THOMAS, ID["Rock"]) == SCORE_NEUTRE
-    assert score_genre(arbre, THOMAS, ID["Garage revival"]) == SCORE_NEUTRE
+    assert scoreGenre(arbre, THOMAS, ID["Rock"]) == SCORE_NEUTRE
+    assert scoreGenre(arbre, THOMAS, ID["Garage revival"]) == SCORE_NEUTRE
 
 
 # cas limites
 
-def test_sans_aucune_preference_tout_est_neutre():
+
+def testSansAucunePreferenceToutEstNeutre():
+    """Vérifie les scores d'un profil vide."""
     for nom in ["Rock", "Trap", "Jazz", "Brostep"]:
-        assert score_genre(arbre, SANS_PREFERENCE, ID[nom]) == SCORE_NEUTRE
+        assert scoreGenre(arbre, SANS_PREFERENCE, ID[nom]) == SCORE_NEUTRE
 
 
-def test_fan_de_tout():
-    assert score_genre(arbre, FAN_DE_TOUT, ID["Hip-hop"]) == 5
-    assert score_genre(arbre, FAN_DE_TOUT, ID["Trap"]) == 2.5                    # 5 / (1+1)
-    assert round(score_genre(arbre, FAN_DE_TOUT, ID["Garage revival"]), 2) == 1.67  # 5 / (1+2)
+def testFanDeTout():
+    """Vérifie les scores d'un profil qui aime tout."""
+    assert scoreGenre(arbre, FAN_DE_TOUT, ID["Hip-hop"]) == 5
+    assert scoreGenre(arbre, FAN_DE_TOUT, ID["Trap"]) == 2.5  # 5 / (1+1)
+    assert round(scoreGenre(arbre, FAN_DE_TOUT, ID["Garage revival"]), 2) == 1.67  # 5 / (1+2)
 
 
-def test_celui_qui_refuse_tout_n_a_aucun_concert():
+def testCeluiQuiRefuseToutNAAucunConcert():
+    """Vérifie qu'un profil qui refuse tout n'a aucun score."""
     for nom in ["Rock", "Trap", "Jazz", "Brostep", "Chanson réaliste"]:
-        assert score_genre(arbre, REFUSE_TOUT, ID[nom]) is None
+        assert scoreGenre(arbre, REFUSE_TOUT, ID[nom]) is None
 
 
-def test_genre_du_haut_negatif_et_sous_genre_positif():
+def testGenreDuHautNegatifEtSousGenrePositif():
+    """Vérifie qu'un sous-genre aimé l'emporte sur son parent refusé."""
     profil = preferences({"Rock": -3, "Punk rock": 4})
-    assert score_genre(arbre, profil, ID["Punk rock"]) == 4
-    assert score_genre(arbre, profil, ID["Pop punk"]) == 2           # 4 / (1+1)
-    assert score_genre(arbre, profil, ID["Rock psychédélique"]) is None       # hérite du refus du Rock
+    assert scoreGenre(arbre, profil, ID["Punk rock"]) == 4
+    assert scoreGenre(arbre, profil, ID["Pop punk"]) == 2  # 4 / (1+1)
+    assert scoreGenre(arbre, profil, ID["Rock psychédélique"]) is None  # hérite du refus du Rock
 
 
-def test_genre_inconnu_et_concert_sans_genre():
-    assert score_concert(arbre, EMMA, [99999]) == SCORE_NEUTRE
-    assert score_concert(arbre, EMMA, []) == SCORE_NEUTRE
+def testGenreInconnuEtConcertSansGenre():
+    """Vérifie le score neutre d'un genre inconnu ou absent."""
+    assert scoreConcert(arbre, EMMA, [99999]) == SCORE_NEUTRE
+    assert scoreConcert(arbre, EMMA, []) == SCORE_NEUTRE
 
 
-def test_plusieurs_genres_max_et_moyenne():
-    genres = [ID["Rock psychédélique"], ID["Trap"]]                  # scores 2.5 et 1
-    assert score_concert(arbre, EMMA, genres) == 2.5
-    assert score_concert(arbre, EMMA, genres, strategie="moyenne") == 1.75
+def testPlusieursGenresMaxEtMoyenne():
+    """Vérifie les stratégies maximum et moyenne."""
+    genres = [ID["Rock psychédélique"], ID["Trap"]]  # scores 2.5 et 1
+    assert scoreConcert(arbre, EMMA, genres) == 2.5
+    assert scoreConcert(arbre, EMMA, genres, strategie="moyenne") == 1.75
 
 
 # classement des concerts d'un festivalier
 
-def test_classement_des_concerts_d_emma():
+
+def testClassementDesConcertsDEmma():
+    """Vérifie le classement des concerts d'Emma."""
     concerts = [
         ("Concert jazz", [ID["Jazz"]]),
         ("Concert garage", [ID["Garage rock"]]),
