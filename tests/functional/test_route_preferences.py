@@ -82,3 +82,22 @@ def test_mes_concerts_conseilles_sans_preference(client, testapp):
     response = client.get('/mes-concerts-conseilles/')
     assert response.status_code == 200
     assert "pas encore noté de style".encode() in response.data
+
+
+def test_sous_styles_replies_sauf_s_ils_sont_notes(client, testapp):
+    remplir_base(testapp)
+    with testapp.app_context():
+        for id_style, libelle, parent in [(3, "Grunge", 1), (4, "Post-grunge", 3)]:
+            unStyle = StyleMusical(libelle_style=libelle, id_style_parent=parent)
+            unStyle.set_id_style(id_style)
+            db.session.add(unStyle)
+        db.session.commit()
+    login(client, "emma@mail.com", "emma", "")
+    html = client.get('/mes-styles/').data.decode()
+    # chaque style a sa liste de notes une seule fois, et tout est replié
+    assert all(html.count('name="note_%d"' % i) == 1 for i in (1, 2, 3, 4))
+    assert html.count("<details") == 2 and "<details open" not in html
+    # un sous-style noté : ses deux parents s'ouvrent
+    client.post('/mes-styles/', data={"note_4": "3"})
+    html = client.get('/mes-styles/').data.decode()
+    assert html.count("<details open") == 2

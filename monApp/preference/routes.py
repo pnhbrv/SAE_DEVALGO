@@ -44,8 +44,17 @@ def mesStyles():
         cache.invalider(id_spectateur)
         flash("Vos styles préférés sont enregistrés.", "succes")
         return redirect(url_for("preference.mesStyles"))
+    prefs = preferences_du_spectateur(id_spectateur)
+    # on déplie les parents des sous-styles déjà notés, pour que ces notes restent visibles
+    parents = {unStyle.id_style: unStyle.id_style_parent for unStyle in lesStyles}
+    ouverts = set()
+    for id_style in prefs:
+        parent = parents.get(id_style)
+        while parent is not None:
+            ouverts.add(parent)
+            parent = parents.get(parent)
     return render_template("mes_styles.html", title="Mes styles préférés", form=unForm, styles=lesStyles,
-                           prefs=preferences_du_spectateur(id_spectateur), notes=NOTES)
+                           prefs=prefs, notes=NOTES, ouverts=ouverts)
 
 
 @preference_bp.route("/mes-concerts-conseilles/")
