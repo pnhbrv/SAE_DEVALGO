@@ -9,7 +9,7 @@ def test_loaddb_command(runner, testapp):
     assert result.exit_code == 0
     with testapp.app_context():
         assert Groupe.query.count() == 271
-        assert StyleMusical.query.count() == 13
+        assert StyleMusical.query.count() == 101
         assert Lieu.query.count() == 13
         assert Journee.query.count() == 6
         assert TypeBillet.query.count() == 4

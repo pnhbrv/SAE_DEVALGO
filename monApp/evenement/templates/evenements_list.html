@@ -52,12 +52,14 @@
 
             {{ titre_filtre("Style", "filtre-style", style) }}
             <ul class="collapse {% if style %}show{% endif %} filtre-liste filtre-liste-longue" id="filtre-style">
-                {% for unStyle in styles %}
+                {% for unStyle in styles|selectattr('id_style_parent', 'none') recursive %}
                 <li>
                     <a href="{{ lien_filtre(choix_style=None if style == unStyle.id_style else unStyle.id_style) }}"
                        {% if style == unStyle.id_style %}class="active" aria-current="true"{% endif %}>
                         {{ unStyle.libelle_style }}
                     </a>
+                    {% set sousStyles = styles|selectattr('id_style_parent', 'equalto', unStyle.id_style)|list %}
+                    {% if sousStyles %}<ul class="filtre-liste ms-3 mb-0">{{ loop(sousStyles) }}</ul>{% endif %}
                 </li>
                 {% endfor %}
             </ul>

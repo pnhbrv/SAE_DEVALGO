@@ -586,3 +586,12 @@ body {
     font-size: 0.9em;
 }
 
+
+/* sous-styles repliés : visibles seulement sous le style sélectionné et ses parents */
+.filtre-liste li > ul {
+    display: none;
+}
+
+.filtre-liste li:has(.active) > ul {
+    display: block;
+}
