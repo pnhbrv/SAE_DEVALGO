@@ -33,6 +33,8 @@
             {{ unEvenement.date_heure_debut.strftime('%H:%M') }}
         </span>
         {% for uneParticipation in unEvenement.participations.all() %}
+        <img src="{{ uneParticipation.groupe.liens_photos|vignette }}" loading="lazy" decoding="async"
+         onerror="this.onerror=null; this.src={{ uneParticipation.groupe.liens_photos|tojson|forceescape }}" alt="{{ uneParticipation.groupe.nom_groupe }}" class="programme-photo">
         {% if uneParticipation.groupe.liens_photos %}
         <img src="{{ uneParticipation.groupe.liens_photos }}" alt="{{ uneParticipation.groupe.nom_groupe }}" class="programme-photo">
         {% else %}

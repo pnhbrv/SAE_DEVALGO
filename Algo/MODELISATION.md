@@ -12,9 +12,9 @@ Dans le code, on stocke ça dans un dictionnaire `{id_genre: id_parent}`. On n'a
 
 La distance entre un genre et une préférence, c'est le nombre de fois qu'on remonte dans l'arbre.
 
-Exemple : Garage punk est dans Garage rock, qui est dans Rock.
+Exemple : Garage revival est dans Garage rock, qui est dans Rock.
 
-- Garage punk : distance 0
+- Garage revival : distance 0
 - Garage rock : distance 1
 - Rock : distance 2
 
@@ -35,9 +35,9 @@ Exemple avec Rock à +5 et Garage rock à -3 :
 | Concert | Résultat |
 |---|---|
 | Rock | 5 |
-| Folk rock | 5 / 2 = 2,5 |
+| Rock psychédélique | 5 / 2 = 2,5 |
 | Garage rock | écarté |
-| Garage punk | écarté (il prend la note du Garage rock) |
+| Garage revival | écarté (il prend la note du Garage rock) |
 | Pop | 0,05 |
 
 ## Plusieurs genres
@@ -105,7 +105,7 @@ Avec `n` = 80, le planning fait environ 3 200 comparaisons, ce qui prend moins d
 Les tests sont dans `Algo/`, un fichier par sujet :
 
 - `test_genres.py` et `test_scoring.py` : l'arbre et le score, sur un petit arbre (`jeu_essai.py`).
-- `test_arbre_reel.py` et `test_profils.py` : l'arbre de 273 styles et les profils d'Emma, Louis, Chloé et Thomas (`profils.py`).
+- `test_arbre_reel.py` et `test_profils.py` : l'arbre de 101 styles et les profils d'Emma, Louis, Chloé et Thomas (`profils.py`).
 - `test_planning.py` : le choix des concerts sans chevauchement, la programmation dynamique contre le choix glouton, le passage de minuit et le trajet.
 - `test_cache.py` : le cache valable, périmé, invalidé.
 

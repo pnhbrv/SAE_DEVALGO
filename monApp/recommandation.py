@@ -63,14 +63,15 @@ def classer_groupes(prefs, nombre, ids_exclus=()):
         if unGroupe.id_groupe not in ids_exclus:
             score = score_concert(arbre, prefs, styles_du_groupe(unGroupe))
             if score is not None and score > SCORE_NEUTRE:
-                resultats.append((score, unGroupe.id_groupe))
+                communs = len(set(styles_du_groupe(unGroupe)) & set(prefs))
+                resultats.append((score, communs, unGroupe.id_groupe))
                 groupes_par_id[unGroupe.id_groupe] = unGroupe
 
-    # les tuples se trient d'abord sur le score : du meilleur au moins bon
+    # tri sur le score puis, à égalité, sur le nombre de styles en commun (même sous-style d'abord)
     resultats.sort(reverse=True)
 
     groupes = []
-    for score, id_groupe in resultats[:nombre]:
+    for score, communs, id_groupe in resultats[:nombre]:
         groupes.append(groupes_par_id[id_groupe])
     return groupes
 

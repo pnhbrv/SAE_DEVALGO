@@ -16,7 +16,8 @@
 {% set ev = item.evenement %}
 <article class="carte-evenement d-flex align-items-start gap-3">
     {% if item.photo %}
-    <img src="{{ item.photo }}" alt="Photo de {{ ev.titre }}" class="carte-evenement-img">
+    <img src="{{ item.photo|vignette }}" loading="lazy" decoding="async"
+         onerror="this.onerror=null; this.src={{ item.photo|tojson|forceescape }}" alt="Photo de {{ ev.titre }}" class="carte-evenement-img">
     {% else %}
     <div class="carte-evenement-sans-photo"><i class="bi bi-music-note-beamed"></i></div>
     {% endif %}
@@ -52,12 +53,14 @@
 
             {{ titre_filtre("Style", "filtre-style", style) }}
             <ul class="collapse {% if style %}show{% endif %} filtre-liste filtre-liste-longue" id="filtre-style">
-                {% for unStyle in styles %}
+                {% for unStyle in styles|selectattr('id_style_parent', 'none') recursive %}
                 <li>
                     <a href="{{ lien_filtre(choix_style=None if style == unStyle.id_style else unStyle.id_style) }}"
                        {% if style == unStyle.id_style %}class="active" aria-current="true"{% endif %}>
                         {{ unStyle.libelle_style }}
                     </a>
+                    {% set sousStyles = styles|selectattr('id_style_parent', 'equalto', unStyle.id_style)|list %}
+                    {% if sousStyles %}<ul class="filtre-liste ms-3 mb-0">{{ loop(sousStyles) }}</ul>{% endif %}
                 </li>
                 {% endfor %}
             </ul>
