@@ -2,7 +2,8 @@
 {% macro carte_artiste(unGroupe) %}
 <div class="carte-artiste position-relative">
     {% if unGroupe.liens_photos %}
-    <img src="{{ unGroupe.liens_photos }}" alt="Photo de {{ unGroupe.nom_groupe }}">
+    <img src="{{ unGroupe.liens_photos|vignette }}" loading="lazy" decoding="async"
+         onerror="this.onerror=null; this.src={{ unGroupe.liens_photos|tojson|forceescape }}" alt="Photo de {{ unGroupe.nom_groupe }}">
     {% else %}
     <div class="carte-artiste-sans-photo"><i class="bi bi-person-fill"></i></div>
     {% endif %}

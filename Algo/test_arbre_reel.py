@@ -9,13 +9,13 @@ def test_nombre_de_styles_et_de_genres():
     for id_style, nom, parent in LIGNES:
         if parent is None:
             racines = racines + 1
-    assert len(LIGNES) == 273
+    assert len(LIGNES) == 101
     assert racines == 13
 
 
 def test_les_noms_sont_tous_differents():
     # ID associe un nom à un id : deux styles de même nom n'auraient qu'une entrée
-    assert len(ID) == 273
+    assert len(ID) == 101
 
 
 def test_chaque_parent_existe():
@@ -36,8 +36,8 @@ def test_chaque_style_arrive_a_une_racine_en_trois_etapes_maximum():
 
 
 def test_exemple_de_la_modelisation():
-    # l'exemple de MODELISATION.md : Garage punk -> Garage rock -> Rock
+    # l'exemple de MODELISATION.md : Garage revival -> Garage rock -> Rock
     noms = []
-    for genre, distance in arbre.remonter(ID["Garage punk"]):
+    for genre, distance in arbre.remonter(ID["Garage revival"]):
         noms.append(arbre.libelle[genre])
-    assert noms == ["Garage punk", "Garage rock", "Rock"]
+    assert noms == ["Garage revival", "Garage rock", "Rock"]

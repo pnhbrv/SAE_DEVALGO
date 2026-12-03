@@ -1,4 +1,4 @@
-"""Profils de festivaliers pour tester le score sur les 273 styles.
+"""Profils de festivaliers pour tester le score sur les 101 styles.
 
 Un profil est un dictionnaire {id_style: note}, comme la table PREFERENCE_STYLE.
 """

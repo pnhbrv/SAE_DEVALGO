@@ -17,7 +17,8 @@
 <div class="carte-festiuto mt-2">
     <div class="d-flex align-items-center gap-4 flex-wrap">
         {% if groupe.liens_photos %}
-        <img src="{{ groupe.liens_photos }}" alt="Photo de {{ groupe.nom_groupe }}" class="rounded"
+        <img src="{{ groupe.liens_photos|vignette(500) }}" loading="lazy" decoding="async"
+         onerror="this.onerror=null; this.src={{ groupe.liens_photos|tojson|forceescape }}" alt="Photo de {{ groupe.nom_groupe }}" class="rounded"
              style="width: 12em; height: 12em; object-fit: cover;">
         {% endif %}
         <div>

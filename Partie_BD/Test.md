@@ -46,7 +46,7 @@ Résultats  :
 ```text
 MEMBRE: 80
 GROUPE: 80
-STYLE_MUSICAL: 273
+STYLE_MUSICAL: 101
 EVENEMENT: 80
 PRE_INSCRIRE: 80
 PARTICIPER: 80
@@ -166,10 +166,10 @@ VALUES (11, 'Style cyclique', 11);
 Tester une boucle en changeant le parent d'un style existant :
 
 ```sql
-UPDATE STYLE_MUSICAL SET id_style_parent = 2 WHERE id_style = 1;
--- Erreur (Rock deviendrait l'enfant de son propre sous-genre Folk rock)
-UPDATE STYLE_MUSICAL SET id_style_parent = 3 WHERE id_style = 1;
--- Erreur (3 est un petit-enfant de Rock)
+UPDATE STYLE_MUSICAL SET id_style_parent = 6 WHERE id_style = 1;
+-- Erreur (Rock deviendrait l'enfant de son propre sous-genre Garage rock)
+UPDATE STYLE_MUSICAL SET id_style_parent = 8 WHERE id_style = 1;
+-- Erreur (8 est un petit-enfant de Rock)
 UPDATE STYLE_MUSICAL SET id_style_parent = 1 WHERE id_style = 1;
 -- Erreur (un style ne peut pas etre son propre parent)
 UPDATE STYLE_MUSICAL SET id_style_parent = 22 WHERE id_style = 6;
@@ -276,9 +276,9 @@ VERSION_PROGRAMMATION: numero = 1 (plus si les inserts d'événements l'ont fait
 La note 0 et les notes hors de -5 à +5 sont refusées :
 
 ```sql
-INSERT INTO PREFERENCE_STYLE (id_spectateur, id_style, note) VALUES (1, 5, 0);
+INSERT INTO PREFERENCE_STYLE (id_spectateur, id_style, note) VALUES (1, 22, 0);
 -- Erreur
-INSERT INTO PREFERENCE_STYLE (id_spectateur, id_style, note) VALUES (1, 5, 9);
+INSERT INTO PREFERENCE_STYLE (id_spectateur, id_style, note) VALUES (1, 22, 9);
 -- Erreur
 ```
 

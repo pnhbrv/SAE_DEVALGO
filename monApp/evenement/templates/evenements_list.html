@@ -16,7 +16,8 @@
 {% set ev = item.evenement %}
 <article class="carte-evenement d-flex align-items-start gap-3">
     {% if item.photo %}
-    <img src="{{ item.photo }}" alt="Photo de {{ ev.titre }}" class="carte-evenement-img">
+    <img src="{{ item.photo|vignette }}" loading="lazy" decoding="async"
+         onerror="this.onerror=null; this.src={{ item.photo|tojson|forceescape }}" alt="Photo de {{ ev.titre }}" class="carte-evenement-img">
     {% else %}
     <div class="carte-evenement-sans-photo"><i class="bi bi-music-note-beamed"></i></div>
     {% endif %}

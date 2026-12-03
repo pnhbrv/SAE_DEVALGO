@@ -1,3 +1,4 @@
+import re
 from datetime import date
 from flask import flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
@@ -104,3 +105,19 @@ def changerFavori(id_groupe):
             flash(unGroupe.nom_groupe + " est retiré de vos favoris.", "succes")
         db.session.commit()
     return redirect(url_for('artiste.getArtiste', id_groupe=id_groupe))
+
+
+@artiste_bp.app_template_filter('vignette')
+def vignette(url, largeur=250):
+    """Version réduite d'une photo Wikimedia ; les autres adresses sont inchangées."""
+    if not url or '.wikimedia.org/wikipedia/' not in url:
+        return url
+    url = url.split('?utm')[0]
+    if '/thumb/' in url:
+        return re.sub(r'/\d+px-', '/%dpx-' % largeur, url)
+    # original en pleine taille : on demande à Wikimedia sa miniature
+    original = re.match(r'(https://upload\.wikimedia\.org/wikipedia/\w+)/(\w/\w\w)/([^/?]+\.(?:jpe?g|png))$', url, re.I)
+    if original:
+        base, dossier, fichier = original.groups()
+        return '%s/thumb/%s/%s/%dpx-%s' % (base, dossier, fichier, largeur, fichier)
+    return url
