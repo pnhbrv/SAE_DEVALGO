@@ -3,7 +3,9 @@ from flask_login import current_user, login_required
 from . import preference_bp
 from .forms import PreferencesForm
 from monApp.app import db
-from monApp.models import Acheter, Evenement, Groupe, MettreEnFavori, PreferenceStyle, PreInscrire, StyleMusical
+from monApp.programmation.routes import date_en_francais, evenements_publics
+from monApp.models import (Acheter, Evenement, Groupe, MettreEnFavori, Participer, PreferenceStyle, PreInscrire,
+                           StyleMusical)
 from monApp.recommandation import cache, concerts_conseilles, preferences_du_spectateur
 
 # notes possibles : de -5 à +5, sans 0 (pas de préférence = pas de ligne dans la table)
@@ -67,6 +69,20 @@ def mesConcertsConseilles():
                            evenements=lesEvenements, a_des_preferences=a_des_preferences)
 
 
+def programme_des_favoris(id_spectateur):
+    """Les événements publics des groupes favoris, rangés par journée : [[journée, [événements]], ...]."""
+    lesEvenements = Evenement.query.join(Participer, Participer.id_evenement == Evenement.id_evenement) \
+                                   .join(MettreEnFavori, MettreEnFavori.id_groupe == Participer.id_groupe) \
+                                   .filter(MettreEnFavori.id_spectateur == id_spectateur).all()
+    lesJournees = []
+    #les événements sont triés par heure : une nouvelle journée commence quand date_jour change
+    for unEvenement in evenements_publics(lesEvenements):
+        if len(lesJournees) == 0 or lesJournees[-1][0] != unEvenement.date_jour:
+            lesJournees.append([unEvenement.date_jour, []])
+        lesJournees[-1][1].append(unEvenement)
+    return lesJournees
+
+
 @preference_bp.route("/mon-espace/")
 @login_required
 def monEspace():
@@ -76,4 +92,5 @@ def monEspace():
     lesPreferences = PreferenceStyle.query.filter_by(id_spectateur=id_spectateur)                                           .order_by(PreferenceStyle.note.desc()).all()
     lesFavoris = Groupe.query.join(MettreEnFavori, MettreEnFavori.id_groupe == Groupe.id_groupe)                              .filter(MettreEnFavori.id_spectateur == id_spectateur)                              .order_by(Groupe.nom_groupe).all()
     return render_template("mon_espace.html", title="Mon espace", achats=lesAchats, concerts=lesConcerts,
-                           preferences=lesPreferences, favoris=lesFavoris)
+                           preferences=lesPreferences, favoris=lesFavoris, date_en_francais=date_en_francais,
+                           journees=programme_des_favoris(id_spectateur))

@@ -1,8 +1,8 @@
 import datetime
 from monApp.app import db
 from monApp.commands import hacher
-from monApp.models import (Acheter, DateAchat, Evenement, Groupe, Journee, Lieu, MettreEnFavori, PreferenceStyle,
-                           PreInscrire, Spectateur, StyleMusical, TypeBillet)
+from monApp.models import (Acheter, DateAchat, Evenement, Groupe, Journee, Lieu, MettreEnFavori, Participer,
+                           PreferenceStyle, PreInscrire, Spectateur, StyleMusical, TypeBillet)
 from tests.functional import login
 
 
@@ -71,6 +71,38 @@ def test_mon_espace_rempli(client, testapp):
     assert "Rock : +5" in page
     assert 'href="/artistes/1/"' in page
     assert 'href="/artistes/2/"' not in page
+
+
+def test_ma_journee_au_festival(client, testapp):
+    remplir_base(testapp)
+    remplir_espace_d_emma(testapp)
+    with testapp.app_context():
+        jour = datetime.date(2026, 10, 10)
+        # Muse (favori) joue aussi à 1h du matin, et a une interview privée ; Indochine n'est pas en favori
+        for id_evenement, titre, debut, public in [(2, "After Muse", datetime.datetime(2026, 10, 11, 1, 0), True),
+                                                   (3, "Interview Muse", datetime.datetime(2026, 10, 10, 18, 0), False),
+                                                   (4, "Concert Indochine", datetime.datetime(2026, 10, 10, 19, 0), True)]:
+            unEvenement = Evenement(titre=titre, type_evenement="Concert", date_heure_debut=debut, duree=60,
+                                    est_gratuit=False, est_public=public, date_jour=jour, id_lieu=1)
+            unEvenement.set_id_evenement(id_evenement)
+            db.session.add(unEvenement)
+        db.session.add_all([Participer(id_groupe=1, id_evenement=1), Participer(id_groupe=1, id_evenement=2),
+                            Participer(id_groupe=1, id_evenement=3), Participer(id_groupe=2, id_evenement=4)])
+        db.session.commit()
+    login(client, "emma@mail.com", "emma", "")
+    page = client.get('/mon-espace/').data.decode()
+    debut_section = page.index("Ma journée au festival")
+    section = page[debut_section:]
+    # une seule journée : le concert de 1h du matin reste dans la journée du samedi
+    assert section.count("<h3") == 1
+    assert "Samedi 10 Octobre" in section
+    assert "21:00" in section and "Concert Muse" in section
+    assert "01:00" in section and "After Muse" in section
+    assert "(pré-inscrit)" in section
+    # pas d'événement privé, ni de groupe qui n'est pas en favori
+    assert "Interview Muse" not in section
+    assert "Concert Indochine" not in section
+    assert 'href="/programmation/?vue=jour&amp;choix=2026-10-10"' in section
 
 
 def test_le_lien_mon_espace_dans_le_menu(client, testapp):

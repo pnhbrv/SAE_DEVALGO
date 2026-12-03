@@ -18,11 +18,20 @@
             <p class="carte-billet-prix titre-festiuto">{{ "%.2f"|format(billet.prix) }}€*</p>
             {% if billet_selectionne %}
             <p class="badge text-bg-success">Pass sélectionné (x{{ quantite }})</p>
+            {% if jours_libelles.get(billet.id_type_billet|string) %}
+            <p class="fw-semibold">{{ "À partir du" if jours_par_pass[billet.libelle] > 1 else "Jour :" }} {{ jours_libelles[billet.id_type_billet|string] }}</p>
+            {% endif %}
             {% endif %}
             <div class="carte-billet-actions">
+                {% if billet_selectionne or billet.libelle not in jours_par_pass %}
                 <a href="{{ url_for('billeterie.selectionner', id_type_billet=billet.id_type_billet) }}" class="btn btn-festiuto btn-billet">
                     {{ "Désélectionner" if billet_selectionne else "Sélectionner" }}
                 </a>
+                {% else %}
+                {# ce pass s'achète pour un jour précis : on ouvre la fenêtre qui demande le jour #}
+                <button type="button" class="btn btn-festiuto btn-billet" data-bs-toggle="modal"
+                        data-bs-target="#modalQuantite{{ billet.id_type_billet }}">Sélectionner</button>
+                {% endif %}
                 <button type="button"
                         class="btn btn-quantite-trigger"
                         data-bs-toggle="modal"
@@ -42,7 +51,19 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button>
                     </div>
                     <form method="POST" action="{{ url_for('billeterie.selectionner', id_type_billet=billet.id_type_billet) }}">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                         <div class="modal-body text-center py-3">
+                            {% if billet.libelle in jours_par_pass %}
+                            <label class="small text-muted mb-1" for="jour{{ billet.id_type_billet }}">
+                                {{ "Premier jour (2 jours consécutifs)" if jours_par_pass[billet.libelle] > 1 else "Jour de votre venue" }}</label>
+                            <select id="jour{{ billet.id_type_billet }}" name="jour" class="form-select form-select-sm mb-3" required>
+                                {% for uneJournee in jours_possibles[billet.libelle] %}
+                                <option value="{{ uneJournee.date_jour.isoformat() }}"
+                                        {% if jours_choisis.get(billet.id_type_billet|string) == uneJournee.date_jour.isoformat() %}selected{% endif %}>
+                                    {{ date_en_francais(uneJournee.date_jour) }}</option>
+                                {% endfor %}
+                            </select>
+                            {% endif %}
                             <p class="small text-muted mb-2">Choisissez la quantité</p>
                             <div class="quantite-stepper">
                                 <button type="button" class="btn btn-quantite-pas" data-action="moins" aria-label="Diminuer la quantité">-</button>

@@ -1,0 +1,29 @@
+{% extends "admin_base.html" %}
+
+{% macro champ(unChamp) %}
+<div {% if unChamp.errors %}class="form-group has-error mb-3"{% else %}class="form-group mb-3"{% endif %}>
+    {{ unChamp.label }}
+    {{ unChamp(class_="form-control") }}
+</div>
+{% if unChamp.errors %}
+<ul class="list-group mb-3">
+    {% for e in unChamp.errors %}
+    <li class="list-group-item list-group-item-danger">{{ e }}</li>
+    {% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Ajouter un hébergement</h1>
+    <form role="form" method="POST" action="{{ url_for('admin.insertHebergement') }}">
+        {{ createForm.hidden_tag() }}
+        {{ champ(createForm.nom_hebergement) }}
+        {{ champ(createForm.adresse) }}
+        {{ champ(createForm.capacite_places_par_jour) }}
+        <input class="btn btn-success" type="submit" value="Ajouter">
+        <a href="{{ url_for('admin.getHebergements') }}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
+{% endblock %}

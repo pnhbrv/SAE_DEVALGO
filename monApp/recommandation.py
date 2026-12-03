@@ -19,7 +19,8 @@ from .models import EstSimilaire, Evenement, Groupe, PreferenceStyle, StyleMusic
 TEMPS_TRAJET = 15
 
 # la programmation n'a pas de numéro de version dans la base du site : le cache d'un spectateur
-# est vidé quand il change ses préférences (voir preference/routes.py)
+# est vidé quand il change ses préférences (voir preference/routes.py), et le cache de tout le monde
+# est vidé quand l'organisateur change la programmation (voir admin/routes.py)
 VERSION_PROGRAMMATION = 1
 
 cache = CacheRecommandations()

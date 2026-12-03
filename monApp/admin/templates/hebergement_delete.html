@@ -1,0 +1,20 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Supprimer un hébergement : {{ selectedHebergement.nom_hebergement }}. Êtes-vous sûr ?</h1>
+    <p>
+        L'hébergement sera définitivement supprimé ainsi que les affectations de logement associées
+        ({{ selectedHebergement.logements.count() }}).
+    </p>
+    <form role="form" method="POST" action="{{ url_for('admin.eraseHebergement') }}">
+        {{ deleteForm.hidden_tag() }}
+        <div class="form-group mb-3">
+            <label for="id-hebergement-affiche">ID Hebergement :</label>
+            <input id="id-hebergement-affiche" type="text" class="form-control"
+                   value="{{ selectedHebergement.id_hebergement }} — {{ selectedHebergement.nom_hebergement }}" disabled>
+        </div>
+        <input class="btn btn-danger" type="submit" value="Supprimer">
+        <a href="{{ url_for('admin.getHebergements') }}" class="btn btn-secondary">Retour</a>
+    </form>
+</div>
+{% endblock %}

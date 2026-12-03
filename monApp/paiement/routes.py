@@ -1,11 +1,13 @@
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 
 from flask import flash, redirect, render_template, request, session, url_for
 from flask_login import current_user, login_required
 
 from monApp.app import db
-from monApp.models import Acheter, DateAchat, TypeBillet
+from monApp.billeterie.routes import jour_valide
+from monApp.models import Acheter, DateAchat, JOURS_PAR_PASS, TypeBillet
+from monApp.programmation.routes import date_en_francais
 from . import paiement_bp
 from .forms import PaiementForm
 
@@ -44,12 +46,18 @@ def paiement():
             billets = [billets_par_id[id_billet] for id_billet in ids_billets]
 
     total = sum((billet.prix for billet in billets), Decimal("0.00"))
+    # jour choisi sur la billetterie pour chaque billet (None pour le pass du festival entier)
+    jours_choisis = session.get('selected_ticket_days', {})
+    jours = [jours_choisis.get(str(billet.id_type_billet)) for billet in billets]
     return render_template(
         "paiement.html",
         title="Paiement",
         billets=billets,
+        jours=jours,
         total=total,
         form=PaiementForm(),
+        date_en_francais=date_en_francais,
+        date_from_iso=date.fromisoformat,
     )
 
 
@@ -60,7 +68,9 @@ def insertAchat():
     if unForm.validate_on_submit():
         #recherche des billets affichés sur la page de paiement
         lesBillets = []
-        for identifiant in request.form.getlist('id_type_billet'):
+        lesJours = []
+        jours_saisis = request.form.getlist('date_jour')
+        for position, identifiant in enumerate(request.form.getlist('id_type_billet')):
             unBillet = None
             if identifiant.isdigit():
                 unBillet = db.session.get(TypeBillet, int(identifiant))
@@ -68,6 +78,18 @@ def insertAchat():
                 flash("Un ou plusieurs billets ne sont plus disponibles.", "danger")
                 return redirect(url_for('billeterie.billeterie'))
             lesBillets.append(unBillet)
+
+            # jour de venue : obligatoire pour ces pass et limité aux journées du festival
+            unJour = None
+            if unBillet.libelle in JOURS_PAR_PASS:
+                try:
+                    unJour = date.fromisoformat(jours_saisis[position])
+                except (IndexError, ValueError):
+                    unJour = None
+                if unJour is None or not jour_valide(unBillet.libelle, unJour):
+                    flash(f"Choisissez le jour de votre {unBillet.libelle}.", "danger")
+                    return redirect(url_for('billeterie.billeterie'))
+            lesJours.append(unJour)
         if len(lesBillets) == 0:
             flash("Aucun billet sélectionné.", "danger")
             return redirect(url_for('billeterie.billeterie'))
@@ -80,11 +102,13 @@ def insertAchat():
             date_achat = maintenant + timedelta(seconds=i)
             db.session.add(DateAchat(date_achat=date_achat))
             insertedAchat = Acheter(id_spectateur=current_user.id_spectateur,
-                                    id_type_billet=lesBillets[i].id_type_billet, date_achat=date_achat)
+                                    id_type_billet=lesBillets[i].id_type_billet, date_achat=date_achat,
+                                    date_jour_choisi=lesJours[i])
             db.session.add(insertedAchat)
         db.session.commit()
 
         session["selected_ticket_ids"] = []
+        session["selected_ticket_days"] = {}
         flash("Paiement confirmé : vos billets sont dans Mon espace.", "succes")
         return redirect(url_for('preference.monEspace'))
     flash("Le paiement n'a pas pu être validé, veuillez réessayer.", "danger")

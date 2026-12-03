@@ -53,6 +53,13 @@ PARTICIPER: 80
 LOGER: 83
 ```
 
+Compte organisateur :
+
+```sql
+SELECT id_spectateur, email FROM SPECTATEUR WHERE est_admin = TRUE;
+-- Résultat attendu : 81 | admin@festiuto.fr
+```
+
 ## 3. Billetterie
 
 ```sql
