@@ -29,7 +29,7 @@
     {% for unEvenement in evenements %}
     <li class="programme-ligne">
         <span class="programme-heure">
-            {% if vue != 'jour' %}{{ date_en_francais(unEvenement.date_jour) }}<br>{% endif %}
+            {% if vue != 'jour' %}{{ dateEnFrancais(unEvenement.date_jour) }}<br>{% endif %}
             {{ unEvenement.date_heure_debut.strftime('%H:%M') }}
         </span>
         {% for uneParticipation in unEvenement.participations.all() %}

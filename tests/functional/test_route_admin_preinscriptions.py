@@ -1,24 +1,28 @@
+"""Tests : route admin preinscriptions."""
 from datetime import date, datetime, time
 from monApp.app import db
 from monApp.models import Evenement, Journee, Lieu, PreInscrire
 from tests.functional import login
-from tests.functional.test_route_admin_groupes import remplir_base
+from tests.functional.test_route_admin_groupes import remplirBase
 
 
-def test_preinscriptions_admin_before_login(client):
+def testPreinscriptionsAdminBeforeLogin(client):
+    """Vérifie que la liste exige une connexion."""
     response = client.get('/admin/preinscriptions/')
     assert response.status_code == 302
     assert "/connexion/?next=%2Fadmin%2Fpreinscriptions%2F" in response.headers["Location"]
 
 
-def test_preinscriptions_admin_interdit_a_un_spectateur(client, testapp):
-    remplir_base(testapp)
+def testPreinscriptionsAdminInterditAUnSpectateur(client, testapp):
+    """Vérifie que la liste est interdite à un spectateur."""
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     assert client.get('/admin/preinscriptions/').status_code == 403
 
 
-def test_liste_preinscriptions_vide(client, testapp):
-    remplir_base(testapp)
+def testListePreinscriptionsVide(client, testapp):
+    """Vérifie la liste sans pré-inscription."""
+    remplirBase(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/preinscriptions/')
     assert response.status_code == 200
@@ -26,13 +30,14 @@ def test_liste_preinscriptions_vide(client, testapp):
     assert "Aucun pré-inscrit trouvé.".encode() in response.data
 
 
-def test_liste_preinscriptions_after_login(client, testapp):
-    remplir_base(testapp)
+def testListePreinscriptionsAfterLogin(client, testapp):
+    """Vérifie la liste remplie."""
+    remplirBase(testapp)
     with testapp.app_context():
         jour = date(2026, 10, 14)
         db.session.add(Journee(jour, time(14, 0), time(4, 0)))
         lieu = Lieu(nom_lieu="Zénith", adresse="Orléans", jauge_max=500)
-        lieu.set_id_lieu(1)
+        lieu.setIdLieu(1)
         db.session.add(lieu)
         db.session.commit()
 
@@ -46,7 +51,7 @@ def test_liste_preinscriptions_after_login(client, testapp):
             date_jour=jour,
             id_lieu=1,
         )
-        ev.set_id_evenement(1)
+        ev.setIdEvenement(1)
         db.session.add(ev)
         db.session.commit()
 

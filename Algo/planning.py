@@ -11,35 +11,36 @@ Complexité : le tri est en O(n log n), puis deux boucles imbriquées en O(n²).
 La complexité globale est en O(n²).
 """
 
-def vers_minutes(a, b):
+
+def versMinutes(a, b):
     """Calcule la différence en minutes entre deux datetime (a - b)."""
     return (a - b).total_seconds() / 60
 
 
-def heure_fin(concert):
+def heureFin(concert):
     """Renvoie l'heure de fin d'un concert (utilisé pour le tri sans lambda)."""
     return concert.fin
 
 
-def temps_trajet_entre(lieu_a, lieu_b, trajet=0):
+def tempsTrajetEntre(lieuA, lieuB, trajet=0):
     """Temps de déplacement en minutes entre deux lieux.
 
     Si les deux concerts sont dans le même lieu, ou si un lieu est None,
     le trajet est nul (0 minute).
     """
-    if trajet is None or lieu_a is None or lieu_b is None or lieu_a == lieu_b:
+    if trajet is None or lieuA is None or lieuB is None or lieuA == lieuB:
         return 0
     return trajet
 
 
-def sont_compatibles(concert_avant, concert_apres, trajet=0):
+def sontCompatibles(concertAvant, concertApres, trajet=0):
     """Vrai si on peut voir concert_apres après concert_avant : il faut que le premier
     soit fini, et qu'il reste le temps du trajet si les deux lieux sont différents."""
-    delai = temps_trajet_entre(concert_avant.lieu, concert_apres.lieu, trajet)
-    return vers_minutes(concert_apres.debut, concert_avant.fin) >= delai
+    delai = tempsTrajetEntre(concertAvant.lieu, concertApres.lieu, trajet)
+    return versMinutes(concertApres.debut, concertAvant.fin) >= delai
 
 
-def planifier_concerts(concerts, trajets=0):
+def planifierConcerts(concerts, trajets=0):
     """Choisit les concerts qui ne se chevauchent pas avec le meilleur score total.
 
     Renvoie (liste_concerts, score_total).
@@ -54,7 +55,7 @@ def planifier_concerts(concerts, trajets=0):
         return [], 0.0
 
     # 1. tri par heure de fin
-    tries = sorted(candidats, key=heure_fin)
+    tries = sorted(candidats, key=heureFin)
     n = len(tries)
 
     # 2. meilleur[i] = meilleur score total d'un planning qui finit par le concert i
@@ -65,7 +66,7 @@ def planifier_concerts(concerts, trajets=0):
         meilleur.append(tries[i].score)
         avant.append(-1)
         for j in range(i):
-            if sont_compatibles(tries[j], tries[i], trajets):
+            if sontCompatibles(tries[j], tries[i], trajets):
                 if meilleur[j] + tries[i].score > meilleur[i]:
                     meilleur[i] = meilleur[j] + tries[i].score
                     avant[i] = j

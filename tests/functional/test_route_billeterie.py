@@ -1,4 +1,5 @@
 # Tests de la page de billetterie [Source : TP 1 — test_index ; TP 5 — tests des routes ; maquette billetterie]
+"""Tests : route billeterie."""
 from monApp.app import db
 from monApp.commands import hacher
 from datetime import date, time
@@ -6,7 +7,8 @@ from monApp.models import Journee, Spectateur, TypeBillet
 from tests.functional import login
 
 
-def connecter_spectateur(client, testapp):
+def connecterSpectateur(client, testapp):
+    """Crée un spectateur et le connecte."""
     with testapp.app_context():
         db.session.add(Spectateur(
             nom="Dubois",
@@ -18,21 +20,24 @@ def connecter_spectateur(client, testapp):
     login(client, "jean@mail.com", "jean", "")
 
 
-def ajouter_journees(testapp, nb=2):
+def ajouterJournees(testapp, nb=2):
+    """Ajoute des journées de festival."""
     with testapp.app_context():
         db.session.add_all([Journee(date(2026, 10, 10 + i), time(14), time(4)) for i in range(nb)])
         db.session.commit()
 
 
-def test_billeterie_demande_connexion(client):
+def testBilleterieDemandeConnexion(client):
+    """Vérifie que la billetterie exige une connexion."""
     response = client.get('/billeterie/', follow_redirects=True)
     assert response.status_code == 200
     assert response.request.path == "/connexion/"
     assert "Veuillez vous connecter pour accéder à la billetterie.".encode() in response.data
 
 
-def test_billeterie_get_defaut(client, testapp):
-    connecter_spectateur(client, testapp)
+def testBilleterieGetDefaut(client, testapp):
+    """Vérifie la page sans billet en base."""
+    connecterSpectateur(client, testapp)
     response = client.get('/billeterie/')
     assert response.status_code == 200
     assert "Billeterie".encode() in response.data
@@ -55,13 +60,14 @@ def test_billeterie_get_defaut(client, testapp):
     assert "Mon espace".encode() in response.data
 
 
-def test_billeterie_avec_bdd(client, testapp):
+def testBilleterieAvecBdd(client, testapp):
+    """Vérifie l'affichage des billets de la base."""
     with testapp.app_context():
         db.session.add(TypeBillet(libelle="Pass 1 jour", prix=19.99))
         db.session.add(TypeBillet(libelle="Pass VIP", prix=99.99))
         db.session.commit()
 
-    connecter_spectateur(client, testapp)
+    connecterSpectateur(client, testapp)
     response = client.get('/billeterie/')
     assert response.status_code == 200
     assert "Pass 1 jour".encode() in response.data
@@ -69,14 +75,16 @@ def test_billeterie_avec_bdd(client, testapp):
     assert "99.99€*".encode() in response.data
 
 
-def test_billetterie_alias(client, testapp):
-    connecter_spectateur(client, testapp)
+def testBilletterieAlias(client, testapp):
+    """Vérifie la seconde adresse de la billetterie."""
+    connecterSpectateur(client, testapp)
     response = client.get('/billetterie/')
     assert response.status_code == 200
     assert "Billeterie".encode() in response.data
 
 
-def test_selectionner_non_connecte(client):
+def testSelectionnerNonConnecte(client):
+    """Vérifie que la sélection exige une connexion."""
     response = client.get('/billeterie/selection/1/', follow_redirects=True)
     assert response.status_code == 200
     assert response.request.path == "/connexion/"
@@ -84,16 +92,17 @@ def test_selectionner_non_connecte(client):
     assert b'value="/billeterie/selection/1/"' in response.data
 
 
-def test_selectionner_connecte(client, testapp):
+def testSelectionnerConnecte(client, testapp):
+    """Vérifie la sélection d'un billet."""
     with testapp.app_context():
         t = TypeBillet(libelle="Pass 1 jour", prix=19.99)
         db.session.add(t)
         db.session.commit()
-        id_billet = t.id_type_billet
+        idBillet = t.id_type_billet
 
-    ajouter_journees(testapp)
-    connecter_spectateur(client, testapp)
-    response = client.get(f'/billeterie/selection/{id_billet}/?jour=2026-10-10', follow_redirects=True)
+    ajouterJournees(testapp)
+    connecterSpectateur(client, testapp)
+    response = client.get(f'/billeterie/selection/{idBillet}/?jour=2026-10-10', follow_redirects=True)
     assert response.status_code == 200
     assert response.request.path == "/billeterie/"
     assert "Vous avez sélectionné : Pass 1 jour.".encode() in response.data
@@ -103,13 +112,14 @@ def test_selectionner_connecte(client, testapp):
     assert b'href="/paiement/"' in response.data
 
 
-def test_selectionner_pass_selectionne_peut_etre_retire(client, testapp):
+def testSelectionnerPassSelectionnePeutEtreRetire(client, testapp):
+    """Vérifie le retrait d'un pass sélectionné."""
     with testapp.app_context():
         db.session.add(TypeBillet(libelle="Pass 1 jour", prix=19.99))
         db.session.commit()
 
-    ajouter_journees(testapp)
-    connecter_spectateur(client, testapp)
+    ajouterJournees(testapp)
+    connecterSpectateur(client, testapp)
     client.get('/billeterie/selection/1/?jour=2026-10-10')
     response = client.get('/billeterie/selection/1/', follow_redirects=True)
 
@@ -118,30 +128,38 @@ def test_selectionner_pass_selectionne_peut_etre_retire(client, testapp):
     assert b"carte-billet-selectionnee" not in response.data
 
 
-def test_selectionner_billet_inconnu(client, testapp):
-    connecter_spectateur(client, testapp)
+def testSelectionnerBilletInconnu(client, testapp):
+    """Vérifie le refus d'un billet inconnu."""
+    connecterSpectateur(client, testapp)
     response = client.get('/billeterie/selection/999/', follow_redirects=True)
     assert response.status_code == 200
     assert response.request.path == "/billeterie/"
     assert b"pas disponible." in response.data
 
 
-def test_selectionner_formule_de_demo_sans_bdd(client, testapp):
-    ajouter_journees(testapp)
-    connecter_spectateur(client, testapp)
+def testSelectionnerFormuleDeDemoSansBdd(client, testapp):
+    """Vérifie la sélection d'une formule de démonstration."""
+    ajouterJournees(testapp)
+    connecterSpectateur(client, testapp)
     response = client.get('/billeterie/selection/1/?jour=2026-10-10', follow_redirects=True)
     assert response.status_code == 200
     assert "Vous avez sélectionné : Pass 1 jour.".encode() in response.data
 
 
-def test_selectionner_quantite_via_popup(client, testapp):
+def testSelectionnerQuantiteViaPopup(client, testapp):
+    """Vérifie le choix de la quantité."""
     with testapp.app_context():
         db.session.add(TypeBillet(libelle="Pass 1 jour", prix=19.99))
         db.session.commit()
 
-    ajouter_journees(testapp)
-    connecter_spectateur(client, testapp)
-    response = client.post('/billeterie/selection/1/', data={"quantite": "3", "jour": "2026-10-11"}, follow_redirects=True)
+    ajouterJournees(testapp)
+    connecterSpectateur(client, testapp)
+    response = client.post('/billeterie/selection/1/',
+                           data={
+                               "quantite": "3",
+                               "jour": "2026-10-11"
+                           },
+                           follow_redirects=True)
     assert response.status_code == 200
     assert "Quantité sélectionnée pour Pass 1 jour : 3.".encode() in response.data
     assert "Pass sélectionné (x3)".encode() in response.data
@@ -154,51 +172,70 @@ def test_selectionner_quantite_via_popup(client, testapp):
     assert b"carte-billet-selectionnee" not in response.data
 
 
-def test_selectionner_quantite_invalide(client, testapp):
-    connecter_spectateur(client, testapp)
+def testSelectionnerQuantiteInvalide(client, testapp):
+    """Vérifie le refus d'une quantité invalide."""
+    connecterSpectateur(client, testapp)
     response = client.post('/billeterie/selection/1/', data={"quantite": "abc"}, follow_redirects=True)
     assert response.status_code == 200
     assert "Quantité invalide.".encode() in response.data
 
 
-def ajouter_pass(testapp):
+def ajouterPass(testapp):
+    """Ajoute trois types de pass."""
     with testapp.app_context():
-        db.session.add_all([TypeBillet(libelle="Pass 1 jour", prix=19.99), TypeBillet(libelle="Pass 2 jours", prix=34.99),
-                            TypeBillet(libelle="Pass festival", prix=79.99)])
+        db.session.add_all([
+            TypeBillet(libelle="Pass 1 jour", prix=19.99),
+            TypeBillet(libelle="Pass 2 jours", prix=34.99),
+            TypeBillet(libelle="Pass festival", prix=79.99)
+        ])
         db.session.commit()
 
 
-def test_selectionner_exige_un_jour_valide(client, testapp):
-    ajouter_pass(testapp)
-    ajouter_journees(testapp)
-    connecter_spectateur(client, testapp)
+def testSelectionnerExigeUnJourValide(client, testapp):
+    """Vérifie le refus d'un jour invalide."""
+    ajouterPass(testapp)
+    ajouterJournees(testapp)
+    connecterSpectateur(client, testapp)
     for jour in ("", "n'importe quoi", "2030-01-01"):
         response = client.post('/billeterie/selection/1/', data={"quantite": "1", "jour": jour}, follow_redirects=True)
         assert "Choisissez le jour de votre Pass 1 jour.".encode() in response.data
         assert b"carte-billet-selectionnee" not in response.data
 
 
-def test_pass_festival_sans_choix_de_jour(client, testapp):
-    ajouter_pass(testapp)
-    connecter_spectateur(client, testapp)
+def testPassFestivalSansChoixDeJour(client, testapp):
+    """Vérifie que le pass festival ne demande pas de jour."""
+    ajouterPass(testapp)
+    connecterSpectateur(client, testapp)
     response = client.post('/billeterie/selection/3/', data={"quantite": "1"}, follow_redirects=True)
     assert "Pass sélectionné (x1)".encode() in response.data
 
 
-def test_pass_2_jours_ne_peut_pas_commencer_le_dernier_jour(client, testapp):
-    ajouter_pass(testapp)
-    ajouter_journees(testapp, 3)    # 10, 11 et 12 octobre
-    connecter_spectateur(client, testapp)
-    response = client.post('/billeterie/selection/2/', data={"quantite": "1", "jour": "2026-10-12"}, follow_redirects=True)
+def testPass2JoursNePeutPasCommencerLeDernierJour(client, testapp):
+    """Vérifie les jours de départ du pass 2 jours."""
+    ajouterPass(testapp)
+    ajouterJournees(testapp, 3)  # 10, 11 et 12 octobre
+    connecterSpectateur(client, testapp)
+    response = client.post('/billeterie/selection/2/',
+                           data={
+                               "quantite": "1",
+                               "jour": "2026-10-12"
+                           },
+                           follow_redirects=True)
     assert "Choisissez le jour de votre Pass 2 jours.".encode() in response.data
-    response = client.post('/billeterie/selection/2/', data={"quantite": "1", "jour": "2026-10-11"}, follow_redirects=True)
+    response = client.post('/billeterie/selection/2/',
+                           data={
+                               "quantite": "1",
+                               "jour": "2026-10-11"
+                           },
+                           follow_redirects=True)
     assert "À partir du Dimanche 11 Octobre".encode() in response.data
 
 
-def test_billeterie_propose_les_jours_du_festival(client, testapp):
-    ajouter_pass(testapp)
-    ajouter_journees(testapp, 3)
-    connecter_spectateur(client, testapp)
+def testBilleterieProposeLesJoursDuFestival(client, testapp):
+    """Vérifie les jours proposés."""
+    ajouterPass(testapp)
+    ajouterJournees(testapp, 3)
+    connecterSpectateur(client, testapp)
     page = client.get('/billeterie/').data
-    assert page.count(b'name="jour"') == 2                 # Pass 1 jour et Pass 2 jours, pas le pass festival
-    assert b'value="2026-10-12"' in page                   # proposé pour le pass 1 jour
+    assert page.count(b'name="jour"') == 2  # Pass 1 jour et Pass 2 jours, pas le pass festival
+    assert b'value="2026-10-12"' in page  # proposé pour le pass 1 jour

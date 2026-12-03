@@ -1,0 +1,18 @@
+[MAIN]
+ignore=venv
+# permet d'importer les modules d'Algo/ comme le font ses tests
+init-hook=import sys; sys.path[:0] = [".", "Algo"]
+
+[FORMAT]
+max-line-length=120
+
+[BASIC]
+function-naming-style=camelCase
+method-naming-style=camelCase
+variable-naming-style=camelCase
+argument-naming-style=camelCase
+attr-naming-style=camelCase
+module-naming-style=any
+class-naming-style=PascalCase
+const-naming-style=UPPER_CASE
+good-names=i,j,k,e,f,_,db,app,id,create_app

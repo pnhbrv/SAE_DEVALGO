@@ -1,3 +1,4 @@
+"""Blueprint de la billetterie."""
 from flask import Blueprint
 
 billeterie_bp = Blueprint('billeterie', __name__, template_folder='templates')

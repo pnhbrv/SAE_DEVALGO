@@ -1,33 +1,41 @@
+"""Tests : route admin groupes."""
 from monApp.app import db
 from monApp.commands import hacher
 from monApp.models import AvoirStyle, Groupe, Spectateur, StyleMusical
 from tests.functional import login
 
 
-def remplir_base(testapp):
+def remplirBase(testapp):
+    """Ajoute les comptes et un groupe de test."""
     with testapp.app_context():
         db.session.add(Spectateur(nom="Leroy", prenom="Emma", email="emma@mail.com", mot_de_passe=hacher("emma")))
-        db.session.add(Spectateur(nom="Festiuto", prenom="Admin", email="admin@mail.com",
-                                  mot_de_passe=hacher("admin"), est_admin=True))
+        db.session.add(
+            Spectateur(nom="Festiuto",
+                       prenom="Admin",
+                       email="admin@mail.com",
+                       mot_de_passe=hacher("admin"),
+                       est_admin=True))
         unStyle = StyleMusical(libelle_style="Rock")
-        unStyle.set_id_style(1)
+        unStyle.setIdStyle(1)
         db.session.add(unStyle)
         unGroupe = Groupe(nom_groupe="Muse")
-        unGroupe.set_id_groupe(1)
+        unGroupe.setIdGroupe(1)
         db.session.add(unGroupe)
         db.session.add(AvoirStyle(id_groupe=1, id_style=1))
         db.session.commit()
 
 
-def test_groupes_before_login(client):
+def testGroupesBeforeLogin(client):
+    """Vérifie que la liste exige une connexion."""
     response = client.get('/admin/groupes/')
     # vérifier redirection vers page Login
     assert response.status_code == 302
     assert "/connexion/?next=%2Fadmin%2Fgroupes%2F" in response.headers["Location"]
 
 
-def test_groupes_interdit_a_un_spectateur(client, testapp):
-    remplir_base(testapp)
+def testGroupesInterditAUnSpectateur(client, testapp):
+    """Vérifie que les pages sont interdites à un spectateur."""
+    remplirBase(testapp)
     login(client, "emma@mail.com", "emma", "")
     assert client.get('/admin/groupes/').status_code == 403
     assert client.get('/admin/groupe/').status_code == 403
@@ -35,8 +43,9 @@ def test_groupes_interdit_a_un_spectateur(client, testapp):
     assert client.get('/admin/groupes/1/update/').status_code == 403
 
 
-def test_groupes_after_login(client, testapp):
-    remplir_base(testapp)
+def testGroupesAfterLogin(client, testapp):
+    """Vérifie la liste des groupes."""
+    remplirBase(testapp)
     response = login(client, "admin@mail.com", "admin", "/admin/groupes/")
     assert response.status_code == 200
     assert b"Liste des artistes" in response.data
@@ -46,8 +55,9 @@ def test_groupes_after_login(client, testapp):
     assert b'href="/admin/groupes/1/update/"' in response.data
 
 
-def test_update_groupe_after_login(client, testapp):
-    remplir_base(testapp)
+def testUpdateGroupeAfterLogin(client, testapp):
+    """Vérifie le formulaire de modification."""
+    remplirBase(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/groupes/1/update/')
     assert response.status_code == 200
@@ -59,8 +69,9 @@ def test_update_groupe_after_login(client, testapp):
     assert client.get('/admin/groupes/999/update/').status_code == 404
 
 
-def test_create_groupe_after_login(client, testapp):
-    remplir_base(testapp)
+def testCreateGroupeAfterLogin(client, testapp):
+    """Vérifie le formulaire d'ajout."""
+    remplirBase(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/groupe/')
     assert response.status_code == 200
@@ -70,8 +81,9 @@ def test_create_groupe_after_login(client, testapp):
     assert b"Rock" in response.data
 
 
-def test_delete_groupe_after_login(client, testapp):
-    remplir_base(testapp)
+def testDeleteGroupeAfterLogin(client, testapp):
+    """Vérifie la page de suppression."""
+    remplirBase(testapp)
     login(client, "admin@mail.com", "admin", "")
     response = client.get('/admin/groupes/1/delete/')
     assert response.status_code == 200

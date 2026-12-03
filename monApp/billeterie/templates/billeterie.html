@@ -60,7 +60,7 @@
                                 {% for uneJournee in jours_possibles[billet.libelle] %}
                                 <option value="{{ uneJournee.date_jour.isoformat() }}"
                                         {% if jours_choisis.get(billet.id_type_billet|string) == uneJournee.date_jour.isoformat() %}selected{% endif %}>
-                                    {{ date_en_francais(uneJournee.date_jour) }}</option>
+                                    {{ dateEnFrancais(uneJournee.date_jour) }}</option>
                                 {% endfor %}
                             </select>
                             {% endif %}

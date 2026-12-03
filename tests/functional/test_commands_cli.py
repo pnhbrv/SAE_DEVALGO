@@ -1,9 +1,11 @@
-from monApp.models import *
+"""Tests : commands cli."""
+from monApp.models import (Evenement, Groupe, Journee, Lieu, Spectateur, StyleMusical, TypeBillet)
 from monApp.commands import hacher
 from monApp.app import db
 
 
-def test_loaddb_command(runner, testapp):
+def testLoaddbCommand(runner, testapp):
+    """Vérifie le chargement du jeu de données."""
     file = "monApp/data/data.yml"
     result = runner.invoke(args=["loaddb", file])
     assert result.exit_code == 0
@@ -20,6 +22,7 @@ def test_loaddb_command(runner, testapp):
         assert db.session.get(Spectateur, 1).mot_de_passe == hacher("demo-emma")
 
 
-def test_syncdb_command(runner):
+def testSyncdbCommand(runner):
+    """Vérifie la commande syncdb."""
     result = runner.invoke(args=["syncdb"])
     assert result.exit_code == 0
