@@ -45,3 +45,17 @@ def testIndexLienArtistes(client, testapp):
     response = client.get('/artistes/')
     assert response.status_code == 200
     assert b"liste-artistes" in response.data
+
+
+def testIndexTetesDAffiche(client, testapp):
+    """Vérifie que seules les têtes d'affiche sont présentées, avec leur description."""
+    from monApp.app import db
+    from monApp.models import Groupe
+    assert "Têtes d'affiche".encode() not in client.get('/').data
+    with testapp.app_context():
+        db.session.add(Groupe(nom_groupe="Stromae", description="Auteur-compositeur belge."))
+        db.session.add(Groupe(nom_groupe="Groupe inconnu"))
+        db.session.commit()
+    html = client.get('/').data.decode()
+    assert "Stromae" in html and "Auteur-compositeur belge." in html
+    assert "Groupe inconnu" not in html
