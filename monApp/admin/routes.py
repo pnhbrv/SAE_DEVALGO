@@ -41,7 +41,7 @@ def tableauDeBord():
 def getStatsBillets():
     """Affiche les ventes et les recettes par type de billet."""
     verifierAdmin()
-    # un type de billet sans vente apparaît quand même, avec 0 vendu (jointure externe)
+    # jointure externe pour garder les types de billets à 0 vente
     lesStats = (db.session.query(TypeBillet, func.count(Acheter.id_spectateur)).outerjoin(
         Acheter, Acheter.id_type_billet == TypeBillet.id_type_billet).group_by(TypeBillet.id_type_billet).order_by(
             TypeBillet.prix).all())
@@ -104,8 +104,7 @@ def ajouterBillet(idS):
     chargerSpectateur(idS)
     unForm = FormAjoutBillet()
     if unForm.validate_on_submit():
-        # même principe qu'au paiement : la date d'achat fait partie de la clé,
-        # on décale d'une seconde si elle existe déjà
+        # on décale d'une seconde si la date d'achat existe déjà (clé primaire)
         dateAchat = datetime.now().replace(microsecond=0)
         while db.session.get(DateAchat, dateAchat) is not None:
             dateAchat += timedelta(seconds=1)
@@ -168,7 +167,7 @@ def insertGroupe():
     if unForm.validate_on_submit():
         arrivee = unForm.date_heure_arrivee.data
         depart = unForm.date_heure_depart.data
-        #le groupe ne peut pas repartir avant d'être arrivé
+        # le groupe ne peut pas partir avant d'arriver
         if arrivee is not None and depart is not None and depart < arrivee:
             unForm.date_heure_depart.errors.append("Le départ doit être après l'arrivée.")
             return render_template("groupe_create.html", title="Ajouter un groupe", createForm=unForm)
@@ -181,7 +180,7 @@ def insertGroupe():
                                 date_heure_depart=depart)
         db.session.add(insertedGroupe)
         db.session.commit()
-        #le style est enregistré dans AVOIR_STYLE, une fois que le groupe a son identifiant
+        # on enregistre le style une fois que le groupe a son id
         if unForm.style.data is not None:
             db.session.add(AvoirStyle(id_groupe=insertedGroupe.id_groupe, id_style=unForm.style.data.id_style))
             db.session.commit()
@@ -216,7 +215,7 @@ def saveGroupe():
     verifierAdmin()
     updatedGroupe = None
     unForm = FormGroupe()
-    #recherche du groupe à modifier
+    # on cherche le groupe à modifier
     idG = int(unForm.id_groupe.data)
     updatedGroupe = db.session.get(Groupe, idG)
     if updatedGroupe is None:
@@ -224,7 +223,7 @@ def saveGroupe():
     if unForm.validate_on_submit():
         arrivee = unForm.date_heure_arrivee.data
         depart = unForm.date_heure_depart.data
-        #le groupe ne peut pas repartir avant d'être arrivé
+        # le groupe ne peut pas partir avant d'arriver
         if arrivee is not None and depart is not None and depart < arrivee:
             unForm.date_heure_depart.errors.append("Le départ doit être après l'arrivée.")
             return render_template("groupe_update.html",
@@ -238,12 +237,12 @@ def saveGroupe():
         updatedGroupe.liens_videos = unForm.liens_videos.data
         updatedGroupe.date_heure_arrivee = arrivee
         updatedGroupe.date_heure_depart = depart
-        #si un style est choisi, il remplace les anciens ; sinon on garde les styles actuels
+        # si un style est choisi on remplace, sinon on garde les actuels
         if unForm.style.data is not None:
             AvoirStyle.query.filter_by(id_groupe=idG).delete()
             db.session.add(AvoirStyle(id_groupe=idG, id_style=unForm.style.data.id_style))
         db.session.commit()
-        #le style du groupe compte dans le score de ses concerts : les recommandations ne sont plus à jour
+        # le style a changé donc on invalide le cache des recos
         cache.invalider()
         flash("Le groupe " + updatedGroupe.nom_groupe + " a été modifié.", "succes")
         return redirect(url_for('admin.getGroupes'))
@@ -275,20 +274,20 @@ def eraseGroupe():
     verifierAdmin()
     deletedGroupe = None
     unForm = FormGroupe()
-    #recherche du groupe à supprimer
+    # on cherche le groupe à supprimer
     idG = int(unForm.id_groupe.data)
     deletedGroupe = db.session.get(Groupe, idG)
     if deletedGroupe is None:
         abort(404)
-    #on supprime d'abord les lignes des autres tables qui font référence au groupe
+    # on supprime d'abord les dépendances dans les autres tables
     for uneTable in [Composer, AvoirStyle, Participer, Loger, MettreEnFavori]:
         uneTable.query.filter_by(id_groupe=idG).delete()
     EstSimilaire.query.filter_by(id_groupe=idG).delete()
     EstSimilaire.query.filter_by(id_groupe_similaire=idG).delete()
-    #suppression
+    # suppression du groupe
     db.session.delete(deletedGroupe)
     db.session.commit()
-    #les concerts du groupe ont disparu de la programmation : les recommandations ne sont plus à jour
+    # les concerts du groupe ont disparu : on invalide le cache des recos
     cache.invalider()
     flash("Le groupe " + deletedGroupe.nom_groupe + " a été supprimé.", "succes")
     return redirect(url_for('admin.getGroupes'))
@@ -402,7 +401,7 @@ def insertLogement():
     verifierAdmin()
     insertedLogement = None
     unForm = FormLogement()
-    #recherche de l'hébergement choisi
+    # on cherche l'hébergement choisi
     idH = int(unForm.id_hebergement.data)
     unHebergement = db.session.get(Hebergement, idH)
     if unHebergement is None:
@@ -411,7 +410,7 @@ def insertLogement():
         unGroupe = unForm.groupe.data
         nuit = unForm.date_nuit.data
         places = unForm.nb_places_necessaires.data
-        #le groupe ne peut pas être logé deux fois au même endroit la même nuit
+        # un groupe ne peut pas être logé 2 fois au même endroit la même nuit
         if db.session.get(Loger, (unGroupe.id_groupe, idH, nuit)) is not None:
             unForm.groupe.errors.append("Ce groupe est déjà logé ici cette nuit-là.")
             return render_template("logement_create.html",
@@ -419,7 +418,7 @@ def insertLogement():
                                    selectedHebergement=unHebergement,
                                    createForm=unForm,
                                    nuits=remplissage(idH))
-        #on ne dépasse pas le nombre de places de l'hébergement pour cette nuit
+        # on vérifie qu'il reste assez de places pour cette nuit
         placesLibres = unHebergement.capacite_places_par_jour - placesOccupees(idH, nuit)
         if places > placesLibres:
             unForm.nb_places_necessaires.errors.append("Il ne reste que " + str(placesLibres) +
@@ -429,7 +428,7 @@ def insertLogement():
                                    selectedHebergement=unHebergement,
                                    createForm=unForm,
                                    nuits=remplissage(idH))
-        #la nuit doit exister dans DATE_NUIT pour respecter la clé étrangère
+        # la nuit doit exister dans DATE_NUIT (clé étrangère)
         if db.session.get(DateNuit, nuit) is None:
             db.session.add(DateNuit(date_nuit=nuit))
         insertedLogement = Loger(id_groupe=unGroupe.id_groupe,
@@ -452,7 +451,7 @@ def insertLogement():
 def journeeDe(debut):
     """Renvoie la journée du festival d'un événement, et la crée si elle n'existe pas encore."""
     date_jour = debut.date()
-    #une journée va de 14h à 4h : un concert à 1h du matin appartient à la journée de la veille
+    # journée de 14h à 4h : à 1h du matin on est encore sur la veille
     if debut.time() < time(4, 0):
         date_jour = date_jour - timedelta(days=1)
     if db.session.get(Journee, date_jour) is None:
@@ -489,7 +488,7 @@ def verifierProgrammationEvenement(unForm, idE=None, groupesExistants=None):
     id_lieu = unForm.lieu.data.id_lieu
     valide = True
 
-    # 1. Pas deux événements en même temps dans un même lieu (montage et démontage compris)
+    # 1. pas deux événements en même temps au même lieu (montage/démontage inclus)
     debutOcc = debut - timedelta(minutes=montage)
     finOcc = debut + timedelta(minutes=duree + demontage)
     for unExistant in Evenement.query.filter_by(id_lieu=id_lieu).all():
@@ -503,11 +502,11 @@ def verifierProgrammationEvenement(unForm, idE=None, groupesExistants=None):
             valide = False
             break
 
-    # Groupes concernés : le groupe choisi dans le formulaire, ou ceux déjà liés en modification
+    # groupes concernés (choisi dans le form ou déjà liés)
     lesGroupes = [unForm.groupe.data] if unForm.groupe.data is not None else (groupesExistants or [])
     finConcert = debut + timedelta(minutes=duree)
     for unGroupe in lesGroupes:
-        # 2. Le groupe doit être arrivé avant le début et repartir après la fin
+        # 2. le groupe doit être arrivé avant et repartir après
         if unGroupe.date_heure_arrivee is not None and unGroupe.date_heure_arrivee > debut:
             unForm.date_heure_debut.errors.append(
                 f"Le groupe {unGroupe.nom_groupe} n'est pas encore arrivé à cette heure.")
@@ -517,7 +516,7 @@ def verifierProgrammationEvenement(unForm, idE=None, groupesExistants=None):
                 f"Le groupe {unGroupe.nom_groupe} repart avant la fin de l'événement.")
             valide = False
 
-        # 3. Assez de temps entre deux concerts d'un même groupe (démontage + montage compris)
+        # 3. assez de temps entre deux concerts du même groupe (démontage + montage)
         for unePart in unGroupe.participations.all():
             if idE is not None and unePart.id_evenement == idE:
                 continue
@@ -569,7 +568,7 @@ def insertEvenement():
             db.session.add(
                 Participer(id_groupe=unForm.groupe.data.id_groupe, id_evenement=insertedEvenement.id_evenement))
             db.session.commit()
-        #la programmation a changé : les recommandations déjà calculées ne sont plus à jour
+        # la prog a changé : on invalide le cache des recos
         cache.invalider()
 
         flash("L'événement " + insertedEvenement.titre + " a été ajouté.", "succes")
@@ -614,7 +613,7 @@ def saveEvenement():
     verifierAdmin()
     updatedEvenement = None
     unForm = FormEvenement()
-    #recherche de l'événement à modifier
+    # on cherche l'événement à modifier
     idE = int(unForm.id_evenement.data)
     updatedEvenement = db.session.get(Evenement, idE)
     if updatedEvenement is None:
@@ -636,12 +635,12 @@ def saveEvenement():
         updatedEvenement.est_gratuit = (unForm.est_gratuit.data == '1')
         updatedEvenement.est_public = (unForm.est_public.data == '1')
         updatedEvenement.id_lieu = unForm.lieu.data.id_lieu
-        #si un groupe est choisi, il remplace les anciens ; sinon on garde les groupes actuels
+        # si un groupe est choisi on remplace, sinon on garde les actuels
         if unForm.groupe.data is not None:
             Participer.query.filter_by(id_evenement=idE).delete()
             db.session.add(Participer(id_groupe=unForm.groupe.data.id_groupe, id_evenement=idE))
         db.session.commit()
-        #la programmation a changé : les recommandations déjà calculées ne sont plus à jour
+        # la prog a changé : on invalide le cache des recos
         cache.invalider()
         flash("L'événement " + updatedEvenement.titre + " a été modifié.", "succes")
         return redirect(url_for('admin.getEvenements'))

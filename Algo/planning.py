@@ -45,7 +45,7 @@ def planifierConcerts(concerts, trajets=0):
 
     Renvoie (liste_concerts, score_total).
     """
-    # on ne garde que les concerts qui ont un score positif
+    # on garde seulement les concerts avec un score positif
     candidats = []
     for c in concerts:
         if c.score is not None and c.score > 0:
@@ -54,12 +54,11 @@ def planifierConcerts(concerts, trajets=0):
     if len(candidats) == 0:
         return [], 0.0
 
-    # 1. tri par heure de fin
+    # tri par heure de fin
     tries = sorted(candidats, key=heureFin)
     n = len(tries)
 
-    # 2. meilleur[i] = meilleur score total d'un planning qui finit par le concert i
-    #    avant[i] = le concert qui précède i dans ce planning (-1 s'il n'y en a pas)
+    # meilleur[i] = meilleur score en finissant par i, avant[i] = concert précédent (-1 si aucun)
     meilleur = []
     avant = []
     for i in range(n):
@@ -71,13 +70,13 @@ def planifierConcerts(concerts, trajets=0):
                     meilleur[i] = meilleur[j] + tries[i].score
                     avant[i] = j
 
-    # 3. le meilleur planning finit par le concert qui a le meilleur total
+    # on cherche le meilleur score final
     dernier = 0
     for i in range(n):
         if meilleur[i] > meilleur[dernier]:
             dernier = i
 
-    # 4. on remonte la chaîne pour retrouver les concerts choisis
+    # on remonte pour reconstruire le planning
     choisis = []
     i = dernier
     while i != -1:

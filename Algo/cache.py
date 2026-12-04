@@ -13,12 +13,7 @@ class CacheRecommandations:
 
     def __init__(self):
         """Crée un cache vide."""
-        # id_spectateur -> dict avec :
-        #   version_prog : version de la programmation lors du calcul
-        #   date_prefs   : date/version des préférences du spectateur
-        #   date_calcul  : timestamp du calcul
-        #   concerts     : liste des concerts recommandés
-        #   score_total  : score cumulé
+        # id_spectateur -> dict (version_prog, date_prefs, date_calcul, concerts, score_total)
         self.entrees = {}
 
     def estValide(self, id_spectateur, versionProgActuelle, datePrefsActuelle=None):
@@ -28,11 +23,11 @@ class CacheRecommandations:
 
         entree = self.entrees[id_spectateur]
 
-        # la programmation du festival a changé (ex: concert ajouté/annulé)
+        # la programmation a changé
         if entree["version_prog"] != versionProgActuelle:
             return False
 
-        # le festivalier a modifié ses préférences après le dernier calcul
+        # les préférences ont été modifiées depuis le dernier calcul
         if datePrefsActuelle is not None:
             if entree["date_prefs"] is None or entree["date_prefs"] < datePrefsActuelle:
                 return False
@@ -83,23 +78,23 @@ def recommander(id_spectateur,
        - met en cache le résultat
     3. Renvoie (concerts_recommandes, score_total)
     """
-    # 1. vérification du cache
+    # vérif du cache
     if cache is not None and cache.estValide(id_spectateur, versionProg, datePrefs):
         return cache.obtenir(id_spectateur)
 
-    # 2. calcul des scores pour ce festivalier
+    # calcul des scores
     candidats = []
     for c in tousLesConcerts:
         score = scoreConcert(arbre, prefs, c.genres, strategie=strategie, ecarterSiNegatif=ecarterSiNegatif)
         if score is not None and score > 0:
-            # copie légère du concert avec le score calculé pour ce spectateur
+            # copie du concert avec son score
             candidat = Concert(c.id, c.debut, c.fin, c.genres, score=score, lieu=c.lieu)
             candidats.append(candidat)
 
-    # 3. sélection optimale sans chevauchement (Weighted Interval Scheduling)
+    # sélection du meilleur planning
     selection, scoreTotal = planifierConcerts(candidats, trajets=trajets)
 
-    # 4. mise à jour du cache
+    # mise à jour du cache
     if cache is not None:
         cache.enregistrer(id_spectateur, selection, scoreTotal, versionProg, datePrefs)
 

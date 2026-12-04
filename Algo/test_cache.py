@@ -25,7 +25,7 @@ def listeIds(selection):
     return ids
 
 
-# programmation d'essai
+# prog de test
 CONCERTS = [
     Concert(id=1, debut=datetime(2026, 7, 10, 16, 0), fin=datetime(2026, 7, 10, 17, 30), genres=[ID["Rock"]]),
     Concert(id=2, debut=datetime(2026, 7, 10, 17, 0), fin=datetime(2026, 7, 10, 18, 30), genres=[ID["Hip-hop"]]),
@@ -38,7 +38,7 @@ def testLeCacheRenvoieDirectementSansRecalculer():
     cache = CacheRecommandations()
     prefs = {ID["Rock"]: 5}
 
-    # premier appel : calcul et mise en cache
+    # premier appel : on calcule et on met en cache
     res1, score1 = recommander(1, arbre, prefs, CONCERTS, cache=cache, versionProg=1)
 
     assert cache.estValide(1, versionProgActuelle=1)
@@ -46,7 +46,7 @@ def testLeCacheRenvoieDirectementSansRecalculer():
     assert resCache == res1
     assert scoreCache == score1
 
-    # deuxième appel : doit renvoyer exactement le même résultat issu du cache
+    # deuxième appel : doit renvoyer le même résultat depuis le cache
     res2, score2 = recommander(1, arbre, prefs, CONCERTS, cache=cache, versionProg=1)
     assert res2 == res1
     assert score2 == score1
@@ -57,11 +57,11 @@ def testLeCacheEstInvalideSiLaProgrammationChange():
     cache = CacheRecommandations()
     prefs = {ID["Rock"]: 5}
 
-    # calcul avec la version 1 de la programmation
+    # calcul avec la v1 de la prog
     recommander(1, arbre, prefs, CONCERTS, cache=cache, versionProg=1)
     assert cache.estValide(1, versionProgActuelle=1) is True
 
-    # la programmation passe en version 2 (organisateur a modifié un concert)
+    # la prog passe en v2 (concert modifié)
     assert cache.estValide(1, versionProgActuelle=2) is False
 
 
@@ -70,11 +70,11 @@ def testLeCacheEstInvalideSiLesPreferencesChangent():
     cache = CacheRecommandations()
     prefsV1 = {ID["Rock"]: 5}
 
-    # calcul avec les préférences datées de 100
+    # calcul avec les prefs à la date 100
     recommander(1, arbre, prefsV1, CONCERTS, cache=cache, versionProg=1, datePrefs=100)
     assert cache.estValide(1, versionProgActuelle=1, datePrefsActuelle=100) is True
 
-    # le festivalier modifie ses préférences à la date 150 : le cache est périmé
+    # prefs modifiées à 150 : le cache est périmé
     assert cache.estValide(1, versionProgActuelle=1, datePrefsActuelle=150) is False
 
 
@@ -86,12 +86,12 @@ def testInvalidationManuelleDuCache():
     recommander(1, arbre, prefs, CONCERTS, cache=cache, versionProg=1)
     recommander(2, arbre, prefs, CONCERTS, cache=cache, versionProg=1)
 
-    # invalider uniquement le spectateur 1
+    # on invalide juste le spectateur 1
     cache.invalider(1)
     assert cache.obtenir(1) is None
     assert cache.obtenir(2) is not None
 
-    # invalider tout le monde
+    # on invalide tout le monde
     cache.invalider()
     assert cache.obtenir(2) is None
 
@@ -110,9 +110,9 @@ def testDeuxSpectateursOntChacunLeurRecommandation():
     prefsRock = {ID["Rock"]: 5, ID["Hip-hop"]: -5}
     prefsRap = {ID["Hip-hop"]: 5, ID["Rock"]: -5}
 
-    # spectateur 1 aime le rock
+    # spectateur 1 : rock
     res1, _ = recommander(1, arbre, prefsRock, CONCERTS, cache=cache)
-    # spectateur 2 aime le rap
+    # spectateur 2 : rap
     res2, _ = recommander(2, arbre, prefsRap, CONCERTS, cache=cache)
 
     assert 1 in listeIds(res1)
@@ -130,8 +130,7 @@ def testLeCacheEviteVraimentLeRecalcul():
     res1, score1 = recommander(1, arbre, prefs, CONCERTS, cache=cache, versionProg=1)
     dateCalculInitiale = cache.entrees[1]["date_calcul"]
 
-    # On passe une liste vide tout en gardant la même version_prog :
-    # si le cache est bien utilisé, on récupère l'ancien résultat sans recalculer.
+    # liste vide mais même version_prog : doit renvoyer l'ancien résultat du cache
     res2, score2 = recommander(1, arbre, prefs, [], cache=cache, versionProg=1)
     assert res2 == res1
     assert score2 == score1
@@ -153,11 +152,11 @@ def testCacheDatePrefsCasLimites():
     cache = CacheRecommandations()
     prefs = {ID["Rock"]: 5}
 
-    # Cache sans date_prefs : si une date actuelle est fournie ensuite, il est périmé
+    # cache sans date_prefs : périmé si on donne une date après
     recommander(1, arbre, prefs, CONCERTS, cache=cache, versionProg=1, datePrefs=None)
     assert cache.estValide(1, versionProgActuelle=1, datePrefsActuelle=100) is False
 
-    # Cache daté à 100 : valide pour <= 100 ou None, périmé pour > 100
+    # cache daté à 100 : valide pour <= 100 ou None, périmé pour > 100
     recommander(1, arbre, prefs, CONCERTS, cache=cache, versionProg=1, datePrefs=100)
     assert cache.estValide(1, versionProgActuelle=1, datePrefsActuelle=None) is True
     assert cache.estValide(1, versionProgActuelle=1, datePrefsActuelle=90) is True
@@ -176,7 +175,7 @@ def testRecommanderJourneeRealistePlusieursProfils():
     """Vérifie la recommandation sur une journée pour plusieurs profils."""
     cache = CacheRecommandations()
 
-    # Profil Rock (sauf Garage rock) avec 15 min de trajet entre scènes
+    # profil rock (sauf garage rock) avec 15 min de trajet
     resRock, scoreRock = recommander(1,
                                      arbre,
                                      PROFIL_ROCK,
@@ -185,36 +184,36 @@ def testRecommanderJourneeRealistePlusieursProfils():
                                      versionProg=1,
                                      trajets=15)
     idsRock = listeIds(resRock)
-    assert 5 not in idsRock  # Rock + Garage rock -> écarté par défaut
-    assert 15 not in idsRock  # Garage punk -> hérite de Garage rock (-3) -> écarté
+    assert 5 not in idsRock  # garage rock écarté
+    assert 15 not in idsRock  # garage punk hérite de garage rock -> écarté
     assert scoreRock > 0
     for i in range(len(resRock) - 1):
         assert sontCompatibles(resRock[i], resRock[i + 1], trajet=15)
 
-    # Sans écarter sur un genre négatif, le concert 5 devient candidat
+    # sans filtre sur genre négatif, le concert 5 passe
     resRockSouple, _ = recommander(2, arbre, PROFIL_ROCK, PROGRAMMATION_JOURNEE, ecarterSiNegatif=False, trajets=15)
     assert 5 in listeIds(resRockSouple)
 
-    # Profil Électro (sauf Techno)
+    # profil électro (sauf techno)
     resElectro, _ = recommander(3, arbre, PROFIL_ELECTRO, PROGRAMMATION_JOURNEE, cache=cache, versionProg=1, trajets=15)
     idsElectro = listeIds(resElectro)
-    assert 12 not in idsElectro  # Techno / Minimal techno -> écarté
-    assert 14 in idsElectro  # House / Deep house après minuit
-    assert 16 in idsElectro  # Électro / House jusqu'à 4h
+    assert 12 not in idsElectro  # techno écartée
+    assert 14 in idsElectro  # house après minuit
+    assert 16 in idsElectro  # électro / house jusqu'à 4h
 
-    # Profil Rap (sauf Pop)
+    # profil rap (sauf pop)
     resRap, _ = recommander(4, arbre, PROFIL_RAP, PROGRAMMATION_JOURNEE, cache=cache, versionProg=1, trajets=15)
     idsRap = listeIds(resRap)
-    assert 2 not in idsRap  # Pop / Synth-pop -> écarté
-    assert 9 not in idsRap  # New wave / Synth-pop -> écarté
-    assert 13 in idsRap  # Hip-hop / Cloud rap après minuit
+    assert 2 not in idsRap  # pop écartée
+    assert 9 not in idsRap  # synth-pop écartée
+    assert 13 in idsRap  # hip-hop / cloud rap après minuit
 
-    # Profil sans préférence : propose un planning complet avec score neutre (0.05 par concert)
+    # profil sans préférence : planning complet avec score neutre (0.05)
     resNeutre, scoreNeutre = recommander(5, arbre, PROFIL_SANS_PREFERENCE, PROGRAMMATION_JOURNEE, trajets=15)
     assert len(resNeutre) > 0
     assert scoreNeutre == round(0.05 * len(resNeutre), 4)
 
-    # Fan de tout vs Refuse tout
+    # fan de tout vs refuse tout
     _, scoreFan = recommander(6, arbre, PROFIL_FAN_DE_TOUT, PROGRAMMATION_JOURNEE, trajets=15)
     resRefus, scoreRefus = recommander(7, arbre, PROFIL_REFUSE_TOUT, PROGRAMMATION_JOURNEE, trajets=15)
     assert scoreFan > scoreNeutre

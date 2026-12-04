@@ -10,7 +10,7 @@ from datetime import datetime
 from jeu_essai import ID
 from modeles import Concert
 
-# Programmation réaliste d'une journée (10 juillet 14h -> 11 juillet 04h) sur 4 scènes
+# prog d'essai sur une journée (10 juillet 14h -> 11 juillet 04h) sur 4 scènes
 PROGRAMMATION_JOURNEE = [
     Concert(1,
             datetime(2026, 7, 10, 14, 0),
@@ -67,7 +67,7 @@ PROGRAMMATION_JOURNEE = [
             datetime(2026, 7, 10, 23, 0),
             genres=[ID["Rock"], ID["Punk rock"]],
             lieu="Grande Scène"),
-    # Passage de minuit
+    # après minuit
     Concert(12,
             datetime(2026, 7, 10, 23, 15),
             datetime(2026, 7, 11, 0, 45),
@@ -95,12 +95,12 @@ PROGRAMMATION_JOURNEE = [
             lieu="La Bulle Électro"),
 ]
 
-# Profils de festivaliers représentatifs
+# profils de test
 PROFIL_ROCK = {ID["Rock"]: 5, ID["Garage rock"]: -3, ID["Hip-hop"]: 2}
 PROFIL_ELECTRO = {ID["Électro"]: 4, ID["Techno"]: -4}
 PROFIL_RAP = {ID["Hip-hop"]: 5, ID["Pop"]: -2}
 
-# Profils limites
+# cas limites
 PROFIL_SANS_PREFERENCE = {}
 PROFIL_FAN_DE_TOUT = {
     ID["Rock"]: 5,

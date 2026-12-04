@@ -32,8 +32,7 @@ def testDeuxConcertsEnConflitOnGardeLeMeilleurScore():
 
 def testLaProgrammationDynamiqueBatLAlgoGlouton():
     """Vérifie un cas où le glouton serait moins bon."""
-    # c1 (14h-17h, 10) et c3 (18h-21h, 10) rapportent 20 à eux deux
-    # un algorithme glouton prendrait c2 (16h-19h, 15) seul
+    # c1 + c3 = 20, alors que c2 seul = 15 (un glouton prendrait c2)
     c1 = Concert(id=1, debut=datetime(2026, 7, 10, 14, 0), fin=datetime(2026, 7, 10, 17, 0), score=10.0)
     c2 = Concert(id=2, debut=datetime(2026, 7, 10, 16, 0), fin=datetime(2026, 7, 10, 19, 0), score=15.0)
     c3 = Concert(id=3, debut=datetime(2026, 7, 10, 18, 0), fin=datetime(2026, 7, 10, 21, 0), score=10.0)
@@ -44,7 +43,7 @@ def testLaProgrammationDynamiqueBatLAlgoGlouton():
 
 def testLePassageDeMinuitSurDeuxJours():
     """Vérifie deux concerts de part et d'autre de minuit."""
-    # Journée du 10 au 11 juillet : 23h00 à 00h30 puis 01h00 à 02h30
+    # nuit du 10 au 11 juillet : 23h-00h30 puis 01h-02h30
     c1 = Concert(id=1, debut=datetime(2026, 7, 10, 23, 0), fin=datetime(2026, 7, 11, 0, 30), score=4.0)
     c2 = Concert(id=2, debut=datetime(2026, 7, 11, 1, 0), fin=datetime(2026, 7, 11, 2, 30), score=5.0)
     selection, score = planifierConcerts([c1, c2])
@@ -54,7 +53,7 @@ def testLePassageDeMinuitSurDeuxJours():
 
 def testLePassageDeMinuitAvecChevauchement():
     """Vérifie un chevauchement autour de minuit."""
-    # c1 finit le 11 à 01h15 et c2 commence le 11 à 00h45 : vrai chevauchement
+    # c1 finit à 01h15 et c2 commence à 00h45 : chevauchement
     c1 = Concert(id=1, debut=datetime(2026, 7, 10, 23, 30), fin=datetime(2026, 7, 11, 1, 15), score=3.0)
     c2 = Concert(id=2, debut=datetime(2026, 7, 11, 0, 45), fin=datetime(2026, 7, 11, 2, 0), score=4.5)
     selection, score = planifierConcerts([c1, c2])
@@ -64,16 +63,16 @@ def testLePassageDeMinuitAvecChevauchement():
 
 def testTrajetEntreDeuxLieuxDifferents():
     """Vérifie la prise en compte du trajet entre deux lieux."""
-    # c1 finit à 17h00 sur la Scène A
+    # c1 finit à 17h sur la scène A
     c1 = Concert(id=1, debut=datetime(2026, 7, 10, 16, 0), fin=datetime(2026, 7, 10, 17, 0), score=4.0, lieu="Scène A")
 
-    # c2 commence à 17h10 sur Scène B : 10 min d'écart, incompatible avec 20 min de marche
+    # c2 commence à 17h10 sur B : 10 min d'écart < 20 min de trajet
     c2 = Concert(id=2, debut=datetime(2026, 7, 10, 17, 10), fin=datetime(2026, 7, 10, 18, 0), score=5.0, lieu="Scène B")
     selectionIncompatible, scoreIncompatible = planifierConcerts([c1, c2], trajets=20)
     assert selectionIncompatible == [c2]
     assert scoreIncompatible == 5.0
 
-    # c3 commence à 17h30 sur Scène B : 30 min d'écart, compatible avec 20 min de marche
+    # c3 commence à 17h30 sur B : 30 min d'écart >= 20 min de trajet
     c3 = Concert(id=3,
                  debut=datetime(2026, 7, 10, 17, 30),
                  fin=datetime(2026, 7, 10, 18, 30),
@@ -86,7 +85,7 @@ def testTrajetEntreDeuxLieuxDifferents():
 
 def testTrajetIgnoreSiMemeLieu():
     """Vérifie qu'il n'y a pas de trajet dans un même lieu."""
-    # Deux concerts dans le même lieu avec 5 min d'écart : le trajet de 20 min ne s'applique pas
+    # même lieu avec 5 min d'écart : pas de temps de trajet
     c1 = Concert(id=1, debut=datetime(2026, 7, 10, 16, 0), fin=datetime(2026, 7, 10, 17, 0), score=4.0, lieu="Scène A")
     c2 = Concert(id=2, debut=datetime(2026, 7, 10, 17, 5), fin=datetime(2026, 7, 10, 18, 0), score=5.0, lieu="Scène A")
     selection, score = planifierConcerts([c1, c2], trajets=20)
@@ -105,7 +104,7 @@ def testUnConcertSansScoreOuScoreNulEstEcarte():
 
 def testLeTempsDeTrajetEstRespecte():
     """Vérifie que la sélection laisse le temps du trajet."""
-    # a finit à 20h30 (lieu 1) et c commence à 20h45 (lieu 2) : 15 min pour 30 min de trajet
+    # a finit à 20h30 (lieu 1) et c commence à 20h45 (lieu 2) : 15 min < 30 min de trajet
     a = Concert(id=1, debut=datetime(2026, 7, 10, 20, 0), fin=datetime(2026, 7, 10, 20, 30), score=9.0, lieu=1)
     b = Concert(id=2, debut=datetime(2026, 7, 10, 20, 5), fin=datetime(2026, 7, 10, 20, 40), score=1.0, lieu=2)
     c = Concert(id=3, debut=datetime(2026, 7, 10, 20, 45), fin=datetime(2026, 7, 10, 21, 15), score=5.0, lieu=2)
@@ -181,7 +180,7 @@ def testConcertsNegatifsOuNoneEcartes():
 
 def testDpChoisitMemeLieuCompatiblePlutotQuUnConcertBloqueParTrajet():
     """Vérifie le choix entre deux lieux avec trajet."""
-    # a (lieu 1) + c (lieu 1) = 7.0, alors que b (lieu 2) vaut 5.0 mais est incompatible avec a et c
+    # a + c = 7.0 (lieu 1), alors que b = 5.0 (lieu 2) est incompatible avec les deux
     a = Concert(id=1, debut=datetime(2026, 7, 10, 14, 0), fin=datetime(2026, 7, 10, 15, 0), score=4.0, lieu=1)
     b = Concert(id=2, debut=datetime(2026, 7, 10, 15, 5), fin=datetime(2026, 7, 10, 16, 0), score=5.0, lieu=2)
     c = Concert(id=3, debut=datetime(2026, 7, 10, 15, 10), fin=datetime(2026, 7, 10, 16, 10), score=3.0, lieu=1)
