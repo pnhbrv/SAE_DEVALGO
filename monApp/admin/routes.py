@@ -684,16 +684,3 @@ def eraseEvenement():
     flash("L'événement " + deletedEvenement.titre + " a été supprimé.", "succes")
     return redirect(url_for('admin.getEvenements'))
 
-
-@admin_bp.route('/admin/preinscriptions/')
-@login_required
-def getPreinscriptions():
-    """Affiche la liste des pré-inscriptions."""
-    verifierAdmin()
-    lesPreinscriptions = (PreInscrire.query.join(Evenement, PreInscrire.id_evenement == Evenement.id_evenement).join(
-        Spectateur,
-        PreInscrire.id_spectateur == Spectateur.id_spectateur).order_by(Evenement.date_heure_debut, Spectateur.nom,
-                                                                        Spectateur.prenom).all())
-    return render_template("preinscriptions_list.html",
-                           title="Liste des pré-inscrits",
-                           preinscriptions=lesPreinscriptions)

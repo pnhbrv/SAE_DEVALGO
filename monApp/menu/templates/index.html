@@ -14,5 +14,32 @@
     <p class="logo-festiuto accueil-slogan">Le Festival phare d'Orléans !</p>
 </section>
 
+<section class="carte-festiuto carte-video text-center">
+    <h2 class="h4">Le festival</h2>
+    <p class="mb-0">
+        Plusieurs jours de musique dans les lieux d'Orléans : concerts, interviews, showcases et dédicaces.
+        Découvrez les artistes, composez votre programme et réservez vos billets.
+    </p>
+
+    {% if artistes %}
+    <h2 class="h4 mt-4">Têtes d'affiche</h2>
+    <div class="row justify-content-center g-4">
+        {% for unGroupe in artistes %}
+        <div class="col-md-4">
+            {% if unGroupe.liens_photos %}
+            <img src="{{ unGroupe.liens_photos|vignette }}" alt="Photo de {{ unGroupe.nom_groupe }}"
+                 class="rounded mb-2" style="width: 12em; height: 12em; object-fit: cover;">
+            {% endif %}
+            <h3 class="h5">
+                <a href="{{ url_for('artiste.getArtiste', id_groupe=unGroupe.id_groupe) }}"
+                   class="text-reset">{{ unGroupe.nom_groupe }}</a>
+            </h3>
+            <p class="mb-0">{{ unGroupe.description or "" }}</p>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+</section>
+
 {% include "_video_fond.html" %}
 {% endblock %}
