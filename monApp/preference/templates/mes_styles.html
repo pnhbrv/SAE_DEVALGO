@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Mes styles préférés</h1>
+    <p>
+        Notez les styles de -5 (je n'aime pas du tout) à +5 (j'adore). Une note compte aussi pour les sous-genres
+        du style. Cliquez sur un style pour voir ses sous-genres (les noter est facultatif). Un style noté négativement écarte ses concerts de vos recommandations.
+    </p>
+
+    <form method="POST" action="{{ url_for('preference.mesStyles') }}">
+        {{ form.hidden_tag() }}
+        {# <details> : un clic sur le style affiche ses sous-styles, sans JavaScript #}
+        <ul class="list-group mb-3">
+            {% for unStyle in styles|selectattr('id_style_parent', 'none') recursive %}
+            {% set sousStyles = styles|selectattr('id_style_parent', 'equalto', unStyle.id_style)|list %}
+            <li class="list-group-item d-flex align-items-start gap-3">
+                <div class="flex-grow-1">
+                    {% if sousStyles %}
+                    <details {% if unStyle.id_style in ouverts %}open{% endif %}>
+                        <summary class="py-2">{{ unStyle.libelle_style }}</summary>
+                        <ul class="list-group list-group-flush">{{ loop(sousStyles) }}</ul>
+                    </details>
+                    {% else %}
+                    <div class="py-2">{{ unStyle.libelle_style }}</div>
+                    {% endif %}
+                </div>
+                <select class="form-select w-auto" name="note_{{ unStyle.id_style }}"
+                        aria-label="Ma note pour {{ unStyle.libelle_style }}">
+                    <option value="">Pas d'avis</option>
+                    {% for note in notes %}
+                    <option value="{{ note }}" {% if prefs.get(unStyle.id_style) == note %}selected{% endif %}>
+                        {% if note > 0 %}+{% endif %}{{ note }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </li>
+            {% endfor %}
+        </ul>
+        <input class="btn btn-festiuto" type="submit" value="Enregistrer">
+        <a class="ms-3" href="{{ url_for('preference.mesConcertsConseilles') }}">Voir mes concerts conseillés</a>
+    </form>
+</div>
+{% endblock %}

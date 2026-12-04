@@ -1,0 +1,40 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="titre-festiuto">Liste des artistes</h1>
+        <a href="{{ url_for('admin.createGroupe') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Ajouter un groupe</a>
+    </div>
+    <p>Nombre de groupes : {{ groupes|length }}</p>
+    {% if groupes|length == 0 %}
+    <p>Aucun groupe trouvé.</p>
+    {% endif %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Styles</th>
+                <th>Nombre d'événements</th>
+                <th>Actions possibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unGroupe in groupes %}
+            <tr>
+                <td>{{ unGroupe.id_groupe }}</td>
+                <td>{{ unGroupe.nom_groupe }}</td>
+                <td>{% for unLien in unGroupe.styles %}{{ unLien.style.libelle_style }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                <td>{{ unGroupe.participations.count() }}</td>
+                <td>
+                    <a href="{{ url_for('artiste.getArtiste', id_groupe=unGroupe.id_groupe) }}" class="btn btn-festiuto btn-sm">Voir <i class="bi bi-eye"></i></a>
+                    <a href="{{ url_for('admin.updateGroupe', idG=unGroupe.id_groupe) }}" class="btn btn-warning btn-sm">Modifier <i class="bi bi-pencil"></i></a>
+                    <a href="{{ url_for('admin.deleteGroupe', idG=unGroupe.id_groupe) }}" class="btn btn-danger btn-sm">Supprimer <i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('admin.tableauDeBord') }}" class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}

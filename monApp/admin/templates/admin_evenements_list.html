@@ -1,0 +1,44 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="titre-festiuto">Liste des événements</h1>
+        <a href="{{ url_for('admin.createEvenement') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Ajouter un événement</a>
+    </div>
+    <p>Nombre d'événements : {{ evenements|length }}</p>
+    {% if evenements|length == 0 %}
+    <p>Aucun événement trouvé.</p>
+    {% endif %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Titre</th>
+                <th>Type</th>
+                <th>Date et heure</th>
+                <th>Lieu</th>
+                <th>Groupes</th>
+                <th>Actions possibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unEvenement in evenements %}
+            <tr>
+                <td>{{ unEvenement.id_evenement }}</td>
+                <td>{{ unEvenement.titre }}</td>
+                <td>{{ unEvenement.type_evenement }}</td>
+                <td>{{ unEvenement.date_heure_debut.strftime('%d/%m/%Y %H:%M') }}</td>
+                <td>{{ unEvenement.lieu.nom_lieu if unEvenement.lieu else '' }}</td>
+                <td>{% for unLien in unEvenement.participations.all() %}{{ unLien.groupe.nom_groupe }}{% if not loop.last %}, {% endif %}{% endfor %}</td>
+                <td>
+                    <a href="{{ url_for('evenement.getEvenements') }}" class="btn btn-festiuto btn-sm">Voir <i class="bi bi-eye"></i></a>
+                    <a href="{{ url_for('admin.updateEvenement', idE=unEvenement.id_evenement) }}" class="btn btn-warning btn-sm">Modifier <i class="bi bi-pencil"></i></a>
+                    <a href="{{ url_for('admin.deleteEvenement', idE=unEvenement.id_evenement) }}" class="btn btn-danger btn-sm">Supprimer <i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('admin.tableauDeBord') }}" class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}

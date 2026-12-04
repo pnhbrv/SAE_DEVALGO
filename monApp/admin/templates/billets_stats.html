@@ -1,0 +1,33 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <h1 class="titre-festiuto">Statistiques des billets</h1>
+    <p>Billets vendus : {{ totalVendus }} — Recettes : {{ "%.2f"|format(totalRecettes) }} €</p>
+    {% if totalVendus == 0 %}
+    <p>Aucun billet vendu pour le moment.</p>
+    {% endif %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>Type de billet</th>
+                <th>Prix</th>
+                <th>Billets vendus</th>
+                <th>Recettes</th>
+                <th>Part des ventes</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unType, nb, recette in lignes %}
+            <tr>
+                <td>{{ unType.libelle }}</td>
+                <td>{{ "%.2f"|format(unType.prix) }} €</td>
+                <td>{{ nb }}</td>
+                <td>{{ "%.2f"|format(recette) }} €</td>
+                <td><progress value="{{ nb }}" max="{{ totalVendus }}"></progress></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('admin.tableauDeBord') }}" class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}

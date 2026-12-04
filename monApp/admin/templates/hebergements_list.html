@@ -1,0 +1,50 @@
+{% extends "admin_base.html" %}
+{% block main %}
+<div class="carte-festiuto mt-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <h1 class="titre-festiuto">Liste des hébergements</h1>
+        <a href="{{ url_for('admin.createHebergement') }}" class="btn btn-success"><i class="bi bi-plus-lg"></i> Ajouter un hébergement</a>
+    </div>
+    <p>Nombre d'hébergements : {{ hebergements|length }}</p>
+    {% if hebergements|length == 0 %}
+    <p>Aucun hébergement trouvé.</p>
+    {% endif %}
+    <table class="table table-striped table-bordered table-hover">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Adresse</th>
+                <th>Capacité (places/jour)</th>
+                <th>Groupes logés</th>
+                <th>Actions possibles</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for unHebergement in hebergements %}
+            <tr>
+                <td>{{ unHebergement.id_hebergement }}</td>
+                <td>{{ unHebergement.nom_hebergement }}</td>
+                <td>{{ unHebergement.adresse }}</td>
+                <td>{{ unHebergement.capacite_places_par_jour }}</td>
+                <td>
+                    {% if unHebergement.logements.count() == 0 %}
+                    <p class="mb-0">Aucun groupe logé.</p>
+                    {% endif %}
+                    <ul class="mb-0">
+                        {% for unLogement in unHebergement.logements.all() %}
+                        <li>Nuit du {{ unLogement.date_nuit.strftime('%d/%m') }} : {{ unLogement.groupe.nom_groupe }} ({{ unLogement.nb_places_necessaires }} places)</li>
+                        {% endfor %}
+                    </ul>
+                </td>
+                <td>
+                    <a href="{{ url_for('admin.createLogement', idH=unHebergement.id_hebergement) }}" class="btn btn-festiuto btn-sm mb-2">Attribuer un groupe <i class="bi bi-house-add"></i></a>
+                    <a href="{{ url_for('admin.deleteHebergement', idH=unHebergement.id_hebergement) }}" class="btn btn-danger btn-sm mb-2">Supprimer <i class="bi bi-trash"></i></a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    <a href="{{ url_for('admin.tableauDeBord') }}" class="btn btn-secondary">Retour</a>
+</div>
+{% endblock %}
